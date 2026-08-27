@@ -1,0 +1,6 @@
+{
+  "name": "Productivity Tasks",
+  "description": "Modern task management app with smart rollover, recurring schedules, calendar, reminders, profile, and document vault.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Productivity Tasks",
+  "short_name": "Productive",
+  "description": "Smart task management with rollover, reminders, calendar & document vault by Suhas Sridhara",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#3D75DE",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
