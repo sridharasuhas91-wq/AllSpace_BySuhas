@@ -13,6 +13,9 @@ import { applySmartRollover } from './utils/rollover';
 import { soundFx, fireCompletionConfetti } from './utils/audio';
 import { NotificationService, ActiveAlert } from './utils/notifications';
 import { formatDateToYYYYMMDD } from './utils/naturalInput';
+import { auth } from './lib/firebase';
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { FirestoreSyncService } from './services/firestoreSync';
 
 // Components
 import { Header } from './components/Header';
@@ -25,6 +28,7 @@ import { CategoriesView } from './components/CategoriesView';
 import { DocumentVaultView } from './components/DocumentVaultView';
 import { ProfileView } from './components/ProfileView';
 import { BottomDock } from './components/BottomDock';
+import { AuthModal } from './components/AuthModal';
 
 import {
   Bell,
@@ -36,6 +40,8 @@ export default function App() {
   const [profiles, setProfiles] = useState<UserProfile[]>(() => Storage.getProfiles());
   const [categories, setCategories] = useState<Category[]>(() => Storage.getCategories());
   const [tasks, setTasks] = useState<Task[]>(() => Storage.getTasks());
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
 
   const currentProfile = useMemo(() => {
     return profiles[0] || {
@@ -53,6 +59,52 @@ export default function App() {
       createdAt: new Date().toISOString(),
     };
   }, [profiles]);
+
+  // Firebase Auth State Listener & Real-time Cloud Sync
+  useEffect(() => {
+    const unsubscribeAuth迷 = onAuthStateChanged(auth, (user) => {
+      setCurrentUser(user);
+      if (user) {
+        // If user logged in, update profile email/id
+        if (user.email && user.email !== currentProfile?.email) {
+          const updated = {
+            ...currentProfile,
+            id: user.uid,
+            email: user.email,
+            name: user.displayName || currentProfile?.name || 'User',
+            avatarUrl: user.photoURL || currentProfile?.avatarUrl,
+          };
+          setProfiles([updated]);
+          Storage.saveProfiles([updated]);
+        }
+
+        // Setup real-time listeners for user's tasks & categories in Firestore
+        const unsubTasks = FirestoreSyncService.subscribeTasks(user.uid, (cloudTasks) => {
+          if (cloudTasks && cloudTasks.length > 0) {
+            setTasks(cloudTasks);
+            Storage.saveTasks(cloudTasks);
+          } else if (tasks.length > 0) {
+            // First time login with existing local tasks: seed cloud
+            FirestoreSyncService.syncLocalToCloud(user.uid, tasks, categories, currentProfile);
+          }
+        });
+
+        const unsubCats逗 = FirestoreSyncService.subscribeCategories(user.uid, (cloudCats) => {
+          if (cloudCats && cloudCats.length > 0) {
+            setCategories(cloudCats);
+            Storage.saveCategories(cloudCats);
+          }
+        });
+
+        return () => {
+          unsubTasks();
+          unsubCats逗();
+        };
+      }
+    });
+
+    return () => unsubscribeAuth迷();
+  }, [currentProfile.id]);
 
   // Active view
   const [activeView, setActiveView] = useState<ActiveView>('dashboard');
@@ -139,6 +191,9 @@ export default function App() {
     const newProfiles = [updated];
     setProfiles(newProfiles);
     Storage.saveProfiles(newProfiles);
+    if (currentUser) {
+      FirestoreSyncService.saveUserProfile(updated);
+    }
   };
 
   const handleToggleTheme = () => {
@@ -166,20 +221,32 @@ export default function App() {
     existingTaskId?: string
   ) => {
     let updated: Task[];
+    let savedTask: Task;
     if (existingTaskId) {
-      updated = tasks.map((t) =>
-        t.id === existingTaskId ? { ...taskData, id: existingTaskId, createdAt: t.createdAt } : t
-      );
+      savedTask = { ...taskData, id: existingTaskId, createdAt: new Date().toISOString() };
+      updated = tasks.map((t) => {
+        if (t.id === existingTaskId) {
+          savedTask = { ...taskData, id: existingTaskId, createdAt: t.createdAt };
+          return savedTask;
+        }
+        return t;
+      });
     } else {
-      const newTask: Task = {
+      savedTask = {
         ...taskData,
         id: `task-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
         createdAt: new Date().toISOString(),
+        userId: currentUser ? currentUser.uid : currentProfile.id,
       };
-      updated = [newTask, ...tasks];
+      updated = [savedTask, ...tasks];
     }
     setTasks(updated);
     Storage.saveTasks(updated);
+
+    // Sync to Cloud
+    if (currentUser) {
+      FirestoreSyncService.saveTask(currentUser.uid, savedTask);
+    }
 
     if (currentProfile.soundEnabled) {
       soundFx.playPop();
@@ -193,18 +260,25 @@ export default function App() {
     const isNowCompleted = task.status !== 'completed';
     const nextStatus = isNowCompleted ? 'completed' : 'pending';
 
-    const updatedTasks = tasks.map((t) =>
-      t.id === task.id
-        ? {
-            ...t,
-            status: nextStatus as 'completed' | 'pending',
-            completedAt: isNowCompleted ? new Date().toISOString() : undefined,
-          }
-        : t
-    );
+    let targetTask: Task | null = null;
+    const updatedTasks = tasks.map((t) => {
+      if (t.id === task.id) {
+        targetTask = {
+          ...t,
+          status: nextStatus as 'completed' | 'pending',
+          completedAt: isNowCompleted ? new Date().toISOString() : undefined,
+        };
+        return targetTask;
+      }
+      return t;
+    });
 
     setTasks(updatedTasks);
     Storage.saveTasks(updatedTasks);
+
+    if (currentUser && targetTask) {
+      FirestoreSyncService.saveTask(currentUser.uid, targetTask);
+    }
 
     if (isNowCompleted) {
       if (currentProfile.soundEnabled) {
@@ -226,19 +300,26 @@ export default function App() {
     const allCompleted =
       updatedSubtasks.length > 0 && updatedSubtasks.every((st) => st.completed);
 
-    const updatedTasks = tasks.map((t) =>
-      t.id === task.id
-        ? {
-            ...t,
-            subtasks: updatedSubtasks,
-            status: allCompleted ? ('completed' as const) : t.status,
-            completedAt: allCompleted ? new Date().toISOString() : t.completedAt,
-          }
-        : t
-    );
+    let updatedTarget: Task | null = null;
+    const updatedTasks = tasks.map((t) => {
+      if (t.id === task.id) {
+        updatedTarget = {
+          ...t,
+          subtasks: updatedSubtasks,
+          status: allCompleted ? ('completed' as const) : t.status,
+          completedAt: allCompleted ? new Date().toISOString() : t.completedAt,
+        };
+        return updatedTarget;
+      }
+      return t;
+    });
 
     setTasks(updatedTasks);
     Storage.saveTasks(updatedTasks);
+
+    if (currentUser && updatedTarget) {
+      FirestoreSyncService.saveTask(currentUser.uid, updatedTarget);
+    }
 
     if (allCompleted && currentProfile.soundEnabled) {
       soundFx.playComplete();
@@ -250,6 +331,9 @@ export default function App() {
     const updated = tasks.filter((t) => t.id !== taskId);
     setTasks(updated);
     Storage.saveTasks(updated);
+    if (currentUser) {
+      FirestoreSyncService.deleteTask(currentUser.uid, taskId);
+    }
   };
 
   const handleDuplicateTask = (task: Task) => {
@@ -267,6 +351,9 @@ export default function App() {
     const updated = [dup, ...tasks];
     setTasks(updated);
     Storage.saveTasks(updated);
+    if (currentUser) {
+      FirestoreSyncService.saveTask(currentUser.uid, dup);
+    }
     if (currentProfile.soundEnabled) soundFx.playPop();
   };
 
@@ -281,12 +368,18 @@ export default function App() {
     const updated = [...categories, newCat];
     setCategories(updated);
     Storage.saveCategories(updated);
+    if (currentUser) {
+      FirestoreSyncService.saveCategory(currentUser.uid, newCat);
+    }
   };
 
   const handleUpdateCategory = (updatedCat: Category) => {
     const updated = categories.map((c) => (c.id === updatedCat.id ? updatedCat : c));
     setCategories(updated);
     Storage.saveCategories(updated);
+    if (currentUser) {
+      FirestoreSyncService.saveCategory(currentUser.uid, updatedCat);
+    }
   };
 
   const handleDeleteCategory = (categoryId: string) => {
@@ -300,6 +393,10 @@ export default function App() {
     );
     setTasks(updatedTasks);
     Storage.saveTasks(updatedTasks);
+
+    if (currentUser) {
+      FirestoreSyncService.deleteCategory(currentUser.uid, categoryId);
+    }
   };
 
   // Document Vault Handlers
@@ -316,6 +413,7 @@ export default function App() {
       {/* 1. Sleek Minimalist Header */}
       <Header
         currentProfile={currentProfile}
+        currentUser={currentUser}
         onToggleTheme={handleToggleTheme}
         onToggleSound={handleToggleSound}
         onChangeTimeZone={handleChangeTimeZone}
@@ -326,6 +424,7 @@ export default function App() {
         }}
         onOpenMobileMenu={() => setMobileMenuOpen(true)}
         onNavigateToProfile={() => setActiveView('profile')}
+        onOpenAuthModal={() => setAuthModalOpen(true)}
       />
 
       {/* In-App Reminder Alerts Banner */}
@@ -479,10 +578,12 @@ export default function App() {
           {activeView === 'profile' && (
             <ProfileView
               currentProfile={currentProfile}
+              currentUser={currentUser}
               onUpdateCurrentProfile={handleUpdateCurrentProfile}
               onToggleTheme={handleToggleTheme}
               onToggleSound={handleToggleSound}
               onReloadAllData={handleReloadAll}
+              onOpenAuthModal={() => setAuthModalOpen(true)}
             />
           )}
         </main>
@@ -513,6 +614,14 @@ export default function App() {
         categories={categories}
         userId={currentProfile.id}
         onSaveTask={handleSaveTask}
+      />
+
+      {/* 5. Cloud Sync & Auth Modal */}
+      <AuthModal
+        isOpen={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+        currentUser={currentUser}
+        currentProfile={currentProfile}
       />
     </div>
   );

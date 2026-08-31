@@ -8,29 +8,36 @@ import {
   Plus,
   AlertCircle,
   Menu,
+  Cloud,
+  CloudCheck,
 } from 'lucide-react';
 import { UserProfile } from '../types';
 import { NotificationService } from '../utils/notifications';
 import { LiveClock } from './LiveClock';
+import { User } from 'firebase/auth';
 
 interface HeaderProps {
   currentProfile: UserProfile;
+  currentUser: User | null;
   onToggleTheme: () => void;
   onToggleSound: () => void;
   onChangeTimeZone?: (tz: string) => void;
   onOpenQuickAdd: () => void;
   onOpenMobileMenu?: () => void;
   onNavigateToProfile: () => void;
+  onOpenAuthModal: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   currentProfile,
+  currentUser,
   onToggleTheme,
   onToggleSound,
   onChangeTimeZone,
   onOpenQuickAdd,
   onOpenMobileMenu,
   onNavigateToProfile,
+  onOpenAuthModal,
 }) => {
   const [notifPermission, setNotifPermission] = useState<NotificationPermission>(
     NotificationService.getPermissionStatus()
@@ -54,7 +61,7 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="sticky top-0 z-30 w-full border-b transition-colors bg-[#FAFBFA]/90 dark:bg-[#0D1117]/90 backdrop-blur-md border-slate-200/80 dark:border-slate-800">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
-        {/* Left side: Brand Icon & Title matching screenshot */}
+        {/* Left side: Brand Icon & Title */}
         <div className="flex items-center gap-2.5">
           {onOpenMobileMenu && (
             <button
@@ -89,13 +96,30 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
 
-        {/* Right side: Live Clock with Timezone + Live Sync + Theme + Avatar */}
+        {/* Right side: Live Clock + Cloud Sync + Theme + Avatar */}
         <div className="flex items-center gap-2 sm:gap-3">
+          {/* Cloud Sync Status Button */}
+          <button
+            id="btn-cloud-sync-status"
+            onClick={onOpenAuthModal}
+            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono transition-all border ${
+              currentUser
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800'
+                : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+            }`}
+            title={currentUser ? `Cloud Sync Active (${currentUser.email || 'Phone/Online'})` : 'Sign in to sync across devices'}
+          >
+            <Cloud className={`w-3.5 h-3.5 ${currentUser ? 'text-emerald-600 dark:text-emerald-400 animate-pulse' : 'text-slate-400'}`} />
+            <span className="hidden sm:inline font-semibold text-[11px]">
+              {currentUser ? 'SYNCED' : 'SYNC DEVICES'}
+            </span>
+          </button>
+
           {/* Live Continuous Running Clock with Date & Timezone Selector */}
           <LiveClock
             timeZone={currentProfile.timeZone || 'local'}
             onChangeTimeZone={onChangeTimeZone}
-            showSyncedIndicator={true}
+            showSyncedIndicator={false}
           />
 
           {/* Minimal Icon Controls */}

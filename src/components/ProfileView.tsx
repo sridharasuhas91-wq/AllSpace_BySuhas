@@ -20,25 +20,32 @@ import {
   Camera,
   Save,
   Users,
+  Cloud,
+  LogOut,
 } from 'lucide-react';
 import { UserProfile } from '../types';
 import { Storage } from '../utils/storage';
 import { NotificationService } from '../utils/notifications';
+import { User as FirebaseUser } from 'firebase/auth';
 
 interface ProfileViewProps {
   currentProfile: UserProfile;
+  currentUser: FirebaseUser | null;
   onUpdateCurrentProfile: (updated: UserProfile) => void;
   onToggleTheme: () => void;
   onToggleSound: () => void;
   onReloadAllData: () => void;
+  onOpenAuthModal: () => void;
 }
 
 export const ProfileView: React.FC<ProfileViewProps> = ({
   currentProfile,
+  currentUser,
   onUpdateCurrentProfile,
   onToggleTheme,
   onToggleSound,
   onReloadAllData,
+  onOpenAuthModal,
 }) => {
   // Form fields for single account
   const [name, setName] = useState(currentProfile.name);
@@ -263,6 +270,39 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
         {/* Right 1 Col: Preferences, Backup & Sync */}
         <div className="space-y-6">
+          {/* Cloud Account & Cross-Device Sync */}
+          <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <Cloud className="w-4 h-4 text-emerald-600" />
+                <span>Cross-Device Cloud Sync</span>
+              </h3>
+              {currentUser && (
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold">
+                  ACTIVE
+                </span>
+              )}
+            </div>
+
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {currentUser
+                ? `Logged in as ${currentUser.email || currentUser.phoneNumber || 'Authenticated User'}. Tasks sync instantly across Netlify, mobile, and desktop.`
+                : 'Log in with your Google account or email to sync your tasks, vault, and categories across all your devices.'}
+            </p>
+
+            <button
+              onClick={onOpenAuthModal}
+              className={`w-full py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all ${
+                currentUser
+                  ? 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200'
+                  : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs'
+              }`}
+            >
+              <Cloud className="w-4 h-4" />
+              <span>{currentUser ? 'Manage Cloud Account' : 'Connect / Sign In'}</span>
+            </button>
+          </div>
+
           {/* App Preferences */}
           <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">App Preferences</h3>

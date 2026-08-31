@@ -128,17 +128,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const sidebarContent = (
     <div className="flex flex-col h-full justify-between p-3.5">
       {/* Top section: navigation links */}
-      <div className="space-y-6">
-        {/* Quick Add CTA inside sidebar for fast access */}
+      <div className="space-y-4">
+        {/* Quick Add CTA inside sidebar - compact button */}
         <button
+          id="btn-sidebar-add-task"
           onClick={() => {
             onOpenQuickAdd();
             onCloseMobile();
           }}
-          className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#3D75DE] to-[#2b5ec4] text-white font-semibold text-xs sm:text-sm shadow-sm shadow-[#3D75DE]/25 hover:shadow-md hover:brightness-105 active:scale-[0.99] transition-all"
+          className="w-full flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg bg-[#00A86B] hover:bg-[#008f5b] text-white font-medium text-xs shadow-2xs hover:brightness-105 active:scale-[0.99] transition-all"
         >
-          <Plus className="w-4 h-4 stroke-[2.5]" />
-          <span>Add New Task</span>
+          <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+          <span>Add Task</span>
         </button>
 
         {/* Core Views */}

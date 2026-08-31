@@ -53,20 +53,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   const streakPercent = totalTasks > 0 ? Math.round((completedTasks.length / totalTasks) * 100) : 84;
 
-  // Active queue tasks: pending tasks (and recent completed tasks for satisfaction)
+  // Active queue tasks: only pending tasks (completed tasks are archived to Completed view)
   // Sorted by rollover, due time, and priority
   const queueTasks = React.useMemo(() => {
-    return [...tasks].sort((a, b) => {
-      if (a.status !== b.status) {
-        return a.status === 'pending' ? -1 : 1;
-      }
-      if (a.isRolledOver !== b.isRolledOver) {
-        return a.isRolledOver ? -1 : 1;
-      }
-      const timeA = `${a.dueDate} ${a.dueTime || '23:59'}`;
-      const timeB = `${b.dueDate} ${b.dueTime || '23:59'}`;
-      return timeA.localeCompare(timeB);
-    });
+    return tasks
+      .filter((t) => t.status === 'pending')
+      .sort((a, b) => {
+        if (a.isRolledOver !== b.isRolledOver) {
+          return a.isRolledOver ? -1 : 1;
+        }
+        const timeA = `${a.dueDate} ${a.dueTime || '23:59'}`;
+        const timeB = `${b.dueDate} ${b.dueTime || '23:59'}`;
+        return timeA.localeCompare(timeB);
+      });
   }, [tasks]);
 
   // Handle inline quick add submit
@@ -115,8 +114,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 animate-in fade-in duration-200">
-      {/* 1. Hero / Daily Brief Section */}
-      <div>
+      {/* 1. Hero / Daily Brief Section - Centered in middle of screen */}
+      <div className="text-center">
         <div className="text-[10px] sm:text-[11px] font-mono font-semibold text-[#00A86B] dark:text-emerald-400 uppercase tracking-widest mb-1">
           DAILY BRIEF
         </div>
@@ -125,47 +124,49 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </h1>
       </div>
 
-      {/* 2. Compact Minimalist Metric KPI Card (3 Column Grid) */}
-      <div className="max-w-md w-full grid grid-cols-3 border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900 overflow-hidden divide-x divide-slate-200 dark:divide-slate-800 shadow-2xs">
-        {/* Metric 1: Open Tasks */}
-        <div
-          id="stat-open-tasks"
-          onClick={() => onFilterStatus('pending')}
-          className="py-2.5 px-3 sm:py-3 sm:px-4 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
-        >
-          <div className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-            {pendingTasks.length}
+      {/* 2. Compact Minimalist Metric KPI Card - Aligned in the middle of screen */}
+      <div className="flex justify-center">
+        <div className="max-w-md w-full grid grid-cols-3 border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900 overflow-hidden divide-x divide-slate-200 dark:divide-slate-800 shadow-2xs">
+          {/* Metric 1: Open Tasks */}
+          <div
+            id="stat-open-tasks"
+            onClick={() => onFilterStatus('pending')}
+            className="py-2.5 px-3 sm:py-3 sm:px-4 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors text-center"
+          >
+            <div className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+              {pendingTasks.length}
+            </div>
+            <div className="mt-0.5 text-[9px] sm:text-[10px] font-mono text-slate-400 dark:text-slate-500 uppercase tracking-wider font-semibold">
+              OPEN TASKS
+            </div>
           </div>
-          <div className="mt-0.5 text-[9px] sm:text-[10px] font-mono text-slate-400 dark:text-slate-500 uppercase tracking-wider font-semibold">
-            OPEN TASKS
-          </div>
-        </div>
 
-        {/* Metric 2: Due Today */}
-        <div
-          id="stat-due-today"
-          onClick={() => onNavigateToView('today')}
-          className="py-2.5 px-3 sm:py-3 sm:px-4 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
-        >
-          <div className="text-xl sm:text-2xl font-bold text-[#00A86B] dark:text-emerald-400 tracking-tight">
-            {todayDueTasks.length}
+          {/* Metric 2: Due Today */}
+          <div
+            id="stat-due-today"
+            onClick={() => onNavigateToView('today')}
+            className="py-2.5 px-3 sm:py-3 sm:px-4 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors text-center"
+          >
+            <div className="text-xl sm:text-2xl font-bold text-[#00A86B] dark:text-emerald-400 tracking-tight">
+              {todayDueTasks.length}
+            </div>
+            <div className="mt-0.5 text-[9px] sm:text-[10px] font-mono text-slate-400 dark:text-slate-500 uppercase tracking-wider font-semibold">
+              DUE TODAY
+            </div>
           </div>
-          <div className="mt-0.5 text-[9px] sm:text-[10px] font-mono text-slate-400 dark:text-slate-500 uppercase tracking-wider font-semibold">
-            DUE TODAY
-          </div>
-        </div>
 
-        {/* Metric 3: Streak / Completion */}
-        <div
-          id="stat-streak"
-          onClick={() => onNavigateToView('completed')}
-          className="py-2.5 px-3 sm:py-3 sm:px-4 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
-        >
-          <div className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-            {streakPercent}<span className="text-sm sm:text-base font-semibold text-slate-400">%</span>
-          </div>
-          <div className="mt-0.5 text-[9px] sm:text-[10px] font-mono text-slate-400 dark:text-slate-500 uppercase tracking-wider font-semibold">
-            STREAK
+          {/* Metric 3: Streak / Completion */}
+          <div
+            id="stat-streak"
+            onClick={() => onNavigateToView('completed')}
+            className="py-2.5 px-3 sm:py-3 sm:px-4 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors text-center"
+          >
+            <div className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+              {streakPercent}<span className="text-sm sm:text-base font-semibold text-slate-400">%</span>
+            </div>
+            <div className="mt-0.5 text-[9px] sm:text-[10px] font-mono text-slate-400 dark:text-slate-500 uppercase tracking-wider font-semibold">
+              STREAK
+            </div>
           </div>
         </div>
       </div>

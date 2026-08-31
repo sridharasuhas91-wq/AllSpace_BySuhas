@@ -1,0 +1,50 @@
+{
+  "entities": {
+    "UserProfile": {
+      "fields": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "residentialAddress": { "type": "string" },
+        "officeAddress": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "theme": { "type": "string" },
+        "soundEnabled": { "type": "boolean" },
+        "notificationsEnabled": { "type": "boolean" },
+        "timeZone": { "type": "string" },
+        "documents": { "type": "array" },
+        "createdAt": { "type": "string" }
+      }
+    },
+    "Task": {
+      "fields": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "dueDate": { "type": "string" },
+        "dueTime": { "type": "string" },
+        "status": { "type": "string" },
+        "priority": { "type": "string" },
+        "categoryId": { "type": "string" },
+        "completedAt": { "type": "string" },
+        "rolloverCount": { "type": "number" },
+        "isRolledOver": { "type": "boolean" },
+        "recurring": { "type": "string" },
+        "reminders": { "type": "array" },
+        "subtasks": { "type": "array" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string" }
+      }
+    },
+    "Category": {
+      "fields": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "color": { "type": "string" },
+        "icon": { "type": "string" },
+        "userId": { "type": "string" }
+      }
+    }
+  }
+}
