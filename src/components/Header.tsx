@@ -62,14 +62,14 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="sticky top-0 z-30 w-full border-b transition-colors bg-[#FAFBFA]/90 dark:bg-slate-900/90 backdrop-blur-md border-slate-200/80 dark:border-slate-800">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div className="max-w-5xl mx-auto px-2.5 sm:px-6 h-14 flex items-center justify-between gap-1.5 sm:gap-3">
         {/* Left side: Brand Title Link */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           {onOpenMobileMenu && (
             <button
               id="btn-mobile-menu"
               onClick={onOpenMobileMenu}
-              className="md:hidden p-1.5 -ml-1 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+              className="md:hidden p-1 -ml-0.5 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
               aria-label="Open Navigation Menu"
             >
               <Menu className="w-4 h-4" />
@@ -81,7 +81,7 @@ export const Header: React.FC<HeaderProps> = ({
             id="brand-allspace-link"
             type="button"
             onClick={onNavigateToDashboard || onNavigateToProfile}
-            className="flex items-center gap-2 select-none group text-left cursor-pointer transition-transform active:scale-95"
+            className="flex items-center gap-1.5 select-none group text-left cursor-pointer transition-transform active:scale-95"
             title="Go to Dashboard"
           >
             <span className="font-bold text-slate-900 dark:text-white tracking-tight text-base sm:text-lg group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors underline decoration-transparent group-hover:decoration-emerald-500 underline-offset-4">
@@ -91,12 +91,12 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Right side: Live Clock + Cloud Sync + Theme + Avatar */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-1 sm:gap-2.5 min-w-0">
           {/* Cloud Sync Status Button */}
           <button
             id="btn-cloud-sync-status"
             onClick={onOpenAuthModal}
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs transition-all border ${
+            className={`flex items-center gap-1 px-1.5 sm:px-2.5 py-1 rounded-lg text-xs transition-all border shrink-0 ${
               currentUser
                 ? 'bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800'
                 : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
@@ -118,7 +118,7 @@ export const Header: React.FC<HeaderProps> = ({
           />
 
           {/* Minimal Icon Controls */}
-          <div className="flex items-center gap-1 pl-1 border-l border-slate-200/80 dark:border-slate-800">
+          <div className="flex items-center gap-0.5 sm:gap-1 pl-1 border-l border-slate-200/80 dark:border-slate-800 shrink-0">
             {/* Notifications permission request */}
             {notifPermission !== 'granted' && (
               <button
@@ -160,11 +160,11 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           </div>
 
-          {/* Clean User Initials Avatar (matching 'KV' badge in screenshot) */}
+          {/* Clean User Initials Avatar */}
           <button
             id="btn-profile-header"
             onClick={onNavigateToProfile}
-            className="w-7 h-7 rounded-full border border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500 flex items-center justify-center font-bold text-[10px] text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800 transition-all ml-0.5"
+            className="w-6 h-6 sm:w-7 sm:h-7 rounded-full border border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500 flex items-center justify-center font-bold text-[9px] sm:text-[10px] text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800 transition-all ml-0.5 shrink-0"
             title={`${currentProfile.name} · Profile & Settings`}
           >
             {currentProfile.avatarUrl ? (

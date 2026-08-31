@@ -597,7 +597,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAFBFA] dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors pb-24">
+    <div className="min-h-screen flex flex-col bg-[#FAFBFA] dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors pb-24 overflow-x-hidden w-full max-w-full">
       {/* 1. Sleek Minimalist Header */}
       <Header
         currentProfile={currentProfile}

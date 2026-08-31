@@ -37,15 +37,15 @@ export const BottomDock: React.FC<BottomDockProps> = ({
   return (
     <nav
       aria-label="Quick Navigation Dock"
-      className="fixed bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-40 select-none max-w-[calc(100vw-20px)] w-max"
+      className="fixed bottom-2.5 sm:bottom-4 left-1/2 -translate-x-1/2 z-40 select-none max-w-[calc(100vw-12px)] w-max"
     >
-      <div className="flex items-center gap-1 sm:gap-1.5 p-1.5 pl-2 pr-2.5 sm:p-1.5 sm:pl-2.5 sm:pr-3 rounded-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border border-slate-200/90 dark:border-slate-800 shadow-xl shadow-slate-900/10 dark:shadow-black/60 overflow-x-auto no-scrollbar">
+      <div className="flex items-center gap-0.5 sm:gap-1.5 p-1 sm:p-1.5 pl-1.5 pr-2 sm:pl-2.5 sm:pr-3 rounded-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border border-slate-200/90 dark:border-slate-800 shadow-xl shadow-slate-900/10 dark:shadow-black/60 overflow-x-auto no-scrollbar">
         {/* 1. Tasks / Queue */}
         <button
           type="button"
           id="dock-btn-dashboard"
           onClick={() => onNavigate('dashboard')}
-          className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 whitespace-nowrap ${
+          className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 whitespace-nowrap ${
             activeView === 'dashboard' || activeView === 'today' || activeView === 'upcoming' || activeView === 'overdue'
               ? 'bg-[#3D75DE]/10 text-[#3D75DE] dark:bg-[#3D75DE]/20 dark:text-blue-400 font-bold shadow-2xs'
               : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -66,7 +66,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({
           type="button"
           id="dock-btn-planner"
           onClick={() => onNavigate('planner')}
-          className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 whitespace-nowrap ${
+          className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 whitespace-nowrap ${
             activeView === 'planner'
               ? 'bg-[#3D75DE]/10 text-[#3D75DE] dark:bg-[#3D75DE]/20 dark:text-blue-400 font-bold shadow-2xs'
               : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -82,7 +82,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({
           type="button"
           id="dock-btn-habits"
           onClick={() => onNavigate('habits')}
-          className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 whitespace-nowrap ${
+          className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 whitespace-nowrap ${
             activeView === 'habits'
               ? 'bg-orange-50 text-orange-600 dark:bg-orange-950/60 dark:text-orange-300 font-bold shadow-2xs'
               : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -98,7 +98,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({
           type="button"
           id="dock-btn-notes"
           onClick={() => onNavigate('notes')}
-          className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 whitespace-nowrap ${
+          className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 whitespace-nowrap ${
             activeView === 'notes'
               ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 font-bold shadow-2xs'
               : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -119,7 +119,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({
           type="button"
           id="dock-btn-calendar"
           onClick={() => onNavigate('calendar')}
-          className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 whitespace-nowrap ${
+          className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 whitespace-nowrap ${
             activeView === 'calendar'
               ? 'bg-[#3D75DE]/10 text-[#3D75DE] dark:bg-[#3D75DE]/20 dark:text-blue-400 font-bold shadow-2xs'
               : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -131,7 +131,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({
         </button>
 
         {/* Subtle Divider */}
-        <div className="w-px h-5 bg-slate-200 dark:bg-slate-800 mx-1 shrink-0" />
+        <div className="w-px h-4 sm:h-5 bg-slate-200 dark:bg-slate-800 mx-0.5 sm:mx-1 shrink-0" />
 
         {/* 6. Quick Voice Note Action Button */}
         {onOpenQuickVoiceNote && (
@@ -139,7 +139,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({
             type="button"
             id="dock-btn-voice-note"
             onClick={onOpenQuickVoiceNote}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white text-xs font-semibold shadow-xs active:scale-95 transition-all shrink-0 whitespace-nowrap"
+            className="flex items-center gap-1 sm:gap-1.5 p-1.5 sm:px-3 sm:py-1.5 rounded-full bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white text-xs font-semibold shadow-xs active:scale-95 transition-all shrink-0 whitespace-nowrap"
             title="Quick Voice Note (Transcribes voice directly to a note)"
           >
             <Mic className="w-3.5 h-3.5 shrink-0" />
@@ -152,11 +152,12 @@ export const BottomDock: React.FC<BottomDockProps> = ({
           type="button"
           id="dock-btn-add"
           onClick={onOpenQuickAdd}
-          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#00A86B] hover:bg-[#008f5b] active:bg-[#00784d] text-white text-xs font-semibold shadow-sm active:scale-95 transition-all shrink-0 whitespace-nowrap"
+          className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-[#00A86B] hover:bg-[#008f5b] active:bg-[#00784d] text-white text-xs font-semibold shadow-sm active:scale-95 transition-all shrink-0 whitespace-nowrap"
           title="Create New Task"
         >
           <Plus className="w-3.5 h-3.5 stroke-[2.5] shrink-0" />
-          <span>New Task</span>
+          <span className="hidden sm:inline">New Task</span>
+          <span className="sm:hidden font-semibold">Task</span>
         </button>
       </div>
     </nav>

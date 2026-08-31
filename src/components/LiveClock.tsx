@@ -117,10 +117,10 @@ export const LiveClock: React.FC<LiveClockProps> = ({
   return (
     <div className="relative inline-flex items-center gap-2 sm:gap-3 shrink-0" ref={dropdownRef}>
       {/* Date and Live Clock */}
-      <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 tracking-tight select-none whitespace-nowrap">
-        <span className="font-semibold text-slate-700 dark:text-slate-200">{formattedDate}</span>
-        <span className="text-slate-300 dark:text-slate-700">/</span>
-        <span className="font-bold text-slate-900 dark:text-white tabular-nums tracking-normal">
+      <div className="flex items-center gap-1 sm:gap-2 text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 tracking-tight select-none whitespace-nowrap">
+        <span className="hidden md:inline font-semibold text-slate-700 dark:text-slate-200">{formattedDate}</span>
+        <span className="hidden md:inline text-slate-300 dark:text-slate-700">/</span>
+        <span className="font-bold text-slate-900 dark:text-white tabular-nums tracking-normal text-[11px] sm:text-xs">
           {formattedTime}
         </span>
       </div>
