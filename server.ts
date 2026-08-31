@@ -352,28 +352,69 @@ Return a valid JSON object matching:
   "recommendation": "1 specific recommendation of what to tackle first (e.g. 'We recommend starting with [Task X] before your 2 PM deadline')"
 }`;
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-3.7-flash',
-      contents: prompt,
-      config: {
-        responseMimeType: 'application/json',
-      },
-    });
+    let data: any = null;
 
-    const raw = (response.text || '').trim();
-    const data = JSON.parse(raw);
+    // 1. Primary generation with gemini-3.7-flash
+    try {
+      const response = await ai.models.generateContent({
+        model: 'gemini-3.7-flash',
+        contents: prompt,
+        config: {
+          responseMimeType: 'application/json',
+        },
+      });
+      const raw = (response.text || '').trim();
+      data = JSON.parse(raw);
+    } catch (primaryErr: any) {
+      // 2. Fast secondary fallback if primary model experiences temporary spike/demand
+      try {
+        const fallbackRes = await ai.models.generateContent({
+          model: 'gemini-3.5-flash',
+          contents: prompt,
+          config: {
+            responseMimeType: 'application/json',
+          },
+        });
+        const rawFallback = (fallbackRes.text || '').trim();
+        data = JSON.parse(rawFallback);
+      } catch (fallbackErr: any) {
+        // Fall through to deterministic heuristic generator below
+      }
+    }
+
+    if (data?.briefing && data?.recommendation) {
+      return res.json({
+        success: true,
+        briefing: data.briefing,
+        recommendation: data.recommendation,
+      });
+    }
+
+    // High quality deterministic coaching fallback when all AI endpoints are under high load
+    let defaultBriefing = `You have ${todayTaskCount} task${todayTaskCount === 1 ? '' : 's'} scheduled for today.`;
+    if (todayTaskCount === 0) {
+      defaultBriefing = `Your schedule is open today. Excellent time for deep strategic focus, high-impact learning, or advancing key projects.`;
+    } else if (highPriorityCount > 0) {
+      defaultBriefing = `You have ${todayTaskCount} task${todayTaskCount > 1 ? 's' : ''} on deck, including ${highPriorityCount} high-priority item${highPriorityCount > 1 ? 's' : ''}.${overdueCount > 0 ? ` Note: ${overdueCount} task${overdueCount > 1 ? 's are' : ' is'} overdue.` : ''}`;
+    }
+
+    let defaultRec = `Target high-leverage milestones during your morning focus window before starting meetings.`;
+    if (topTaskTitle) {
+      defaultRec = `We recommend beginning with "${topTaskTitle}"${topTaskDueTime ? ` before your ${topTaskDueTime} milestone` : ''} during your peak morning energy window.`;
+    } else if (overdueCount > 0) {
+      defaultRec = `Clear the ${overdueCount} overdue item${overdueCount > 1 ? 's' : ''} first to regain momentum.`;
+    }
 
     return res.json({
       success: true,
-      briefing: data.briefing,
-      recommendation: data.recommendation,
+      briefing: defaultBriefing,
+      recommendation: defaultRec,
     });
   } catch (err: any) {
-    console.warn('AI Coach briefing generation notice:', err?.message);
     return res.json({
       success: true,
       briefing: `You have tasks scheduled today. Focus on completing your highest priority items first.`,
-      recommendation: `Target high-leverage milestones during your morning focus window before starting meetings.`,
+      recommendation: `Target high-leverage milestones during your morning focus window.`,
     });
   }
 });

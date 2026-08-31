@@ -602,6 +602,14 @@ export default function App() {
       <Header
         currentProfile={currentProfile}
         currentUser={currentUser}
+        activeView={activeView}
+        onSelectView={(v) => {
+          setActiveView(v);
+          setFilterOptions((prev) => ({ ...prev, status: 'all', categoryId: 'all' }));
+        }}
+        pendingTasksCount={pendingTasksCount}
+        notesCount={notes.length}
+        habitsCount={habits.length}
         onToggleTheme={handleToggleTheme}
         onToggleSound={handleToggleSound}
         onChangeTimeZone={handleChangeTimeZone}
@@ -847,19 +855,14 @@ export default function App() {
         </main>
       </div>
 
-      {/* 3. Floating Bottom Navigation Pill Dock */}
+      {/* 3. Floating Bottom Action Dock (Voice Note + New Task) */}
       <BottomDock
-        activeView={activeView}
-        onNavigate={(v) => setActiveView(v)}
         onOpenQuickAdd={() => {
           setTaskToEdit(null);
           setDraftTask(null);
           setTaskModalOpen(true);
         }}
         onOpenQuickVoiceNote={() => setVoiceNoteModalOpen(true)}
-        pendingTasksCount={pendingTasksCount}
-        notesCount={notes.length}
-        habitsCount={habits.length}
       />
 
       {/* 4. Task Modal */}

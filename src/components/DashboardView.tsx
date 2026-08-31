@@ -14,7 +14,6 @@ import {
 import { Category, Habit, Priority, Task, UserProfile } from '../types';
 import { TactileTaskRow } from './TactileTaskRow';
 import { parseNaturalTaskInput, formatDateToYYYYMMDD } from '../utils/naturalInput';
-import { DailyBriefingCard } from './DailyBriefingCard';
 
 interface DashboardViewProps {
   tasks: Task[];
@@ -137,18 +136,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 animate-in fade-in duration-200">
-      {/* 1. Daily Morning Briefing & AI Coach Card */}
-      <DailyBriefingCard
-        tasks={tasks}
-        categories={categories}
-        habits={habits}
-        profile={profile}
-        onNavigateToView={onNavigateToView}
-        onOpenQuickVoiceNote={onOpenQuickVoiceNote}
-        onOpenTimeBlocking={() => onNavigateToView('planner')}
-      />
-
-      {/* 2. Compact Minimalist Metric KPI Card */}
+      {/* 1. Compact Minimalist Metric KPI Card */}
       <div className="flex justify-center">
         <div className="max-w-xl w-full grid grid-cols-3 border border-slate-200 dark:border-slate-800 rounded-2xl bg-white dark:bg-slate-900 overflow-hidden divide-x divide-slate-200 dark:divide-slate-800 shadow-2xs">
           {/* Metric 1: Open Tasks with Circular Progress Indicator */}
