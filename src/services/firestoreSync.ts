@@ -11,7 +11,7 @@ import {
   where,
 } from 'firebase/firestore';
 import { db } from '../lib/firebase';
-import { Task, Category, UserProfile, Note, Habit } from '../types';
+import { Task, Category, UserProfile, Note, Habit, DocumentItem } from '../types';
 
 /**
  * Recursively removes all `undefined` values and handles clean object serialization for Firestore.
@@ -38,7 +38,163 @@ export function cleanFirestorePayload<T>(input: T): T {
   return input;
 }
 
+/**
+ * Safely compresses large image files (e.g. phone camera scans) to clean webp/jpeg data URLs
+ * before storing to prevent exceeding Firestore's 1MB single-document limit.
+ */
+export async function compressDocumentDataUrl(dataUrl: string, maxDimension = 1200, quality = 0.82): Promise<string> {
+  if (!dataUrl.startsWith('data:image/')) {
+    // Non-image file (e.g. PDF/text), return as is
+    return dataUrl;
+  }
+
+  return new Promise((resolve) => {
+    try {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxDimension || height > maxDimension) {
+          if (width > height) {
+            height = Math.round((height * maxDimension) / width);
+            width = maxDimension;
+          } else {
+            width = Math.round((width * maxDimension) / height);
+            height = maxDimension;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, width, height);
+          const compressed = canvas.toDataURL('image/jpeg', quality);
+          resolve(compressed);
+        } else {
+          resolve(dataUrl);
+        }
+      };
+      img.onerror = () => resolve(dataUrl);
+      img.src = dataUrl;
+    } catch {
+      resolve(dataUrl);
+    }
+  });
+}
+
 export class FirestoreSyncService {
+  /**
+   * Subscribe to real-time user profile updates (Addresses, Name, Phone, Settings)
+   */
+  public static subscribeUserProfile(
+    userId: string,
+    onProfileUpdated: (profile: UserProfile) => void
+  ) {
+    const userRef = doc(db, 'users', userId);
+    return onSnapshot(
+      userRef,
+      (snapshot) => {
+        if (snapshot.exists()) {
+          const data = snapshot.data();
+          const profile: UserProfile = {
+            id: userId,
+            name: data.name || 'User',
+            email: data.email || '',
+            phone: data.phone || '',
+            residentialAddress: data.residentialAddress || '',
+            officeAddress: data.officeAddress || '',
+            avatarUrl: data.avatarUrl || undefined,
+            theme: data.theme || 'light',
+            soundEnabled: data.soundEnabled !== undefined ? data.soundEnabled : true,
+            notificationsEnabled: data.notificationsEnabled !== undefined ? data.notificationsEnabled : true,
+            timeZone: data.timeZone || 'local',
+            timeFormat: data.timeFormat || '12h',
+            documents: Array.isArray(data.documents) ? data.documents : [],
+            createdAt: data.createdAt || new Date().toISOString(),
+          };
+          onProfileUpdated(profile);
+        }
+      },
+      (error) => {
+        console.warn('Firestore profile subscription error:', error);
+      }
+    );
+  }
+
+  /**
+   * Sync user profile (including addresses & preferences) to Firestore
+   */
+  public static async saveUserProfile(userId: string, profile: UserProfile) {
+    try {
+      const userRef = doc(db, 'users', userId);
+      const cleanProfile = cleanFirestorePayload({
+        ...profile,
+        id: userId,
+      });
+      await setDoc(userRef, cleanProfile, { merge: true });
+    } catch (e) {
+      console.error('Error saving user profile to Firestore:', e);
+    }
+  }
+
+  /**
+   * Subscribe to real-time documents in the user's document vault
+   */
+  public static subscribeDocuments(
+    userId: string,
+    onDocsUpdated: (docs: DocumentItem[]) => void
+  ) {
+    const docsRef = collection(db, 'users', userId, 'documents');
+    const q = query(docsRef, orderBy('updatedAt', 'desc'));
+
+    return onSnapshot(
+      q,
+      (snapshot) => {
+        const docs: DocumentItem[] = [];
+        snapshot.forEach((docSnap) => {
+          docs.push({ ...docSnap.data(), id: docSnap.id } as DocumentItem);
+        });
+        if (docs.length > 0) {
+          onDocsUpdated(docs);
+        }
+      },
+      (error) => {
+        console.warn('Firestore documents subscription error:', error);
+      }
+    );
+  }
+
+  /**
+   * Save / Sync a single document item to Firestore
+   */
+  public static async saveDocument(userId: string, docItem: DocumentItem) {
+    try {
+      const docRef = doc(db, 'users', userId, 'documents', docItem.id);
+      
+      // If document contains an image dataUrl, compress it safely
+      let processedDoc = { ...docItem };
+      if (processedDoc.fileData && processedDoc.fileData.startsWith('data:image/')) {
+        processedDoc.fileData = await compressDocumentDataUrl(processedDoc.fileData);
+      }
+
+      const cleanDoc = cleanFirestorePayload(processedDoc);
+      await setDoc(docRef, cleanDoc, { merge: true });
+    } catch (e) {
+      console.error('Error saving document to Firestore:', e);
+    }
+  }
+
+  /**
+   * Delete a document item from Firestore
+   */
+  public static async deleteDocument(userId: string, docId: string) {
+    try {
+      const docRef = doc(db, 'users', userId, 'documents', docId);
+      await deleteDoc(docRef);
+    } catch (e) {
+      console.error('Error deleting document from Firestore:', e);
+    }
+  }
   /**
    * Subscribe to real-time task updates for a user
    */
@@ -90,51 +246,13 @@ export class FirestoreSyncService {
   }
 
   /**
-   * Save / Sync a single task to Firestore
-   */
-  public static async saveTask(userId: string, task: Task) {
-    try {
-      const taskDocRef = doc(db, 'users', userId, 'tasks', task.id);
-      const cleanTask = cleanFirestorePayload(task);
-      await setDoc(taskDocRef, cleanTask, { merge: true });
-    } catch (e) {
-      console.error('Error saving task to Firestore:', e);
-    }
-  }
-
-  /**
-   * Delete a task from Firestore
-   */
-  public static async deleteTask(userId: string, taskId: string) {
-    try {
-      const taskDocRef = doc(db, 'users', userId, 'tasks', taskId);
-      await deleteDoc(taskDocRef);
-    } catch (e) {
-      console.error('Error deleting task from Firestore:', e);
-    }
-  }
-
-  /**
-   * Sync user profile to Firestore
-   */
-  public static async saveUserProfile(profile: UserProfile) {
-    try {
-      const userRef = doc(db, 'users', profile.id);
-      const cleanProfile = cleanFirestorePayload(profile);
-      await setDoc(userRef, cleanProfile, { merge: true });
-    } catch (e) {
-      console.error('Error saving user profile to Firestore:', e);
-    }
-  }
-
-  /**
-   * Sync a category to Firestore
+   * Save / Sync a category to Firestore
    */
   public static async saveCategory(userId: string, category: Category) {
     try {
-      const catRef = doc(db, 'users', userId, 'categories', category.id);
-      const cleanCategory = cleanFirestorePayload(category);
-      await setDoc(catRef, cleanCategory, { merge: true });
+      const catDocRef = doc(db, 'users', userId, 'categories', category.id);
+      const cleanCat = cleanFirestorePayload(category);
+      await setDoc(catDocRef, cleanCat, { merge: true });
     } catch (e) {
       console.error('Error saving category to Firestore:', e);
     }
@@ -145,8 +263,8 @@ export class FirestoreSyncService {
    */
   public static async deleteCategory(userId: string, categoryId: string) {
     try {
-      const catRef = doc(db, 'users', userId, 'categories', categoryId);
-      await deleteDoc(catRef);
+      const catDocRef = doc(db, 'users', userId, 'categories', categoryId);
+      await deleteDoc(catDocRef);
     } catch (e) {
       console.error('Error deleting category from Firestore:', e);
     }
@@ -161,6 +279,7 @@ export class FirestoreSyncService {
   ) {
     const notesRef = collection(db, 'users', userId, 'notes');
     const q = query(notesRef, orderBy('updatedAt', 'desc'));
+
     return onSnapshot(
       q,
       (snapshot) => {
@@ -177,7 +296,7 @@ export class FirestoreSyncService {
   }
 
   /**
-   * Save / Sync a single note to Firestore
+   * Save / Sync a note to Firestore
    */
   public static async saveNote(userId: string, note: Note) {
     try {
@@ -209,9 +328,9 @@ export class FirestoreSyncService {
     onHabitsUpdated: (habits: Habit[]) => void
   ) {
     const habitsRef = collection(db, 'users', userId, 'habits');
-    const q = query(habitsRef, orderBy('createdAt', 'desc'));
+
     return onSnapshot(
-      q,
+      habitsRef,
       (snapshot) => {
         const habits: Habit[] = [];
         snapshot.forEach((docSnap) => {
@@ -226,7 +345,7 @@ export class FirestoreSyncService {
   }
 
   /**
-   * Save / Sync a single habit to Firestore
+   * Save / Sync a habit to Firestore
    */
   public static async saveHabit(userId: string, habit: Habit) {
     try {
@@ -251,6 +370,31 @@ export class FirestoreSyncService {
   }
 
   /**
+   * Save / Sync a single task to Firestore
+   */
+  public static async saveTask(userId: string, task: Task) {
+    try {
+      const taskDocRef = doc(db, 'users', userId, 'tasks', task.id);
+      const cleanTask = cleanFirestorePayload(task);
+      await setDoc(taskDocRef, cleanTask, { merge: true });
+    } catch (e) {
+      console.error('Error saving task to Firestore:', e);
+    }
+  }
+
+  /**
+   * Delete a task from Firestore
+   */
+  public static async deleteTask(userId: string, taskId: string) {
+    try {
+      const taskDocRef = doc(db, 'users', userId, 'tasks', taskId);
+      await deleteDoc(taskDocRef);
+    } catch (e) {
+      console.error('Error deleting task from Firestore:', e);
+    }
+  }
+
+  /**
    * Initial batch sync of local items to cloud if user is logging in
    */
   public static async syncLocalToCloud(
@@ -262,7 +406,12 @@ export class FirestoreSyncService {
     habits: Habit[] = []
   ) {
     try {
-      await this.saveUserProfile(profile);
+      await this.saveUserProfile(userId, profile);
+      if (profile.documents && profile.documents.length > 0) {
+        for (const docItem of profile.documents) {
+          await this.saveDocument(userId, docItem);
+        }
+      }
       for (const cat of categories) {
         await this.saveCategory(userId, cat);
       }

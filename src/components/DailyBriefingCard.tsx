@@ -149,28 +149,28 @@ export const DailyBriefingCard: React.FC<DailyBriefingCardProps> = ({
       <div className="absolute bottom-0 left-1/3 -mb-10 w-36 h-36 rounded-full bg-purple-500/10 blur-2xl pointer-events-none" />
 
       {/* Top Header */}
-      <div className="relative z-10 flex items-center justify-between gap-3 pb-3 border-b border-white/10">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-white/10 backdrop-blur-md text-amber-300 flex items-center justify-center border border-white/15">
+      <div className="relative z-10 flex items-start sm:items-center justify-between gap-2.5 pb-3 border-b border-white/10">
+        <div className="flex items-start sm:items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-xl bg-white/10 backdrop-blur-md text-amber-300 flex items-center justify-center border border-white/15 shrink-0 mt-0.5 sm:mt-0">
             <Sparkles className="w-4 h-4" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-amber-300">
                 Daily Morning Briefing
               </span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#3D75DE]/40 text-blue-200 border border-blue-400/30">
+              <span className="px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-[#3D75DE]/40 text-blue-200 border border-blue-400/30">
                 AI Coach
               </span>
             </div>
-            <h2 className="text-sm font-bold text-white flex items-center gap-1.5 mt-0.5">
+            <h2 className="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5 mt-0.5 truncate">
               {greeting.icon}
-              <span>{greeting.text}</span>
+              <span className="truncate">{greeting.text}</span>
             </h2>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1 shrink-0">
           <button
             type="button"
             onClick={generateBriefing}
@@ -183,7 +183,7 @@ export const DailyBriefingCard: React.FC<DailyBriefingCardProps> = ({
           <button
             type="button"
             onClick={() => setIsDismissed(true)}
-            className="px-2 py-1 text-[11px] font-medium text-slate-400 hover:text-slate-200 rounded-lg hover:bg-white/5"
+            className="px-2 py-1 text-[10px] sm:text-[11px] font-medium text-slate-400 hover:text-slate-200 rounded-lg hover:bg-white/5"
           >
             Dismiss
           </button>

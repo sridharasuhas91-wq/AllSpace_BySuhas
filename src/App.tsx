@@ -83,18 +83,40 @@ export default function App() {
       setCurrentUser(user);
       setAuthLoading(false);
       if (user) {
-        // If user logged in, update profile email/id
-        if (user.email && user.email !== currentProfile?.email) {
-          const updated = {
-            ...currentProfile,
-            id: user.uid,
-            email: user.email,
-            name: user.displayName || currentProfile?.name || 'User',
-            avatarUrl: user.photoURL || currentProfile?.avatarUrl,
-          };
-          setProfiles([updated]);
-          Storage.saveProfiles([updated]);
-        }
+        // Setup real-time listener for user profile (addresses, preferences, phone, name)
+        const unsubProfile = FirestoreSyncService.subscribeUserProfile(user.uid, (cloudProfile) => {
+          if (cloudProfile) {
+            setProfiles((prev) => {
+              const currentDocs = prev[0]?.documents || [];
+              const merged: UserProfile = {
+                ...cloudProfile,
+                id: user.uid,
+                email: user.email || cloudProfile.email || '',
+                name: cloudProfile.name || user.displayName || 'User',
+                avatarUrl: cloudProfile.avatarUrl || user.photoURL || undefined,
+                documents: cloudProfile.documents && cloudProfile.documents.length > 0 ? cloudProfile.documents : currentDocs,
+              };
+              Storage.saveProfiles([merged]);
+              return [merged];
+            });
+          }
+        });
+
+        // Setup real-time listener for Document Vault items
+        const unsubDocs = FirestoreSyncService.subscribeDocuments(user.uid, (cloudDocs) => {
+          if (cloudDocs && cloudDocs.length > 0) {
+            setProfiles((prev) => {
+              const base = prev[0] || currentProfile;
+              const updated: UserProfile = {
+                ...base,
+                id: user.uid,
+                documents: cloudDocs,
+              };
+              Storage.saveProfiles([updated]);
+              return [updated];
+            });
+          }
+        });
 
         // Setup real-time listeners for user's tasks, categories, and notes in Firestore
         const unsubTasks = FirestoreSyncService.subscribeTasks(user.uid, (cloudTasks) => {
@@ -102,8 +124,8 @@ export default function App() {
             setTasks(cloudTasks);
             Storage.saveTasks(cloudTasks);
           } else if (tasks.length > 0) {
-            // First time login with existing local tasks: seed cloud
-            FirestoreSyncService.syncLocalToCloud(user.uid, tasks, categories, currentProfile, notes);
+            // First time login with existing local data: seed cloud
+            FirestoreSyncService.syncLocalToCloud(user.uid, tasks, categories, currentProfile, notes, habits);
           }
         });
 
@@ -129,6 +151,8 @@ export default function App() {
         });
 
         return () => {
+          unsubProfile();
+          unsubDocs();
           unsubTasks();
           unsubCats();
           unsubNotes();
@@ -138,7 +162,7 @@ export default function App() {
     });
 
     return () => unsubscribeAuth();
-  }, [currentProfile.id]);
+  }, []);
 
   // Active view
   const [activeView, setActiveView] = useState<ActiveView>('dashboard');
@@ -227,7 +251,7 @@ export default function App() {
     setProfiles(newProfiles);
     Storage.saveProfiles(newProfiles);
     if (currentUser) {
-      FirestoreSyncService.saveUserProfile(updated);
+      FirestoreSyncService.saveUserProfile(currentUser.uid, updated);
     }
   };
 
@@ -445,6 +469,12 @@ export default function App() {
   // Document Vault Handlers
   const handleUpdateDocuments = (docs: DocumentItem[]) => {
     handleUpdateCurrentProfile({ ...currentProfile, documents: docs });
+    if (currentUser) {
+      // Also ensure all documents are saved to individual document subcollection
+      for (const d of docs) {
+        FirestoreSyncService.saveDocument(currentUser.uid, d);
+      }
+    }
   };
 
   // Notes & Scratchpad Handlers

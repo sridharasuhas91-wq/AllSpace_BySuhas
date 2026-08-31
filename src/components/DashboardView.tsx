@@ -156,10 +156,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             id="stat-open-tasks"
             onClick={() => onFilterStatus('pending')}
             title={`Today's Task Completion: ${todayCompletionRate}% (${todayCompletedTasks.length}/${todayAllTasks.length} tasks completed today)`}
-            className="py-2.5 px-2.5 sm:py-3 sm:px-3.5 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors flex items-center justify-center gap-2 sm:gap-2.5"
+            className="py-2.5 px-2 sm:py-3 sm:px-3.5 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors flex items-center justify-center gap-1.5 sm:gap-2.5"
           >
             {/* Circular Progress Indicator for Today's Tasks */}
-            <div className="relative w-9 h-9 sm:w-10 sm:h-10 shrink-0 flex items-center justify-center">
+            <div className="relative w-8 h-8 sm:w-10 sm:h-10 shrink-0 flex items-center justify-center">
               <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
                 {/* Background track */}
                 <circle
@@ -183,16 +183,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   strokeLinecap="round"
                 />
               </svg>
-              <span className="absolute inset-0 flex items-center justify-center text-[9px] sm:text-[10px] font-bold text-slate-800 dark:text-slate-200">
+              <span className="absolute inset-0 flex items-center justify-center text-[8px] sm:text-[10px] font-bold text-slate-800 dark:text-slate-200">
                 {todayCompletionRate}%
               </span>
             </div>
 
             <div className="text-left min-w-0">
-              <div className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight leading-tight">
+              <div className="text-base sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight leading-tight">
                 {pendingTasks.length}
               </div>
-              <div className="mt-0.5 text-[8px] sm:text-[9px] text-slate-400 dark:text-slate-500 uppercase tracking-wider font-bold truncate leading-tight">
+              <div className="mt-0.5 text-[8px] sm:text-[9px] text-slate-400 dark:text-slate-500 uppercase tracking-tight sm:tracking-wider font-bold whitespace-nowrap leading-tight">
                 OPEN TASKS
               </div>
             </div>
