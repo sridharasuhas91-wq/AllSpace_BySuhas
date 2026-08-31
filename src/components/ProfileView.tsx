@@ -22,11 +22,14 @@ import {
   Users,
   Cloud,
   LogOut,
+  Globe,
+  Clock,
 } from 'lucide-react';
 import { UserProfile } from '../types';
 import { Storage } from '../utils/storage';
 import { NotificationService } from '../utils/notifications';
 import { User as FirebaseUser } from 'firebase/auth';
+import { TIME_ZONE_OPTIONS } from './LiveClock';
 
 interface ProfileViewProps {
   currentProfile: UserProfile;
@@ -355,6 +358,43 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               >
                 {currentProfile.soundEnabled ? 'Enabled' : 'Muted'}
               </button>
+            </div>
+
+            {/* Timezone Selector */}
+            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-2">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <Globe className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  <div>
+                    <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                      Application Time Zone
+                    </p>
+                    <p className="text-[11px] text-slate-400">
+                      Used for live clock, daily brief & task schedules
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-1">
+                <select
+                  id="select-profile-timezone"
+                  value={currentProfile.timeZone || 'local'}
+                  onChange={(e) => {
+                    onUpdateCurrentProfile({
+                      ...currentProfile,
+                      timeZone: e.target.value,
+                    });
+                  }}
+                  className="w-full px-3 py-2 text-xs rounded-xl bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-emerald-500 shadow-2xs"
+                >
+                  {TIME_ZONE_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label} ({opt.short} {opt.offset}) — {opt.city}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             {/* Notifications */}

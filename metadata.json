@@ -1,6 +1,6 @@
 {
-  "name": "Productivity Tasks",
-  "description": "Modern task management app with smart rollover, recurring schedules, calendar, reminders, profile, and document vault.",
+  "name": "Planora",
+  "description": "Smart task management and productivity planner with cloud sync, rollover tracking, recurring schedules, and secure vault.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

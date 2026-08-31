@@ -79,14 +79,14 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={onNavigateToProfile}
             title="Account & Settings"
           >
-            {/* Green Square Logo with 'T' */}
+            {/* Green Square Logo with 'P' for Planora */}
             <div className="w-7 h-7 rounded-md bg-[#00A86B] flex items-center justify-center text-white font-bold text-sm shadow-xs group-hover:bg-[#008f5b] transition-colors">
-              T
+              P
             </div>
 
             <div className="flex items-center gap-2 font-mono text-xs">
               <span className="font-bold text-slate-900 dark:text-white tracking-tight text-sm">
-                Tactile
+                Planora
               </span>
               <span className="text-slate-300 dark:text-slate-700">|</span>
               <span className="text-[11px] text-slate-400 dark:text-slate-500 uppercase tracking-wider hidden sm:inline font-mono">
@@ -115,10 +115,10 @@ export const Header: React.FC<HeaderProps> = ({
             </span>
           </button>
 
-          {/* Live Continuous Running Clock with Date & Timezone Selector */}
+          {/* Live Continuous Running Clock with Date (Timezone configured in Profile) */}
           <LiveClock
             timeZone={currentProfile.timeZone || 'local'}
-            onChangeTimeZone={onChangeTimeZone}
+            selectable={false}
             showSyncedIndicator={false}
           />
 

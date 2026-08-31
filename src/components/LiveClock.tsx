@@ -29,12 +29,14 @@ interface LiveClockProps {
   timeZone?: string;
   onChangeTimeZone?: (timeZone: string) => void;
   showSyncedIndicator?: boolean;
+  selectable?: boolean;
 }
 
 export const LiveClock: React.FC<LiveClockProps> = ({
   timeZone = 'local',
   onChangeTimeZone,
-  showSyncedIndicator = true,
+  showSyncedIndicator = false,
+  selectable = false,
 }) => {
   const [now, setNow] = useState<Date>(new Date());
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -51,6 +53,7 @@ export const LiveClock: React.FC<LiveClockProps> = ({
 
   // Close dropdown on outside click
   useEffect(() => {
+    if (!selectable) return;
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setDropdownOpen(false);
@@ -62,7 +65,7 @@ export const LiveClock: React.FC<LiveClockProps> = ({
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
-  }, [dropdownOpen]);
+  }, [dropdownOpen, selectable]);
 
   // Format date: "THU 14 MAR"
   const formattedDate = React.useMemo(() => {
@@ -119,18 +122,24 @@ export const LiveClock: React.FC<LiveClockProps> = ({
         </span>
       </div>
 
-      {/* Timezone Trigger Pill */}
-      <button
-        type="button"
-        id="btn-timezone-select"
-        onClick={() => setDropdownOpen((prev) => !prev)}
-        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-mono font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80 transition-colors"
-        title="Select Timezone"
-      >
-        <Globe className="w-3 h-3 text-slate-400 dark:text-slate-500" />
-        <span>{currentTzOption.short}</span>
-        <ChevronDown className="w-2.5 h-2.5 text-slate-400" />
-      </button>
+      {/* Timezone Indicator or Trigger */}
+      {selectable ? (
+        <button
+          type="button"
+          id="btn-timezone-select"
+          onClick={() => setDropdownOpen((prev) => !prev)}
+          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-mono font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80 transition-colors"
+          title="Select Timezone"
+        >
+          <Globe className="w-3 h-3 text-slate-400 dark:text-slate-500" />
+          <span>{currentTzOption.short}</span>
+          <ChevronDown className="w-2.5 h-2.5 text-slate-400" />
+        </button>
+      ) : (
+        <span className="hidden sm:inline-block px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-800/80 border border-slate-200/60 dark:border-slate-800">
+          {currentTzOption.short}
+        </span>
+      )}
 
       {/* Synced Status Indicator */}
       {showSyncedIndicator && (
@@ -140,8 +149,8 @@ export const LiveClock: React.FC<LiveClockProps> = ({
         </div>
       )}
 
-      {/* Timezone Dropdown Menu */}
-      {dropdownOpen && (
+      {/* Timezone Dropdown Menu (only if selectable) */}
+      {selectable && dropdownOpen && (
         <div className="absolute right-0 top-full mt-2 w-72 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl z-50 p-2 text-xs animate-in fade-in zoom-in-95 duration-100">
           <div className="px-2 py-1.5 border-b border-slate-100 dark:border-slate-800">
             <div className="flex items-center justify-between">
