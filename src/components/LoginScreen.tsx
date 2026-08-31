@@ -17,6 +17,9 @@ import {
   Sparkles,
   ShieldCheck,
   RefreshCw,
+  Globe,
+  ExternalLink,
+  Laptop,
 } from 'lucide-react';
 import { Storage } from '../utils/storage';
 
@@ -34,12 +37,27 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [unauthorizedDomain, setUnauthorizedDomain] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [restoreStatus, setRestoreStatus] = useState<string | null>(null);
+
+  const handleGuestLogin = () => {
+    const guestUser: any = {
+      uid: 'guest-local-user',
+      email: 'guest@allspace.app',
+      displayName: 'Local User',
+      isAnonymous: true,
+    };
+    setSuccessMsg('Entering Local Workspace...');
+    setTimeout(() => {
+      onLoginSuccess(guestUser);
+    }, 400);
+  };
 
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
+    setUnauthorizedDomain(null);
     setLoading(true);
 
     const cleanEmail = email.trim();
@@ -71,6 +89,13 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     } catch (err: any) {
       console.error('Authentication error:', err);
       if (
+        err.code === 'auth/unauthorized-domain' ||
+        err.message?.includes('unauthorized-domain')
+      ) {
+        const currentDomain = window.location.hostname || 'this domain';
+        setUnauthorizedDomain(currentDomain);
+        setErrorMsg(`Firebase: Error (auth/unauthorized-domain). Domain "${currentDomain}" is not in your Firebase authorized list.`);
+      } else if (
         err.code === 'auth/invalid-credential' ||
         err.code === 'auth/user-not-found' ||
         err.code === 'auth/wrong-password'
@@ -92,6 +117,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
   const handleGoogleSignIn = async () => {
     setErrorMsg(null);
+    setUnauthorizedDomain(null);
     setLoading(true);
     try {
       const res = await signInWithPopup(auth, googleProvider);
@@ -101,7 +127,20 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
       }, 700);
     } catch (err: any) {
       console.error('Google Sign In Error:', err);
-      setErrorMsg(err.message || 'Google Sign-in was cancelled or encountered an issue.');
+      if (
+        err.code === 'auth/unauthorized-domain' ||
+        err.message?.includes('unauthorized-domain')
+      ) {
+        const currentDomain = window.location.hostname || 'this domain';
+        setUnauthorizedDomain(currentDomain);
+        setErrorMsg(`Firebase: Error (auth/unauthorized-domain). This deployment domain is not in your Firebase authorized list.`);
+      } else if (err.code === 'auth/popup-closed-by-user') {
+        setErrorMsg('Google Sign-in popup was closed before completing.');
+      } else if (err.code === 'auth/popup-blocked') {
+        setErrorMsg('Sign-in popup was blocked by browser. Please allow popups for this site.');
+      } else {
+        setErrorMsg(err.message || 'Google Sign-in was cancelled or encountered an issue.');
+      }
     } finally {
       setLoading(false);
     }
@@ -115,7 +154,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
       const text = await file.text();
       const parsed = Storage.parseBackupFile(text);
       if (!parsed.valid) {
-        setErrorMsg(parsed.error || 'Invalid backup file. Please provide a valid Planora backup JSON file.');
+        setErrorMsg(parsed.error || 'Invalid backup file. Please provide a valid AllSpace backup JSON file.');
         setLoading(false);
         return;
       }
@@ -150,7 +189,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             <Cloud className="w-6 h-6" />
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Planora
+            AllSpace
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             Sign in to access your synchronized tasks, smart schedule, and document vault across all your devices.
@@ -159,9 +198,36 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
         {/* Feedback Messages */}
         {errorMsg && (
-          <div className="mb-4 p-3 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 text-xs text-red-700 dark:text-red-300 flex items-start gap-2 animate-in fade-in">
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-            <span>{errorMsg}</span>
+          <div className="mb-4 p-3.5 rounded-2xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 text-xs text-red-700 dark:text-red-300 space-y-2.5 animate-in fade-in">
+            <div className="flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span className="font-semibold leading-relaxed">{errorMsg}</span>
+            </div>
+
+            {/* If Unauthorized Domain Error from Firebase */}
+            {unauthorizedDomain && (
+              <div className="pt-2 border-t border-red-200 dark:border-red-800/80 space-y-2">
+                <div className="p-2.5 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-red-200 dark:border-red-900 text-[11px] space-y-1">
+                  <div className="flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-200">
+                    <Globe className="w-3.5 h-3.5 text-[#3D75DE]" />
+                    <span>How to Authorize Domain in Firebase:</span>
+                  </div>
+                  <p className="text-slate-600 dark:text-slate-400 text-[10px] leading-relaxed">
+                    1. Go to <strong>Firebase Console &gt; Authentication &gt; Settings &gt; Authorized domains</strong>.<br />
+                    2. Click <strong>Add domain</strong> and enter: <code className="px-1 py-0.5 bg-slate-100 dark:bg-slate-800 rounded font-mono text-[10px] text-[#3D75DE]">{unauthorizedDomain}</code>.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleGuestLogin}
+                  className="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all active:scale-98"
+                >
+                  <Laptop className="w-3.5 h-3.5" />
+                  <span>Continue in Offline / Local Workspace Mode</span>
+                </button>
+              </div>
+            )}
           </div>
         )}
 
@@ -262,7 +328,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               <RefreshCw className="w-3.5 h-3.5 animate-spin" />
             ) : (
               <>
-                <span>{isRegister ? 'Create Account & Sync' : 'Sign In to Planora'}</span>
+                <span>{isRegister ? 'Create Account & Sync' : 'Sign In to AllSpace'}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </>
             )}
@@ -270,26 +336,36 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
         </form>
 
         {/* Toggle between Sign In / Sign Up */}
-        <div className="mt-4 text-center">
+        <div className="mt-4 flex items-center justify-between text-xs">
           <button
             type="button"
             onClick={() => {
               setIsRegister(!isRegister);
               setErrorMsg(null);
+              setUnauthorizedDomain(null);
             }}
-            className="text-xs text-[#3D75DE] dark:text-blue-400 font-bold hover:underline"
+            className="text-[#3D75DE] dark:text-blue-400 font-bold hover:underline"
           >
             {isRegister
               ? 'Already have an account? Sign In'
               : "Don't have an account? Create one"}
           </button>
+
+          <button
+            type="button"
+            onClick={handleGuestLogin}
+            className="text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-medium hover:underline flex items-center gap-1"
+          >
+            <Laptop className="w-3 h-3 text-slate-400" />
+            <span>Guest Workspace</span>
+          </button>
         </div>
 
         {/* Restore from backup file option */}
-        <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800">
+        <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
           <div className="flex items-center justify-between">
             <span className="text-[11px] text-slate-500 dark:text-slate-400">
-              Have a profile backup file?
+              Have an AllSpace backup file?
             </span>
             <label className="cursor-pointer text-[11px] font-bold text-[#3D75DE] dark:text-blue-400 hover:underline flex items-center gap-1">
               <Upload className="w-3 h-3" />

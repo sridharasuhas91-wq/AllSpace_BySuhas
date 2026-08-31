@@ -51,7 +51,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
   // Generate Markdown representation
   const generateMarkdown = () => {
     if (note) {
-      return `# ${note.title}\n\n${note.content}\n\n${note.tags && note.tags.length > 0 ? `Tags: ${note.tags.map((t) => `#${t}`).join(' ')}\n` : ''}---\n*Exported from Planora Productivity Suite*`;
+      return `# ${note.title}\n\n${note.content}\n\n${note.tags && note.tags.length > 0 ? `Tags: ${note.tags.map((t) => `#${t}`).join(' ')}\n` : ''}---\n*Exported from AllSpace Productivity Suite*`;
     }
 
     let md = `# ${title}\n`;
@@ -70,7 +70,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
       }
     });
 
-    md += `\n---\n*Exported with Planora (${tasks.filter((t) => t.status === 'completed').length}/${tasks.length} completed)*`;
+    md += `\n---\n*Exported with AllSpace (${tasks.filter((t) => t.status === 'completed').length}/${tasks.length} completed)*`;
     return md;
   };
 

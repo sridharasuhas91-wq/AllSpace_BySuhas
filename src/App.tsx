@@ -548,7 +548,7 @@ export default function App() {
       <div className="min-h-screen flex flex-col items-center justify-center bg-white dark:bg-[#191C22] text-slate-900 dark:text-white">
         <Loader2 className="w-8 h-8 text-[#3D75DE] animate-spin mb-3" />
         <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-          Connecting to Planora Cloud...
+          Connecting to AllSpace Cloud...
         </p>
       </div>
     );
