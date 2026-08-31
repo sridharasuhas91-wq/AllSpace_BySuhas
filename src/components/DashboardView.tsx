@@ -116,7 +116,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     <div className="max-w-4xl mx-auto space-y-6 animate-in fade-in duration-200">
       {/* 1. Hero / Daily Brief Section - Centered in middle of screen */}
       <div className="text-center">
-        <div className="text-[10px] sm:text-[11px] font-mono font-semibold text-[#00A86B] dark:text-emerald-400 uppercase tracking-widest mb-1">
+        <div className="text-[10px] sm:text-[11px] font-bold text-[#00A86B] dark:text-emerald-400 uppercase tracking-widest mb-1">
           DAILY BRIEF
         </div>
         <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight leading-snug">
@@ -136,7 +136,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
               {pendingTasks.length}
             </div>
-            <div className="mt-0.5 text-[9px] sm:text-[10px] font-mono text-slate-400 dark:text-slate-500 uppercase tracking-wider font-semibold">
+            <div className="mt-0.5 text-[9px] sm:text-[10px] text-slate-400 dark:text-slate-500 uppercase tracking-wider font-bold">
               OPEN TASKS
             </div>
           </div>
@@ -150,7 +150,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div className="text-xl sm:text-2xl font-bold text-[#00A86B] dark:text-emerald-400 tracking-tight">
               {todayDueTasks.length}
             </div>
-            <div className="mt-0.5 text-[9px] sm:text-[10px] font-mono text-slate-400 dark:text-slate-500 uppercase tracking-wider font-semibold">
+            <div className="mt-0.5 text-[9px] sm:text-[10px] text-slate-400 dark:text-slate-500 uppercase tracking-wider font-bold">
               DUE TODAY
             </div>
           </div>
@@ -164,7 +164,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
               {streakPercent}<span className="text-sm sm:text-base font-semibold text-slate-400">%</span>
             </div>
-            <div className="mt-0.5 text-[9px] sm:text-[10px] font-mono text-slate-400 dark:text-slate-500 uppercase tracking-wider font-semibold">
+            <div className="mt-0.5 text-[9px] sm:text-[10px] text-slate-400 dark:text-slate-500 uppercase tracking-wider font-bold">
               STREAK
             </div>
           </div>
@@ -176,7 +176,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div
           id="banner-rolled-over"
           onClick={() => onFilterStatus('rolled_over')}
-          className="cursor-pointer py-2.5 px-4 rounded-lg bg-red-50/80 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 flex items-center justify-between text-xs text-red-700 dark:text-red-300 font-mono transition-all hover:bg-red-100/70"
+          className="cursor-pointer py-2.5 px-4 rounded-lg bg-red-50/80 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 flex items-center justify-between text-xs text-red-700 dark:text-red-300 font-medium transition-all hover:bg-red-100/70"
         >
           <div className="flex items-center gap-2">
             <RotateCcw className="w-3.5 h-3.5 text-red-500" />
@@ -193,7 +193,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         {/* Section Header: '01 Task queue' + '5 ITEMS' */}
         <div className="py-3 px-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/50">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-mono font-bold text-[#00A86B] dark:text-emerald-400">
+            <span className="text-xs font-bold text-[#00A86B] dark:text-emerald-400">
               01
             </span>
             <span className="text-sm font-bold text-slate-900 dark:text-white tracking-tight">
@@ -201,7 +201,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </span>
           </div>
 
-          <span className="text-[11px] font-mono text-slate-400 dark:text-slate-500 uppercase tracking-wider font-semibold">
+          <span className="text-[11px] text-slate-400 dark:text-slate-500 uppercase tracking-wider font-bold">
             {queueTasks.length} {queueTasks.length === 1 ? 'ITEM' : 'ITEMS'}
           </span>
         </div>
@@ -213,7 +213,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
                 No tasks in queue
               </p>
-              <p className="text-xs text-slate-400 font-mono mt-1">
+              <p className="text-xs text-slate-400 mt-1">
                 Type in the box below to add your first task
               </p>
             </div>
@@ -245,12 +245,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               value={quickInput}
               onChange={(e) => setQuickInput(e.target.value)}
               placeholder="What needs doing?"
-              className="flex-1 px-3.5 py-2 text-xs sm:text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500 transition-all font-sans"
+              className="flex-1 px-3.5 py-2 text-xs sm:text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500 transition-all font-medium"
             />
             <button
               type="submit"
               disabled={!quickInput.trim()}
-              className="px-3.5 py-2 text-xs font-mono font-bold uppercase rounded-lg bg-slate-900 hover:bg-black dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 disabled:opacity-30 disabled:cursor-not-allowed transition-all shrink-0 flex items-center gap-1"
+              className="px-3.5 py-2 text-xs font-bold uppercase rounded-lg bg-slate-900 hover:bg-black dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 disabled:opacity-30 disabled:cursor-not-allowed transition-all shrink-0 flex items-center gap-1"
             >
               <Plus className="w-3 h-3 stroke-[2.5]" />
               <span>ADD</span>

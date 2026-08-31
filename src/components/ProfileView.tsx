@@ -281,7 +281,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <span>Cross-Device Cloud Sync</span>
               </h3>
               {currentUser && (
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold">
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold tracking-wider">
                   ACTIVE
                 </span>
               )}
@@ -321,7 +321,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <div>
                   <p className="text-xs font-bold text-slate-800 dark:text-slate-200">Theme Mode</p>
                   <p className="text-[11px] text-slate-400">
-                    Primary: <span className="font-mono font-bold text-[#3D75DE]">#3D75DE</span>
+                    Theme: <span className="font-bold text-[#00A86B]">Emerald / Slate</span>
                   </p>
                 </div>
               </div>

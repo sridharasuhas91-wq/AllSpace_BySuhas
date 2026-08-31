@@ -443,7 +443,7 @@ export default function App() {
                   <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
                     {alert.taskTitle}
                   </p>
-                  <p className="text-[11px] text-slate-500 font-mono">
+                  <p className="text-[11px] text-slate-500 font-medium">
                     Scheduled for {alert.timeStr}
                   </p>
                 </div>

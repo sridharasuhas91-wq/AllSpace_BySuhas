@@ -347,7 +347,7 @@ export const DocumentVaultView: React.FC<DocumentVaultViewProps> = ({
 
                   {/* Document Number / File Info Box */}
                   <div className="mt-4 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 flex items-center justify-between gap-2">
-                    <div className="font-mono text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 tracking-wider select-all truncate">
+                    <div className="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 tracking-wider select-all truncate tabular-nums">
                       {formatMasked(doc.docNumber, isUnmasked)}
                     </div>
 
@@ -516,7 +516,7 @@ export const DocumentVaultView: React.FC<DocumentVaultViewProps> = ({
                   value={docNumber}
                   onChange={(e) => setDocNumber(e.target.value)}
                   placeholder="e.g. 1234-5678-9012 or Invoice #1042"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm font-mono font-bold border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-[#3D75DE]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm font-semibold border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-[#00A86B]"
                 />
               </div>
 

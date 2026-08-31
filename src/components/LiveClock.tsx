@@ -114,7 +114,7 @@ export const LiveClock: React.FC<LiveClockProps> = ({
   return (
     <div className="relative inline-flex items-center gap-3" ref={dropdownRef}>
       {/* Date and Live Clock */}
-      <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 font-mono tracking-tight select-none">
+      <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 tracking-tight select-none">
         <span className="font-semibold text-slate-700 dark:text-slate-200">{formattedDate}</span>
         <span className="text-slate-300 dark:text-slate-700">/</span>
         <span className="font-bold text-slate-900 dark:text-white tabular-nums tracking-normal">
@@ -128,7 +128,7 @@ export const LiveClock: React.FC<LiveClockProps> = ({
           type="button"
           id="btn-timezone-select"
           onClick={() => setDropdownOpen((prev) => !prev)}
-          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-mono font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80 transition-colors"
+          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80 transition-colors"
           title="Select Timezone"
         >
           <Globe className="w-3 h-3 text-slate-400 dark:text-slate-500" />
@@ -136,16 +136,16 @@ export const LiveClock: React.FC<LiveClockProps> = ({
           <ChevronDown className="w-2.5 h-2.5 text-slate-400" />
         </button>
       ) : (
-        <span className="hidden sm:inline-block px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-800/80 border border-slate-200/60 dark:border-slate-800">
+        <span className="hidden sm:inline-block px-1.5 py-0.5 rounded text-[10px] font-bold text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-800/80 border border-slate-200/60 dark:border-slate-800">
           {currentTzOption.short}
         </span>
       )}
 
       {/* Synced Status Indicator */}
       {showSyncedIndicator && (
-        <div className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono text-emerald-600 dark:text-emerald-400 select-none">
+        <div className="hidden sm:inline-flex items-center gap-1.5 text-[11px] text-emerald-600 dark:text-emerald-400 select-none">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span className="font-medium tracking-wide">SYNCED</span>
+          <span className="font-bold tracking-wide">SYNCED</span>
         </div>
       )}
 
@@ -158,7 +158,7 @@ export const LiveClock: React.FC<LiveClockProps> = ({
                 <Clock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 Select Timezone
               </span>
-              <span className="text-[10px] font-mono text-slate-400">Live Clock</span>
+              <span className="text-[10px] text-slate-400 font-medium">Live Clock</span>
             </div>
             <input
               type="text"
@@ -208,10 +208,10 @@ export const LiveClock: React.FC<LiveClockProps> = ({
                     )}
                     <div className="truncate">
                       <p className="truncate font-medium">{opt.label}</p>
-                      <p className="text-[10px] text-slate-400 font-mono truncate">{opt.city}</p>
+                      <p className="text-[10px] text-slate-400 truncate">{opt.city}</p>
                     </div>
                   </div>
-                  <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400 ml-2 shrink-0 tabular-nums">
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400 ml-2 shrink-0 tabular-nums">
                     {previewTime}
                   </span>
                 </button>

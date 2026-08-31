@@ -183,13 +183,13 @@ export const TaskListView: React.FC<TaskListViewProps> = ({
       {/* View Header */}
       <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
         <div>
-          <div className="text-[11px] font-mono font-semibold text-[#00A86B] dark:text-emerald-400 uppercase tracking-widest mb-1">
+          <div className="text-[11px] font-bold text-[#00A86B] dark:text-emerald-400 uppercase tracking-widest mb-1">
             {currentViewInfo.code} / {activeView.toUpperCase()}
           </div>
           <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
             {currentViewInfo.title}
           </h1>
-          <p className="text-xs text-slate-500 font-mono mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5">
             {currentViewInfo.subtitle}
           </p>
         </div>
@@ -199,7 +199,7 @@ export const TaskListView: React.FC<TaskListViewProps> = ({
           <select
             value={filterOptions.priority}
             onChange={(e) => onUpdateFilter({ priority: e.target.value as any })}
-            className="text-xs font-mono font-semibold py-1.5 px-2.5 rounded-lg bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-emerald-500"
+            className="text-xs font-semibold py-1.5 px-2.5 rounded-lg bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-emerald-500"
           >
             <option value="all">PRIORITY: ALL</option>
             <option value="high">HIGH</option>
@@ -210,7 +210,7 @@ export const TaskListView: React.FC<TaskListViewProps> = ({
           <select
             value={filterOptions.sortBy}
             onChange={(e) => onUpdateFilter({ sortBy: e.target.value as any })}
-            className="text-xs font-mono font-semibold py-1.5 px-2.5 rounded-lg bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-emerald-500"
+            className="text-xs font-semibold py-1.5 px-2.5 rounded-lg bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-emerald-500"
           >
             <option value="dueDate">SORT: DUE DATE</option>
             <option value="priority">SORT: PRIORITY</option>
@@ -237,14 +237,14 @@ export const TaskListView: React.FC<TaskListViewProps> = ({
           <h3 className="text-sm font-bold text-slate-800 dark:text-white">
             No tasks found
           </h3>
-          <p className="text-xs text-slate-400 font-mono mt-1">
+          <p className="text-xs text-slate-400 mt-1">
             {filterOptions.search
               ? `No tasks match search "${filterOptions.search}"`
               : 'All clear in this view.'}
           </p>
           <button
             onClick={onOpenQuickAdd}
-            className="mt-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-black dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-xs font-mono font-bold uppercase transition-all"
+            className="mt-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-black dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-xs font-bold uppercase transition-all"
           >
             <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
             <span>Create Task</span>
@@ -260,14 +260,14 @@ export const TaskListView: React.FC<TaskListViewProps> = ({
               {/* Group Header */}
               <div className="py-2.5 px-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/50">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-mono font-bold text-[#00A86B] dark:text-emerald-400">
+                  <span className="text-xs font-bold text-[#00A86B] dark:text-emerald-400">
                     {section.code}
                   </span>
                   <span className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
                     {section.title}
                   </span>
                 </div>
-                <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500 uppercase tracking-wider font-semibold">
+                <span className="text-[10px] text-slate-400 dark:text-slate-500 uppercase tracking-wider font-bold">
                   {section.tasks.length} {section.tasks.length === 1 ? 'ITEM' : 'ITEMS'}
                 </span>
               </div>

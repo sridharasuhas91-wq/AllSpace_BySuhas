@@ -42,7 +42,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({
           <ListTodo className="w-4 h-4" />
           <span className="hidden sm:inline">Queue</span>
           {pendingTasksCount > 0 && (
-            <span className="ml-0.5 px-1.5 py-0.2 text-[10px] font-mono font-bold rounded-full bg-emerald-600 text-white">
+            <span className="ml-0.5 px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-emerald-600 text-white">
               {pendingTasksCount}
             </span>
           )}

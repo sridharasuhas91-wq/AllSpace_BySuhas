@@ -52,26 +52,44 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setErrorMsg(null);
     setLoading(true);
 
+    const cleanEmail = email.trim();
+    if (!cleanEmail) {
+      setErrorMsg('Please enter a valid email address.');
+      setLoading(false);
+      return;
+    }
+    if (!password || password.length < 6) {
+      setErrorMsg('Password must be at least 6 characters long.');
+      setLoading(false);
+      return;
+    }
+
     try {
       if (isRegister) {
-        await createUserWithEmailAndPassword(auth, email.trim(), password);
+        await createUserWithEmailAndPassword(auth, cleanEmail, password);
         setSuccessMsg('Account created & Cloud Sync activated!');
       } else {
-        await signInWithEmailAndPassword(auth, email.trim(), password);
+        await signInWithEmailAndPassword(auth, cleanEmail, password);
         setSuccessMsg('Logged in! Tasks synced across your devices.');
       }
       setTimeout(() => {
         onLoginSuccess?.();
         onClose();
-      }, 1000);
+      }, 800);
     } catch (err: any) {
       console.error('Auth error:', err);
-      if (err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found') {
-        setErrorMsg('Invalid email or password. If you are new, click "Create Account".');
+      if (err.code === 'auth/operation-not-allowed') {
+        setErrorMsg(
+          'Email/Password provider is not active or needs a few moments to propagate in Firebase. Please try clicking "Continue with Google" above to sign in immediately.'
+        );
+      } else if (err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password') {
+        setErrorMsg('Invalid email or password. If you do not have an account yet, click "Create one" below.');
       } else if (err.code === 'auth/email-already-in-use') {
-        setErrorMsg('An account with this email already exists. Please Sign In.');
+        setErrorMsg('An account with this email already exists. Please switch to "Sign In" below.');
       } else if (err.code === 'auth/weak-password') {
         setErrorMsg('Password should be at least 6 characters.');
+      } else if (err.code === 'auth/invalid-email') {
+        setErrorMsg('The email address format is invalid.');
       } else {
         setErrorMsg(err.message || 'Authentication error. Please try again.');
       }
@@ -124,14 +142,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
                 Cross-Device Cloud Sync
               </h3>
-              <p className="text-xs text-slate-500 font-mono">
+              <p className="text-xs text-slate-500">
                 {currentUser ? 'Active Cloud Account' : 'Sync Tasks & Documents'}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-mono"
+            className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-semibold"
           >
             ✕
           </button>
@@ -144,7 +162,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                 <span>Connected & Syncing</span>
               </div>
-              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 font-mono">
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
                 User: {currentUser.email || currentUser.phoneNumber || currentUser.displayName || currentUser.uid}
               </p>
               <p className="text-[11px] text-slate-500 mt-0.5">
@@ -216,14 +234,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
             <div className="flex items-center gap-2 my-2">
               <div className="h-px bg-slate-200 dark:bg-slate-800 flex-1" />
-              <span className="text-[10px] font-mono uppercase text-slate-400">or email login</span>
+              <span className="text-[10px] uppercase text-slate-400 font-bold tracking-wider">or email login</span>
               <div className="h-px bg-slate-200 dark:bg-slate-800 flex-1" />
             </div>
 
             {/* Email / Password Form */}
             <form onSubmit={handleEmailAuth} className="space-y-3">
               <div>
-                <label className="block text-[11px] font-mono font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
                   Email Address
                 </label>
                 <div className="relative">
@@ -240,7 +258,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-[11px] font-mono font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
                   Password
                 </label>
                 <div className="relative">

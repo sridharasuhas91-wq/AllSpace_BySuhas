@@ -107,13 +107,13 @@ export const TactileTaskRow: React.FC<TactileTaskRowProps> = ({
               </h4>
 
               {task.isRolledOver && !isCompleted && (
-                <span className="px-1.5 py-0.2 text-[9px] font-mono font-bold uppercase rounded bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-400 shrink-0">
+                <span className="px-1.5 py-0.2 text-[9px] font-bold uppercase rounded bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-400 shrink-0">
                   Rolled
                 </span>
               )}
             </div>
 
-            <div className="flex items-center gap-2 mt-0.5 text-[10px] font-mono text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+            <div className="flex items-center gap-2 mt-0.5 text-[10px] text-slate-400 dark:text-slate-500 uppercase tracking-wider font-semibold">
               <span>{categoryName}</span>
               <span>·</span>
               <span>{priorityLabel}</span>
@@ -136,7 +136,7 @@ export const TactileTaskRow: React.FC<TactileTaskRowProps> = ({
           </div>
         </div>
 
-        {/* Right: Time / Status Tag in Monospace + Hover Action Buttons */}
+        {/* Right: Time / Status Tag + Hover Action Buttons */}
         <div className="flex items-center gap-2 shrink-0">
           {/* Quick Hover Actions */}
           <div className="hidden group-hover:flex items-center gap-1">
@@ -172,7 +172,7 @@ export const TactileTaskRow: React.FC<TactileTaskRowProps> = ({
 
           {/* Time or Status Pill matching screenshot */}
           <span
-            className={`font-mono text-xs tabular-nums font-semibold px-2 py-0.5 rounded ${
+            className={`text-xs tabular-nums font-semibold px-2 py-0.5 rounded ${
               isCompleted
                 ? 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40'
                 : task.isRolledOver
