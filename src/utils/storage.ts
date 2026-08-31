@@ -1,5 +1,133 @@
-import { Category, DocumentItem, Task, UserProfile } from '../types';
+import { Category, DocumentItem, Habit, Note, Task, UserProfile } from '../types';
 import { formatDateToYYYYMMDD } from './naturalInput';
+
+export const INITIAL_HABITS: Habit[] = [
+  {
+    id: 'habit-1',
+    title: 'Morning 5K Run & Cardio',
+    description: 'Outdoor cardio or treadmill to build aerobic stamina',
+    category: 'health',
+    icon: 'Activity',
+    color: '#10B981',
+    targetFrequency: 'daily',
+    completedDates: [
+      formatDateToYYYYMMDD(new Date(Date.now() - 86400000 * 3)),
+      formatDateToYYYYMMDD(new Date(Date.now() - 86400000 * 2)),
+      formatDateToYYYYMMDD(new Date(Date.now() - 86400000)),
+      formatDateToYYYYMMDD(new Date()),
+    ],
+    streak: 4,
+    bestStreak: 12,
+    createdAt: new Date(Date.now() - 86400000 * 30).toISOString(),
+    userId: 'profile-suhas',
+  },
+  {
+    id: 'habit-2',
+    title: 'Drink 2.5L Filtered Water',
+    description: 'Stay hydrated throughout the workday',
+    category: 'health',
+    icon: 'Droplets',
+    color: '#3D75DE',
+    targetFrequency: 'daily',
+    completedDates: [
+      formatDateToYYYYMMDD(new Date(Date.now() - 86400000 * 2)),
+      formatDateToYYYYMMDD(new Date(Date.now() - 86400000)),
+    ],
+    streak: 2,
+    bestStreak: 18,
+    createdAt: new Date(Date.now() - 86400000 * 25).toISOString(),
+    userId: 'profile-suhas',
+  },
+  {
+    id: 'habit-3',
+    title: '2 Hours Deep Focus Work',
+    description: 'No social media or meetings during the morning window',
+    category: 'productivity',
+    icon: 'Zap',
+    color: '#8B5CF6',
+    targetFrequency: 'weekdays',
+    completedDates: [
+      formatDateToYYYYMMDD(new Date(Date.now() - 86400000 * 4)),
+      formatDateToYYYYMMDD(new Date(Date.now() - 86400000 * 3)),
+      formatDateToYYYYMMDD(new Date(Date.now() - 86400000 * 2)),
+      formatDateToYYYYMMDD(new Date(Date.now() - 86400000)),
+      formatDateToYYYYMMDD(new Date()),
+    ],
+    streak: 5,
+    bestStreak: 14,
+    createdAt: new Date(Date.now() - 86400000 * 40).toISOString(),
+    userId: 'profile-suhas',
+  },
+  {
+    id: 'habit-4',
+    title: 'Read 20 Pages of Non-Fiction',
+    description: 'System design, engineering leadership, or science',
+    category: 'learning',
+    icon: 'BookOpen',
+    color: '#F59E0B',
+    targetFrequency: 'daily',
+    completedDates: [
+      formatDateToYYYYMMDD(new Date(Date.now() - 86400000)),
+    ],
+    streak: 1,
+    bestStreak: 21,
+    createdAt: new Date(Date.now() - 86400000 * 35).toISOString(),
+    userId: 'profile-suhas',
+  },
+  {
+    id: 'habit-5',
+    title: 'Evening 10m Meditation',
+    description: 'Decompress and reset before sleep',
+    category: 'mindfulness',
+    icon: 'Sparkles',
+    color: '#EC4899',
+    targetFrequency: 'daily',
+    completedDates: [
+      formatDateToYYYYMMDD(new Date(Date.now() - 86400000 * 2)),
+      formatDateToYYYYMMDD(new Date(Date.now() - 86400000)),
+    ],
+    streak: 2,
+    bestStreak: 9,
+    createdAt: new Date(Date.now() - 86400000 * 20).toISOString(),
+    userId: 'profile-suhas',
+  },
+];
+
+export const INITIAL_NOTES: Note[] = [
+  {
+    id: 'note-1',
+    title: 'Product Architecture & Cloud Roadmap',
+    content: '1. Voice-to-task recognition powered by Gemini 3.5 Transcribe.\n2. Google Maps Grounding for accurate home/office geocoding in profile.\n3. Automatic rollover engine for unattended tasks past due date.\n4. Secure Firestore synchronization with local fallback caching.',
+    color: 'emerald',
+    pinned: true,
+    tags: ['Architecture', 'Roadmap'],
+    createdAt: new Date(Date.now() - 86400000 * 2).toISOString(),
+    updatedAt: new Date(Date.now() - 3600000 * 4).toISOString(),
+    userId: 'profile-suhas',
+  },
+  {
+    id: 'note-2',
+    title: 'Meeting Notes: Q3 Productivity Kickoff',
+    content: '- Finalize priority task view with tactile interactions.\n- Validate document vault PIN and AES masking for national IDs.\n- Test real-time reminder alarms across browser tabs.\n- Enable instant audio dictation for scratchpad notes.',
+    color: 'blue',
+    pinned: false,
+    tags: ['Meeting', 'Productivity'],
+    createdAt: new Date(Date.now() - 86400000).toISOString(),
+    updatedAt: new Date(Date.now() - 86400000).toISOString(),
+    userId: 'profile-suhas',
+  },
+  {
+    id: 'note-3',
+    title: 'Quick Scratchpad & References',
+    content: 'Tech stack checklist:\n- React 19 + TypeScript + Tailwind CSS\n- Gemini 3.5 Transcribe audio pipeline\n- Gemini 3.5 Flash Google Maps grounded API\n- Cloud Firestore real-time snapshot listener',
+    color: 'amber',
+    pinned: false,
+    tags: ['Ideas', 'Checklist'],
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    userId: 'profile-suhas',
+  },
+];
 
 export const DEFAULT_CATEGORIES: Category[] = [
   { id: 'cat-work', name: 'Work', color: '#3D75DE', icon: 'Briefcase', isDefault: true },
@@ -209,6 +337,8 @@ const STORAGE_KEYS = {
   ACTIVE_PROFILE_ID: 'productivity_app_active_profile_id_v1',
   TASKS: 'productivity_app_tasks_v1',
   CATEGORIES: 'productivity_app_categories_v1',
+  NOTES: 'productivity_app_notes_v1',
+  HABITS: 'productivity_app_habits_v1',
 };
 
 export const Storage = {
@@ -299,32 +429,165 @@ export const Storage = {
     }
   },
 
-  exportFullBackup(): string {
+  getNotes(): Note[] {
+    try {
+      const data = localStorage.getItem(STORAGE_KEYS.NOTES);
+      if (data) {
+        return JSON.parse(data);
+      }
+    } catch {
+      // Fallback
+    }
+    this.saveNotes(INITIAL_NOTES);
+    return INITIAL_NOTES;
+  },
+
+  saveNotes(notes: Note[]): void {
+    try {
+      localStorage.setItem(STORAGE_KEYS.NOTES, JSON.stringify(notes));
+    } catch {
+      // Ignore
+    }
+  },
+
+  getHabits(): Habit[] {
+    try {
+      const data = localStorage.getItem(STORAGE_KEYS.HABITS);
+      if (data) {
+        return JSON.parse(data);
+      }
+    } catch {
+      // Fallback
+    }
+    this.saveHabits(INITIAL_HABITS);
+    return INITIAL_HABITS;
+  },
+
+  saveHabits(habits: Habit[]): void {
+    try {
+      localStorage.setItem(STORAGE_KEYS.HABITS, JSON.stringify(habits));
+    } catch {
+      // Ignore
+    }
+  },
+
+  exportFullBackup(userEmail?: string, userId?: string): { jsonString: string; filename: string } {
+    const profiles = this.getProfiles();
+    const activeProfile = profiles[0];
+    const email = userEmail || activeProfile?.email || 'user@allspace.app';
+    const cleanEmail = email.replace(/[^a-zA-Z0-9]/g, '_');
+    const dateStr = new Date().toISOString().split('T')[0];
+    const filename = `allspace-backup-${cleanEmail}-${dateStr}.json`;
+
     const backupData = {
-      version: '1.0',
+      version: '2.1',
       exportedAt: new Date().toISOString(),
-      profiles: this.getProfiles(),
+      userEmail: email,
+      userId: userId || activeProfile?.id || 'anonymous',
+      profile: activeProfile,
+      profiles: profiles,
       activeProfileId: this.getActiveProfileId(),
       tasks: this.getTasks(),
       categories: this.getCategories(),
+      notes: this.getNotes(),
+      habits: this.getHabits(),
+      documentCount: activeProfile?.documents?.length || 0,
+      taskCount: this.getTasks().length,
+      noteCount: this.getNotes().length,
+      habitCount: this.getHabits().length,
     };
-    return JSON.stringify(backupData, null, 2);
+
+    return {
+      jsonString: JSON.stringify(backupData, null, 2),
+      filename,
+    };
   },
 
-  importFullBackup(jsonString: string): boolean {
+  parseBackupFile(jsonString: string): {
+    valid: boolean;
+    userEmail?: string;
+    exportedAt?: string;
+    taskCount: number;
+    docCount: number;
+    categoryCount: number;
+    noteCount: number;
+    habitCount: number;
+    profileName?: string;
+    data?: any;
+    error?: string;
+  } {
     try {
       const data = JSON.parse(jsonString);
-      if (data && Array.isArray(data.profiles) && Array.isArray(data.tasks)) {
-        if (data.profiles.length > 0) this.saveProfiles(data.profiles);
-        if (data.activeProfileId) this.setActiveProfileId(data.activeProfileId);
-        if (data.tasks) this.saveTasks(data.tasks);
-        if (Array.isArray(data.categories)) this.saveCategories(data.categories);
-        return true;
+      if (!data) return { valid: false, taskCount: 0, docCount: 0, categoryCount: 0, noteCount: 0, habitCount: 0, error: 'Empty backup file' };
+      
+      const profiles = Array.isArray(data.profiles) ? data.profiles : (data.profile ? [data.profile] : []);
+      const tasks = Array.isArray(data.tasks) ? data.tasks : [];
+      const categories = Array.isArray(data.categories) ? data.categories : [];
+      const notes = Array.isArray(data.notes) ? data.notes : [];
+      const habits = Array.isArray(data.habits) ? data.habits : [];
+      const primaryProfile = profiles[0] || data.profile;
+      const docCount = primaryProfile?.documents?.length || 0;
+
+      if (!primaryProfile && tasks.length === 0 && categories.length === 0 && notes.length === 0 && habits.length === 0) {
+        return { valid: false, taskCount: 0, docCount: 0, categoryCount: 0, noteCount: 0, habitCount: 0, error: 'Invalid backup structure' };
       }
-    } catch {
-      return false;
+
+      return {
+        valid: true,
+        userEmail: data.userEmail || primaryProfile?.email,
+        exportedAt: data.exportedAt,
+        taskCount: tasks.length,
+        docCount,
+        categoryCount: categories.length,
+        noteCount: notes.length,
+        habitCount: habits.length,
+        profileName: primaryProfile?.name || 'User Profile',
+        data,
+      };
+    } catch (e: any) {
+      return { valid: false, taskCount: 0, docCount: 0, categoryCount: 0, noteCount: 0, habitCount: 0, error: e.message || 'Corrupted JSON' };
     }
-    return false;
+  },
+
+  importFullBackup(jsonString: string): { success: boolean; restoredProfile?: UserProfile; message?: string } {
+    try {
+      const parsed = this.parseBackupFile(jsonString);
+      if (!parsed.valid || !parsed.data) {
+        return { success: false, message: parsed.error || 'Failed to parse backup' };
+      }
+
+      const data = parsed.data;
+      const profiles: UserProfile[] = Array.isArray(data.profiles)
+        ? data.profiles
+        : data.profile
+        ? [data.profile]
+        : [];
+
+      if (profiles.length > 0) {
+        this.saveProfiles(profiles);
+        this.setActiveProfileId(profiles[0].id);
+      }
+      if (Array.isArray(data.tasks)) {
+        this.saveTasks(data.tasks);
+      }
+      if (Array.isArray(data.categories) && data.categories.length > 0) {
+        this.saveCategories(data.categories);
+      }
+      if (Array.isArray(data.notes)) {
+        this.saveNotes(data.notes);
+      }
+      if (Array.isArray(data.habits)) {
+        this.saveHabits(data.habits);
+      }
+
+      return {
+        success: true,
+        restoredProfile: profiles[0],
+        message: `Restored ${data.tasks?.length || 0} tasks, ${data.notes?.length || 0} notes, ${data.habits?.length || 0} habits, and profile for ${parsed.userEmail || profiles[0]?.email || 'user'}.`,
+      };
+    } catch (err: any) {
+      return { success: false, message: err.message || 'Import error' };
+    }
   },
 
   resetToDemo(): void {
@@ -333,6 +596,8 @@ export const Storage = {
       localStorage.removeItem(STORAGE_KEYS.ACTIVE_PROFILE_ID);
       localStorage.removeItem(STORAGE_KEYS.TASKS);
       localStorage.removeItem(STORAGE_KEYS.CATEGORIES);
+      localStorage.removeItem(STORAGE_KEYS.NOTES);
+      localStorage.removeItem(STORAGE_KEYS.HABITS);
     } catch {
       // Ignore
     }

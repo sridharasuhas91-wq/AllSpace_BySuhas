@@ -162,18 +162,18 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   }, [selectedDate]);
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-200">
-      {/* Calendar Header & Month Navigation */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#3D75DE] flex items-center justify-center font-bold">
-            <CalendarIcon className="w-5 h-5" />
+    <div className="space-y-4 animate-in fade-in duration-200">
+      {/* Calendar Header & Month Navigation (Compact) */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 sm:p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#3D75DE] flex items-center justify-center font-bold">
+            <CalendarIcon className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
               {monthNames[currentMonth]} {currentYear}
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
               Interactive monthly schedule & rollover tracker
             </p>
           </div>
@@ -182,35 +182,35 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
         <div className="flex items-center gap-2">
           <button
             onClick={handleJumpToday}
-            className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors"
+            className="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors"
           >
             Today
           </button>
           <div className="flex items-center rounded-xl bg-slate-100 dark:bg-slate-800 p-0.5 border border-slate-200 dark:border-slate-700">
             <button
               onClick={handlePrevMonth}
-              className="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors"
+              className="p-1 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors"
               title="Previous Month"
             >
-              <ChevronLeft className="w-4 h-4" />
+              <ChevronLeft className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={handleNextMonth}
-              className="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors"
+              className="p-1 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors"
               title="Next Month"
             >
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
       </div>
 
       {/* Main Grid + Selected Day Details Panel */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Monthly Calendar Grid (2 Cols on Large) */}
-        <div className="lg:col-span-2 p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        {/* Monthly Calendar Grid (Compact Size) */}
+        <div className="lg:col-span-2 p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs">
           {/* Day of week headers */}
-          <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">
+          <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1.5">
             <div>Sun</div>
             <div>Mon</div>
             <div>Tue</div>
@@ -220,7 +220,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             <div>Sat</div>
           </div>
 
-          {/* Days Grid */}
+          {/* Days Grid (Scaled Down) */}
           <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
             {calendarDays.map((day) => {
               const dayTasks = tasksByDate.get(day.dateStr) || [];
@@ -234,7 +234,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                 <div
                   key={day.dateStr}
                   onClick={() => setSelectedDate(day.dateStr)}
-                  className={`min-h-[75px] sm:min-h-[88px] p-1.5 rounded-xl border transition-all cursor-pointer flex flex-col justify-between ${
+                  className={`min-h-[46px] sm:min-h-[56px] p-1 rounded-xl border transition-all cursor-pointer flex flex-col justify-between ${
                     isSelected
                       ? 'border-[#3D75DE] ring-2 ring-[#3D75DE]/20 bg-blue-50/40 dark:bg-blue-950/30'
                       : day.isToday
@@ -246,7 +246,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                 >
                   <div className="flex items-center justify-between">
                     <span
-                      className={`text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center ${
+                      className={`text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center ${
                         day.isToday
                           ? 'bg-[#3D75DE] text-white shadow-xs'
                           : day.isCurrentMonth
@@ -260,18 +260,18 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                     {/* Rolled over icon badge if any */}
                     {rolledOverCount > 0 && (
                       <span
-                        className="w-2 h-2 rounded-full bg-red-500 shrink-0"
+                        className="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0"
                         title={`${rolledOverCount} Rolled Over`}
                       />
                     )}
                   </div>
 
-                  {/* Task Mini Badges in Day Cell */}
-                  <div className="space-y-0.5 my-1">
+                  {/* Task Mini Badges in Day Cell (Smaller Font) */}
+                  <div className="space-y-0.5 my-0.5">
                     {dayTasks.slice(0, 2).map((t) => (
                       <div
                         key={t.id}
-                        className={`text-[9px] sm:text-[10px] px-1 py-0.2 rounded truncate font-medium ${
+                        className={`text-[8px] sm:text-[9px] px-1 py-0.2 rounded truncate font-medium ${
                           t.status === 'completed'
                             ? 'line-through bg-slate-100 dark:bg-slate-800 text-slate-400'
                             : t.isRolledOver
@@ -283,14 +283,14 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                       </div>
                     ))}
                     {dayTasks.length > 2 && (
-                      <div className="text-[9px] text-slate-400 pl-1 font-semibold">
+                      <div className="text-[8px] text-slate-400 pl-0.5 font-semibold">
                         +{dayTasks.length - 2} more
                       </div>
                     )}
                   </div>
 
                   {/* Bottom summary dots */}
-                  <div className="flex items-center gap-1 text-[9px] text-slate-400">
+                  <div className="flex items-center gap-1 text-[8px] text-slate-400">
                     {completedCount > 0 && (
                       <span className="text-emerald-500 font-bold">✓{completedCount}</span>
                     )}
@@ -304,45 +304,46 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
           </div>
         </div>
 
-        {/* Selected Date Agenda Side Panel */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+        {/* Selected Date Agenda Side Panel (Compact Tasks under Calendar) */}
+        <div className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col justify-between">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-slate-800">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   Selected Day
                 </p>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
                   {formattedSelectedDate}
                 </h3>
               </div>
               <button
                 onClick={() => onOpenQuickAddForDate(selectedDate)}
-                className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#3D75DE] hover:bg-[#3264c2] text-white text-xs font-bold shadow-xs active:scale-95 transition-all"
+                className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#3D75DE] hover:bg-[#3264c2] text-white text-xs font-bold shadow-xs active:scale-95 transition-all"
               >
-                <Plus className="w-3.5 h-3.5" />
+                <Plus className="w-3 h-3" />
                 Add
               </button>
             </div>
 
-            {/* List of tasks for this date */}
+            {/* List of tasks for this date (Smaller Cards & Smaller Font) */}
             {selectedDateTasks.length === 0 ? (
-              <div className="text-center py-12 px-4 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl">
+              <div className="text-center py-8 px-3 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
                 <p className="text-xs text-slate-400">No tasks scheduled on this day.</p>
                 <button
                   onClick={() => onOpenQuickAddForDate(selectedDate)}
-                  className="mt-2 text-xs font-bold text-[#3D75DE] hover:underline"
+                  className="mt-1.5 text-xs font-bold text-[#3D75DE] hover:underline"
                 >
                   + Add task for {selectedDate}
                 </button>
               </div>
             ) : (
-              <div className="space-y-2.5 max-h-[480px] overflow-y-auto pr-1">
+              <div className="space-y-2 max-h-[420px] overflow-y-auto pr-1">
                 {selectedDateTasks.map((task) => (
                   <TaskCard
                     key={task.id}
                     task={task}
                     category={categoryMap.get(task.categoryId)}
+                    compact={true}
                     onToggleComplete={onToggleComplete}
                     onToggleSubtask={onToggleSubtask}
                     onEditTask={onEditTask}
@@ -354,7 +355,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             )}
           </div>
 
-          <div className="pt-4 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-400 flex items-center justify-between">
+          <div className="pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-400 flex items-center justify-between">
             <span>{selectedDateTasks.length} tasks total</span>
             <span>
               {selectedDateTasks.filter((t) => t.status === 'completed').length} completed

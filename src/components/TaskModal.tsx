@@ -164,25 +164,25 @@ export const TaskModal: React.FC<TaskModalProps> = ({
       };
     }
 
-    onSaveTask(
-      {
-        title: title.trim(),
-        description: description.trim() || undefined,
-        dueDate,
-        dueTime: dueTime || undefined,
-        status: taskToEdit?.status || 'pending',
-        priority,
-        categoryId: categoryId || categories[0]?.id || 'cat-work',
-        rolloverCount: taskToEdit?.rolloverCount || 0,
-        isRolledOver: taskToEdit?.isRolledOver || false,
-        originalDueDate: taskToEdit?.originalDueDate,
-        recurring,
-        reminders,
-        subtasks,
-        userId,
-      },
-      taskToEdit?.id
-    );
+    const taskPayload: any = {
+      title: title.trim(),
+      dueDate,
+      status: taskToEdit?.status || 'pending',
+      priority,
+      categoryId: categoryId || categories[0]?.id || 'cat-work',
+      rolloverCount: taskToEdit?.rolloverCount || 0,
+      isRolledOver: taskToEdit?.isRolledOver || false,
+      reminders,
+      subtasks,
+      userId,
+    };
+
+    if (description.trim()) taskPayload.description = description.trim();
+    if (dueTime) taskPayload.dueTime = dueTime;
+    if (taskToEdit?.originalDueDate) taskPayload.originalDueDate = taskToEdit.originalDueDate;
+    if (recurring) taskPayload.recurring = recurring;
+
+    onSaveTask(taskPayload, taskToEdit?.id);
 
     onClose();
   };

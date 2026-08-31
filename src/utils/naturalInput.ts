@@ -213,3 +213,25 @@ export function parseTimeString(timeStr: string): string | null {
 
   return null;
 }
+
+export function formatDisplayTime(timeStr?: string, timeFormat: '12h' | '24h' = '12h'): string {
+  if (!timeStr) return '';
+  const clean = timeStr.trim();
+  const parts拼 = clean.split(':');
+  if (parts拼.length < 2) return timeStr;
+
+  const hours = parseInt(parts拼[0], 10);
+  const minutes = parseInt(parts拼[1], 10);
+  if (isNaN(hours) || isNaN(minutes)) return timeStr;
+
+  const minFormatted = String(minutes).padStart(2, '0');
+
+  if (timeFormat === '24h') {
+    return `${String(hours).padStart(2, '0')}:${minFormatted}`;
+  }
+
+  // 12-hour format
+  const ampm = hours >= 12 ? 'PM' : 'AM';
+  const displayHours = hours % 12 === 0 ? 12 : hours % 12;
+  return `${displayHours}:${minFormatted} ${ampm}`;
+}

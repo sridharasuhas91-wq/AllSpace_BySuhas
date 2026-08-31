@@ -254,10 +254,10 @@ export const DocumentVaultView: React.FC<DocumentVaultViewProps> = ({
         </span>
       </div>
 
-      {/* Documents Cards Grid */}
+      {/* Documents Cards Grid (Halved Card Size & 3/4-Column Responsive Grid) */}
       {documents.length === 0 ? (
-        <div className="text-center py-16 px-4 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">
-          <Shield className="w-12 h-12 text-slate-300 dark:text-slate-700 mx-auto mb-3" />
+        <div className="text-center py-12 px-4 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">
+          <Shield className="w-10 h-10 text-slate-300 dark:text-slate-700 mx-auto mb-2.5" />
           <h3 className="text-sm font-bold text-slate-800 dark:text-white">
             Your Document Vault is empty
           </h3>
@@ -265,9 +265,9 @@ export const DocumentVaultView: React.FC<DocumentVaultViewProps> = ({
             Upload PDFs, scans, receipts, or store Aadhaar, PAN, and Passport records for instant offline retrieval.
           </p>
           <div className="mt-4 flex items-center justify-center gap-3">
-            <label className="px-4 py-2 rounded-xl bg-[#3D75DE] text-white text-xs font-bold shadow-xs cursor-pointer">
+            <label className="px-3.5 py-1.5 rounded-xl bg-[#3D75DE] text-white text-xs font-bold shadow-xs cursor-pointer">
               <Upload className="w-3.5 h-3.5 inline mr-1.5" />
-              Upload First Document
+              Upload Document
               <input
                 type="file"
                 accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt"
@@ -277,14 +277,14 @@ export const DocumentVaultView: React.FC<DocumentVaultViewProps> = ({
             </label>
             <button
               onClick={() => handleOpenAdd('aadhaar')}
-              className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold"
+              className="px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold"
             >
               + Add ID Card
             </button>
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
           {documents.map((doc) => {
             const meta = getDocTypeIcon(doc.type);
             const Icon = meta.icon;
@@ -294,72 +294,72 @@ export const DocumentVaultView: React.FC<DocumentVaultViewProps> = ({
             return (
               <div
                 key={doc.id}
-                className="relative rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs hover:shadow-md transition-all overflow-hidden flex flex-col justify-between"
+                className="relative rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 shadow-2xs hover:shadow-sm hover:border-[#3D75DE]/40 transition-all overflow-hidden flex flex-col justify-between"
               >
                 {/* Top gradient accent line */}
-                <div className={`absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r ${meta.color}`} />
+                <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${meta.color}`} />
 
                 <div>
                   {/* Card Top Row */}
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex items-center gap-2">
                       <div
-                        className={`w-9 h-9 rounded-2xl bg-gradient-to-tr ${meta.color} text-white flex items-center justify-center shadow-xs`}
+                        className={`w-7 h-7 rounded-xl bg-gradient-to-tr ${meta.color} text-white flex items-center justify-center shadow-2xs shrink-0`}
                       >
-                        <Icon className="w-4 h-4" />
+                        <Icon className="w-3.5 h-3.5" />
                       </div>
-                      <div>
-                        <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                      <div className="min-w-0">
+                        <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
                           {doc.customTitle || meta.name}
                         </h3>
-                        <p className="text-[11px] text-slate-400 font-medium">
-                          Holder: {doc.holderName}
+                        <p className="text-[10px] text-slate-400 font-medium truncate">
+                          {doc.holderName}
                         </p>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-0.5 shrink-0">
                       {doc.fileData && (
                         <button
                           onClick={() => handleDownloadFile(doc)}
-                          className="p-1.5 rounded-lg text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors"
+                          className="p-1 rounded-md text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors"
                           title={`Download ${doc.fileName || 'document'}`}
                         >
-                          <Download className="w-4 h-4" />
+                          <Download className="w-3.5 h-3.5" />
                         </button>
                       )}
                       <button
                         onClick={() => handleOpenEdit(doc)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-[#3D75DE] hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                        className="p-1 rounded-md text-slate-400 hover:text-[#3D75DE] hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                         title="Edit Document"
                       >
-                        <Edit2 className="w-3.5 h-3.5" />
+                        <Edit2 className="w-3 h-3" />
                       </button>
                       <button
                         onClick={() => handleDelete(doc.id)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/50 transition-colors"
+                        className="p-1 rounded-md text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/50 transition-colors"
                         title="Delete Document"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-3 h-3" />
                       </button>
                     </div>
                   </div>
 
                   {/* Document Number / File Info Box */}
-                  <div className="mt-4 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 flex items-center justify-between gap-2">
-                    <div className="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 tracking-wider select-all truncate tabular-nums">
+                  <div className="mt-2.5 p-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 flex items-center justify-between gap-1.5">
+                    <div className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 tracking-wide select-all truncate tabular-nums">
                       {formatMasked(doc.docNumber, isUnmasked)}
                     </div>
 
-                    <div className="flex items-center gap-1 shrink-0">
+                    <div className="flex items-center gap-0.5 shrink-0">
                       {/* Mask / Unmask toggle */}
                       {doc.docNumber && doc.docNumber !== 'N/A' && (
                         <button
                           onClick={() => toggleMask(doc.id)}
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700 transition-colors"
+                          className="p-1 rounded-md text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700 transition-colors"
                           title={isUnmasked ? 'Mask Number' : 'Reveal Number'}
                         >
-                          {isUnmasked ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                          {isUnmasked ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                         </button>
                       )}
 
@@ -367,14 +367,14 @@ export const DocumentVaultView: React.FC<DocumentVaultViewProps> = ({
                       {doc.docNumber && doc.docNumber !== 'N/A' && (
                         <button
                           onClick={() => handleCopy(doc.docNumber, doc.id)}
-                          className={`p-1.5 rounded-lg flex items-center gap-1 text-xs font-bold transition-all ${
+                          className={`p-1 rounded-md flex items-center gap-1 text-[11px] font-bold transition-all ${
                             isCopied
                               ? 'bg-emerald-500 text-white shadow-xs'
                               : 'text-slate-500 hover:text-[#3D75DE] hover:bg-slate-200/60 dark:hover:bg-slate-700'
                           }`}
                           title="Copy Document Number"
                         >
-                          {isCopied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                          {isCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                         </button>
                       )}
                     </div>
@@ -382,47 +382,47 @@ export const DocumentVaultView: React.FC<DocumentVaultViewProps> = ({
 
                   {/* Notes / Details */}
                   {doc.notes && (
-                    <p className="mt-3 text-xs text-slate-600 dark:text-slate-400 line-clamp-2">
+                    <p className="mt-2 text-[11px] text-slate-600 dark:text-slate-400 line-clamp-1">
                       {doc.notes}
                     </p>
                   )}
 
                   {/* Dates & Attachment Action Buttons */}
-                  <div className="mt-3 flex items-center gap-2 flex-wrap text-[11px]">
+                  <div className="mt-2 flex items-center gap-1.5 flex-wrap text-[10px]">
                     {doc.expiryDate && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
-                        <Calendar className="w-3 h-3" />
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                        <Calendar className="w-2.5 h-2.5" />
                         Exp: {doc.expiryDate}
                       </span>
                     )}
 
                     {doc.fileData ? (
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-1">
                         <button
                           onClick={() => setPreviewDoc(doc)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-[#3D75DE] dark:text-blue-300 font-bold border border-blue-200 dark:border-blue-800 hover:bg-blue-100 transition-colors"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-[#3D75DE] dark:text-blue-300 font-bold border border-blue-200 dark:border-blue-800 hover:bg-blue-100 transition-colors"
                         >
-                          <Eye className="w-3 h-3" />
-                          <span>Preview ({doc.fileName || 'File'})</span>
+                          <Eye className="w-2.5 h-2.5" />
+                          <span>Preview</span>
                         </button>
 
                         <button
                           onClick={() => handleDownloadFile(doc)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition-colors"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition-colors"
                         >
-                          <Download className="w-3 h-3" />
-                          <span>Download</span>
+                          <Download className="w-2.5 h-2.5" />
+                          <span>Get</span>
                         </button>
                       </div>
                     ) : (
-                      <span className="text-[11px] text-slate-400 italic">No file attached</span>
+                      <span className="text-[10px] text-slate-400 italic">No file</span>
                     )}
                   </div>
                 </div>
 
-                <div className="mt-4 pt-2.5 border-t border-slate-100 dark:border-slate-800 text-[10px] text-slate-400 flex items-center justify-between">
-                  <span>Type: {doc.type.toUpperCase()}</span>
-                  <span>Updated {new Date(doc.updatedAt).toLocaleDateString()}</span>
+                <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 text-[9px] text-slate-400 flex items-center justify-between">
+                  <span>{doc.type.toUpperCase()}</span>
+                  <span>{new Date(doc.updatedAt).toLocaleDateString()}</span>
                 </div>
               </div>
             );

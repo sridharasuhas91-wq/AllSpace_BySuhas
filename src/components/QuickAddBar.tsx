@@ -9,6 +9,7 @@ import {
   Sparkles,
   ArrowRight,
   Maximize2,
+  Mic,
 } from 'lucide-react';
 import { Category, Priority, Task } from '../types';
 import { parseNaturalTaskInput, formatDateToYYYYMMDD } from '../utils/naturalInput';
@@ -18,6 +19,7 @@ interface QuickAddBarProps {
   userId: string;
   onAddTask: (newTask: Omit<Task, 'id' | 'createdAt'>) => void;
   onOpenFullModalWithDraft?: (draft: Partial<Task>) => void;
+  onOpenVoiceTaskModal?: () => void;
 }
 
 export const QuickAddBar: React.FC<QuickAddBarProps> = ({
@@ -25,6 +27,7 @@ export const QuickAddBar: React.FC<QuickAddBarProps> = ({
   userId,
   onAddTask,
   onOpenFullModalWithDraft,
+  onOpenVoiceTaskModal,
 }) => {
   const [inputValue, setInputValue] = useState('');
   const [isFocused, setIsFocused] = useState(false);
@@ -128,6 +131,19 @@ export const QuickAddBar: React.FC<QuickAddBarProps> = ({
               </button>
             )}
           </div>
+
+          {onOpenVoiceTaskModal && (
+            <button
+              type="button"
+              id="quick-add-voice-btn"
+              onClick={onOpenVoiceTaskModal}
+              className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/50 dark:hover:bg-blue-900/60 text-[#3D75DE] dark:text-blue-400 border border-blue-200 dark:border-blue-800/60 font-semibold text-xs sm:text-sm shadow-2xs active:scale-95 transition-all shrink-0"
+              title="Speak to create tasks & reminders using Gemini AI voice recognition"
+            >
+              <Mic className="w-4 h-4" />
+              <span className="hidden md:inline">Voice</span>
+            </button>
+          )}
 
           <button
             type="submit"

@@ -1,6 +1,11 @@
 {
-  "name": "Planora",
-  "description": "Smart task management and productivity planner with cloud sync, rollover tracking, recurring schedules, and secure vault.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "name": "AllSpace",
+  "description": "Smart task management and productivity workspace with voice notes, time-blocking planner, habit streaks, cloud sync, and secure vault.",
+  "requestFramePermissions": [
+    "microphone",
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

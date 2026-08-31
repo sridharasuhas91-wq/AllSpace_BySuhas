@@ -199,8 +199,8 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
         </form>
       )}
 
-      {/* Category Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {/* Category Cards Grid (Halved Card Size & 4-Column Responsive Grid) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
         {categories.map((cat) => {
           const catTasks = tasks.filter((t) => t.categoryId === cat.id);
           const pendingCount = catTasks.filter((t) => t.status === 'pending').length;
@@ -209,51 +209,51 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
           return (
             <div
               key={cat.id}
-              className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
+              className="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs hover:shadow-sm hover:border-[#3D75DE]/40 transition-all flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-2">
                     <div
-                      className="w-8 h-8 rounded-xl flex items-center justify-center text-white font-bold"
+                      className="w-6 h-6 rounded-lg flex items-center justify-center text-white font-bold shrink-0 shadow-2xs"
                       style={{ backgroundColor: cat.color }}
                     >
-                      <Tag className="w-4 h-4" />
+                      <Tag className="w-3 h-3" />
                     </div>
-                    <div>
-                      <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                    <div className="min-w-0">
+                      <h3 className="text-xs font-bold text-slate-900 dark:text-white truncate">
                         {cat.name}
                       </h3>
-                      <p className="text-[11px] text-slate-400">
-                        {catTasks.length} {catTasks.length === 1 ? 'task' : 'tasks'} total
+                      <p className="text-[10px] text-slate-400">
+                        {catTasks.length} {catTasks.length === 1 ? 'task' : 'tasks'}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-0.5 shrink-0">
                     <button
                       onClick={() => handleStartEdit(cat)}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-[#3D75DE] hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                      className="p-1 rounded-md text-slate-400 hover:text-[#3D75DE] hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                       title="Edit Category"
                     >
-                      <Edit2 className="w-3.5 h-3.5" />
+                      <Edit2 className="w-3 h-3" />
                     </button>
                     <button
                       onClick={() => onDeleteCategory(cat.id)}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/50 transition-colors"
+                      className="p-1 rounded-md text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/50 transition-colors"
                       title="Delete Category"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-3 h-3" />
                     </button>
                   </div>
                 </div>
 
                 {/* Progress Mini Bar */}
-                <div className="mt-4 flex items-center justify-between text-xs text-slate-500 mb-1">
-                  <span>{pendingCount} pending</span>
-                  <span>{completedCount} completed</span>
+                <div className="mt-2.5 flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400 mb-1">
+                  <span>{pendingCount} pend</span>
+                  <span>{completedCount} done</span>
                 </div>
-                <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div className="h-1 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                   <div
                     className="h-full rounded-full transition-all duration-300"
                     style={{
@@ -266,9 +266,9 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
 
               <button
                 onClick={() => onFilterByCategory(cat.id)}
-                className="mt-4 w-full py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300 text-center transition-colors"
+                className="mt-2.5 w-full py-1 rounded-lg bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-[10px] font-bold text-slate-700 dark:text-slate-300 text-center transition-colors"
               >
-                View Category Tasks &rarr;
+                View Tasks &rarr;
               </button>
             </div>
           );

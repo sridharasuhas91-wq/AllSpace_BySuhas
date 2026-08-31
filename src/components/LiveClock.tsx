@@ -27,6 +27,7 @@ export const TIME_ZONE_OPTIONS: TimeZoneOption[] = [
 
 interface LiveClockProps {
   timeZone?: string;
+  timeFormat?: '12h' | '24h';
   onChangeTimeZone?: (timeZone: string) => void;
   showSyncedIndicator?: boolean;
   selectable?: boolean;
@@ -34,6 +35,7 @@ interface LiveClockProps {
 
 export const LiveClock: React.FC<LiveClockProps> = ({
   timeZone = 'local',
+  timeFormat = '12h',
   onChangeTimeZone,
   showSyncedIndicator = false,
   selectable = false,
@@ -86,21 +88,22 @@ export const LiveClock: React.FC<LiveClockProps> = ({
     }
   }, [now, timeZone]);
 
-  // Format time: "14:32:05" (or "02:32:05 PM")
+  // Format time: "02:32:05 PM" (12h) or "14:32:05" (24h)
   const formattedTime = React.useMemo(() => {
     try {
+      const is12h = timeFormat === '12h';
       const options: Intl.DateTimeFormatOptions = {
-        hour: '2-digit',
+        hour: is12h ? 'numeric' : '2-digit',
         minute: '2-digit',
         second: '2-digit',
-        hour12: false,
+        hour12: is12h,
         ...(timeZone !== 'local' ? { timeZone } : {}),
       };
-      return new Intl.DateTimeFormat('en-GB', options).format(now);
+      return new Intl.DateTimeFormat(is12h ? 'en-US' : 'en-GB', options).format(now);
     } catch {
       return now.toTimeString().split(' ')[0];
     }
-  }, [now, timeZone]);
+  }, [now, timeZone, timeFormat]);
 
   const currentTzOption = TIME_ZONE_OPTIONS.find((t) => t.value === timeZone) || TIME_ZONE_OPTIONS[0];
 

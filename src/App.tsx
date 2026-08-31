@@ -1,20 +1,12 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import {
-  ActiveView,
-  Category,
-  DocumentItem,
-  FilterOptions,
-  Priority,
-  Task,
-  UserProfile,
-} from './types';
+import { ActiveView, Category, DocumentItem, FilterOptions, Habit, Note, Priority, Task, UserProfile } from './types';
 import { Storage } from './utils/storage';
 import { applySmartRollover } from './utils/rollover';
 import { soundFx, fireCompletionConfetti } from './utils/audio';
 import { NotificationService, ActiveAlert } from './utils/notifications';
 import { formatDateToYYYYMMDD } from './utils/naturalInput';
 import { auth } from './lib/firebase';
-import { onAuthStateChanged, User } from 'firebase/auth';
+import { onAuthStateChanged, signOut, User } from 'firebase/auth';
 import { FirestoreSyncService } from './services/firestoreSync';
 
 // Components
@@ -27,12 +19,20 @@ import { CalendarView } from './components/CalendarView';
 import { CategoriesView } from './components/CategoriesView';
 import { DocumentVaultView } from './components/DocumentVaultView';
 import { ProfileView } from './components/ProfileView';
+import { NotesView } from './components/NotesView';
+import { VoiceTaskModal } from './components/VoiceTaskModal';
+import { VoiceNoteModal } from './components/VoiceNoteModal';
+import { TimeBlockingPlanner } from './components/TimeBlockingPlanner';
+import { HabitsView } from './components/HabitsView';
+import { ShareModal } from './components/ShareModal';
 import { BottomDock } from './components/BottomDock';
 import { AuthModal } from './components/AuthModal';
+import { LoginScreen } from './components/LoginScreen';
 
 import {
   Bell,
   X,
+  Loader2,
 } from 'lucide-react';
 
 export default function App() {
@@ -40,8 +40,25 @@ export default function App() {
   const [profiles, setProfiles] = useState<UserProfile[]>(() => Storage.getProfiles());
   const [categories, setCategories] = useState<Category[]>(() => Storage.getCategories());
   const [tasks, setTasks] = useState<Task[]>(() => Storage.getTasks());
+  const [notes, setNotes] = useState<Note[]>(() => Storage.getNotes());
+  const [habits, setHabits] = useState<Habit[]>(() => Storage.getHabits());
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [voiceTaskModalOpen, setVoiceTaskModalOpen] = useState(false);
+  const [voiceNoteModalOpen, setVoiceNoteModalOpen] = useState(false);
+  const [shareModalConfig, setShareModalConfig] = useState<{
+    isOpen: boolean;
+    title: string;
+    itemType: 'task' | 'task-list' | 'note' | 'timeline';
+    tasks?: Task[];
+    note?: Note;
+    dateStr?: string;
+  }>({
+    isOpen: false,
+    title: '',
+    itemType: 'task-list',
+  });
 
   const currentProfile = useMemo(() => {
     return profiles[0] || {
@@ -62,8 +79,9 @@ export default function App() {
 
   // Firebase Auth State Listener & Real-time Cloud Sync
   useEffect(() => {
-    const unsubscribeAuth迷 = onAuthStateChanged(auth, (user) => {
+    const unsubscribeAuth = onAuthStateChanged(auth, (user) => {
       setCurrentUser(user);
+      setAuthLoading(false);
       if (user) {
         // If user logged in, update profile email/id
         if (user.email && user.email !== currentProfile?.email) {
@@ -78,32 +96,48 @@ export default function App() {
           Storage.saveProfiles([updated]);
         }
 
-        // Setup real-time listeners for user's tasks & categories in Firestore
+        // Setup real-time listeners for user's tasks, categories, and notes in Firestore
         const unsubTasks = FirestoreSyncService.subscribeTasks(user.uid, (cloudTasks) => {
           if (cloudTasks && cloudTasks.length > 0) {
             setTasks(cloudTasks);
             Storage.saveTasks(cloudTasks);
           } else if (tasks.length > 0) {
             // First time login with existing local tasks: seed cloud
-            FirestoreSyncService.syncLocalToCloud(user.uid, tasks, categories, currentProfile);
+            FirestoreSyncService.syncLocalToCloud(user.uid, tasks, categories, currentProfile, notes);
           }
         });
 
-        const unsubCats逗 = FirestoreSyncService.subscribeCategories(user.uid, (cloudCats) => {
+        const unsubCats = FirestoreSyncService.subscribeCategories(user.uid, (cloudCats) => {
           if (cloudCats && cloudCats.length > 0) {
             setCategories(cloudCats);
             Storage.saveCategories(cloudCats);
           }
         });
 
+        const unsubNotes = FirestoreSyncService.subscribeNotes(user.uid, (cloudNotes) => {
+          if (cloudNotes && cloudNotes.length > 0) {
+            setNotes(cloudNotes);
+            Storage.saveNotes(cloudNotes);
+          }
+        });
+
+        const unsubHabits = FirestoreSyncService.subscribeHabits(user.uid, (cloudHabits) => {
+          if (cloudHabits && cloudHabits.length > 0) {
+            setHabits(cloudHabits);
+            Storage.saveHabits(cloudHabits);
+          }
+        });
+
         return () => {
           unsubTasks();
-          unsubCats逗();
+          unsubCats();
+          unsubNotes();
+          unsubHabits();
         };
       }
     });
 
-    return () => unsubscribeAuth迷();
+    return () => unsubscribeAuth();
   }, [currentProfile.id]);
 
   // Active view
@@ -161,9 +195,9 @@ export default function App() {
       }
     };
 
-    // Check immediately and every 20 seconds
+    // Check immediately and every 5 seconds for pinpoint accuracy
     checkReminders();
-    const interval = setInterval(checkReminders, 20000);
+    const interval = setInterval(checkReminders, 5000);
     return () => clearInterval(interval);
   }, [tasks, currentProfile.soundEnabled]);
 
@@ -185,6 +219,7 @@ export default function App() {
     setProfiles(Storage.getProfiles());
     setCategories(Storage.getCategories());
     setTasks(Storage.getTasks());
+    setNotes(Storage.getNotes());
   }, []);
 
   const handleUpdateCurrentProfile = (updated: UserProfile) => {
@@ -246,6 +281,14 @@ export default function App() {
     // Sync to Cloud
     if (currentUser) {
       FirestoreSyncService.saveTask(currentUser.uid, savedTask);
+    }
+
+    // Audio unlock and notification permission request on user action
+    soundFx.unlockAudioContext();
+    if (savedTask.dueTime || (savedTask.reminders && savedTask.reminders.length > 0)) {
+      if (NotificationService.getPermissionStatus() === 'default') {
+        NotificationService.requestPermission();
+      }
     }
 
     if (currentProfile.soundEnabled) {
@@ -404,12 +447,127 @@ export default function App() {
     handleUpdateCurrentProfile({ ...currentProfile, documents: docs });
   };
 
+  // Notes & Scratchpad Handlers
+  const handleSaveNote = (note: Note) => {
+    const existingIndex = notes.findIndex((n) => n.id === note.id);
+    let updatedNotes: Note[];
+    if (existingIndex >= 0) {
+      updatedNotes = notes.map((n) => (n.id === note.id ? note : n));
+    } else {
+      updatedNotes = [note, ...notes];
+    }
+    setNotes(updatedNotes);
+    Storage.saveNotes(updatedNotes);
+
+    if (currentUser) {
+      FirestoreSyncService.saveNote(currentUser.uid, note);
+    }
+
+    if (currentProfile.soundEnabled) {
+      soundFx.playPop();
+    }
+  };
+
+  const handleDeleteNote = (noteId: string) => {
+    const updatedNotes = notes.filter((n) => n.id !== noteId);
+    setNotes(updatedNotes);
+    Storage.saveNotes(updatedNotes);
+
+    if (currentUser) {
+      FirestoreSyncService.deleteNote(currentUser.uid, noteId);
+    }
+  };
+
+  // Habits Handlers
+  const handleSaveHabit = (habit: Habit) => {
+    const existingIndex = habits.findIndex((h) => h.id === habit.id);
+    let updatedHabits: Habit[];
+    if (existingIndex >= 0) {
+      updatedHabits = habits.map((h) => (h.id === habit.id ? habit : h));
+    } else {
+      updatedHabits = [habit, ...habits];
+    }
+    setHabits(updatedHabits);
+    Storage.saveHabits(updatedHabits);
+
+    if (currentUser) {
+      FirestoreSyncService.saveHabit(currentUser.uid, habit);
+    }
+  };
+
+  const handleDeleteHabit = (habitId: string) => {
+    const updatedHabits = habits.filter((h) => h.id !== habitId);
+    setHabits(updatedHabits);
+    Storage.saveHabits(updatedHabits);
+
+    if (currentUser) {
+      FirestoreSyncService.deleteHabit(currentUser.uid, habitId);
+    }
+  };
+
+  const handleOpenShareModal = (
+    title: string,
+    itemType: 'task' | 'task-list' | 'note' | 'timeline',
+    tasksList?: Task[],
+    noteItem?: Note,
+    dateStr?: string
+  ) => {
+    setShareModalConfig({
+      isOpen: true,
+      title,
+      itemType,
+      tasks: tasksList,
+      note: noteItem,
+      dateStr,
+    });
+  };
+
+  const handleConvertNoteToTask = (draft: Partial<Task>) => {
+    setTaskToEdit(null);
+    setDraftTask(draft);
+    setTaskModalOpen(true);
+  };
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      setCurrentUser(null);
+      soundFx.playPop();
+    } catch (err) {
+      console.error('Logout error:', err);
+    }
+  };
+
   const pendingTasksCount = useMemo(() => {
     return tasks.filter((t) => t.status === 'pending').length;
   }, [tasks]);
 
+  // Loading splash while checking auth state
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-white dark:bg-[#191C22] text-slate-900 dark:text-white">
+        <Loader2 className="w-8 h-8 text-[#3D75DE] animate-spin mb-3" />
+        <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+          Connecting to Planora Cloud...
+        </p>
+      </div>
+    );
+  }
+
+  // Mandatory Authentication Gate
+  if (!currentUser) {
+    return (
+      <LoginScreen
+        onLoginSuccess={(user) => {
+          setCurrentUser(user);
+        }}
+        onRestoreFromBackup={handleReloadAll}
+      />
+    );
+  }
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAFBFA] dark:bg-[#0D1117] text-slate-900 dark:text-slate-100 transition-colors pb-24">
+    <div className="min-h-screen flex flex-col bg-[#FAFBFA] dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors pb-24">
       {/* 1. Sleek Minimalist Header */}
       <Header
         currentProfile={currentProfile}
@@ -423,8 +581,10 @@ export default function App() {
           setTaskModalOpen(true);
         }}
         onOpenMobileMenu={() => setMobileMenuOpen(true)}
+        onNavigateToDashboard={() => setActiveView('dashboard')}
         onNavigateToProfile={() => setActiveView('profile')}
         onOpenAuthModal={() => setAuthModalOpen(true)}
+        onLogout={handleLogout}
       />
 
       {/* In-App Reminder Alerts Banner */}
@@ -433,29 +593,47 @@ export default function App() {
           {activeAlerts.map((alert) => (
             <div
               key={alert.id}
-              className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-500 shadow-xl flex items-center justify-between gap-3 animate-in slide-in-from-bottom-4"
+              className="p-3.5 rounded-2xl bg-white dark:bg-[#232730] border-2 border-emerald-500 shadow-2xl flex items-center justify-between gap-3 animate-in slide-in-from-bottom-4"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
-                  <Bell className="w-3.5 h-3.5" />
-                </div>
+                <button
+                  type="button"
+                  onClick={() => soundFx.playTaskReminderAlarm(true)}
+                  title="Replay reminder alarm sound"
+                  className="w-8 h-8 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shrink-0 shadow-sm transition-transform active:scale-90"
+                >
+                  <Bell className="w-4 h-4 animate-bounce" />
+                </button>
                 <div className="truncate">
                   <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
                     {alert.taskTitle}
                   </p>
-                  <p className="text-[11px] text-slate-500 font-medium">
-                    Scheduled for {alert.timeStr}
+                  <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold">
+                    ⏰ Time Alert: {alert.timeStr}
                   </p>
                 </div>
               </div>
-              <button
-                onClick={() =>
-                  setActiveAlerts((prev) => prev.filter((a) => a.id !== alert.id))
-                }
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-1 shrink-0">
+                <button
+                  onClick={() => {
+                    const task = tasks.find((t) => t.id === alert.taskId);
+                    if (task) handleToggleTaskComplete(task);
+                    setActiveAlerts((prev) => prev.filter((a) => a.id !== alert.id));
+                  }}
+                  className="px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-bold text-[10px] hover:bg-emerald-100"
+                >
+                  Done
+                </button>
+                <button
+                  onClick={() =>
+                    setActiveAlerts((prev) => prev.filter((a) => a.id !== alert.id))
+                  }
+                  className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  title="Dismiss alert"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           ))}
         </div>
@@ -472,10 +650,12 @@ export default function App() {
           }}
           tasks={tasks}
           categories={categories}
+          notes={notes}
+          habits={habits}
           selectedCategoryId={filterOptions.categoryId}
           onSelectCategoryFilter={(catId) => {
             setFilterOptions((prev) => ({ ...prev, categoryId: catId }));
-            if (activeView === 'vault' || activeView === 'profile') {
+            if (activeView === 'vault' || activeView === 'profile' || activeView === 'notes' || activeView === 'habits') {
               setActiveView('dashboard');
             }
           }}
@@ -486,6 +666,7 @@ export default function App() {
           }}
           isOpenMobile={mobileMenuOpen}
           onCloseMobile={() => setMobileMenuOpen(false)}
+          onLogout={handleLogout}
         />
 
         {/* Dynamic View Canvas */}
@@ -495,6 +676,8 @@ export default function App() {
             <DashboardView
               tasks={tasks}
               categories={categories}
+              habits={habits}
+              profile={currentProfile}
               onFilterStatus={(st) => {
                 setFilterOptions((prev) => ({ ...prev, status: st }));
                 setActiveView('today');
@@ -510,7 +693,37 @@ export default function App() {
               onDuplicateTask={handleDuplicateTask}
               onToggleSubtask={handleToggleSubtask}
               onAddTask={(newTask) => handleSaveTask(newTask)}
+              onOpenVoiceTaskModal={() => setVoiceTaskModalOpen(true)}
+              onOpenQuickVoiceNote={() => setVoiceNoteModalOpen(true)}
               userId={currentProfile.id}
+            />
+          )}
+
+          {/* Time-Blocking Day Planner */}
+          {activeView === 'planner' && (
+            <TimeBlockingPlanner
+              tasks={tasks}
+              categories={categories}
+              onSaveTask={(task) => handleSaveTask(task, task.id)}
+              onToggleComplete={handleToggleTaskComplete}
+              onOpenQuickAdd={(timeSlot) => {
+                setTaskToEdit(null);
+                setDraftTask({ dueDate: formatDateToYYYYMMDD(new Date()), dueTime: timeSlot });
+                setTaskModalOpen(true);
+              }}
+              onOpenShareModal={(title, tasksList, dateStr) =>
+                handleOpenShareModal(title, 'timeline', tasksList, undefined, dateStr)
+              }
+            />
+          )}
+
+          {/* Habits & Daily Streaks */}
+          {activeView === 'habits' && (
+            <HabitsView
+              habits={habits}
+              userId={currentProfile.id}
+              onSaveHabit={handleSaveHabit}
+              onDeleteHabit={handleDeleteHabit}
             />
           )}
 
@@ -568,6 +781,20 @@ export default function App() {
             />
           )}
 
+          {activeView === 'notes' && (
+            <NotesView
+              notes={notes}
+              userId={currentProfile.id}
+              categories={categories}
+              onSaveNote={handleSaveNote}
+              onDeleteNote={handleDeleteNote}
+              onConvertNoteToTask={handleConvertNoteToTask}
+              onOpenShareModal={(note) =>
+                handleOpenShareModal(note.title || 'Note', 'note', undefined, note)
+              }
+            />
+          )}
+
           {activeView === 'vault' && (
             <DocumentVaultView
               currentProfile={currentProfile}
@@ -584,6 +811,7 @@ export default function App() {
               onToggleSound={handleToggleSound}
               onReloadAllData={handleReloadAll}
               onOpenAuthModal={() => setAuthModalOpen(true)}
+              onLogout={handleLogout}
             />
           )}
         </main>
@@ -598,7 +826,10 @@ export default function App() {
           setDraftTask(null);
           setTaskModalOpen(true);
         }}
+        onOpenQuickVoiceNote={() => setVoiceNoteModalOpen(true)}
         pendingTasksCount={pendingTasksCount}
+        notesCount={notes.length}
+        habitsCount={habits.length}
       />
 
       {/* 4. Task Modal */}
@@ -616,7 +847,37 @@ export default function App() {
         onSaveTask={handleSaveTask}
       />
 
-      {/* 5. Cloud Sync & Auth Modal */}
+      {/* 5. Voice AI Task Modal */}
+      <VoiceTaskModal
+        isOpen={voiceTaskModalOpen}
+        onClose={() => setVoiceTaskModalOpen(false)}
+        categories={categories}
+        userId={currentProfile.id}
+        onSaveTask={(newTask) => handleSaveTask(newTask)}
+      />
+
+      {/* 6. Quick Voice Note Modal */}
+      <VoiceNoteModal
+        isOpen={voiceNoteModalOpen}
+        onClose={() => setVoiceNoteModalOpen(false)}
+        userId={currentProfile.id}
+        categories={categories}
+        onSaveNote={handleSaveNote}
+      />
+
+      {/* 7. Share & Export Modal */}
+      <ShareModal
+        isOpen={shareModalConfig.isOpen}
+        onClose={() => setShareModalConfig((prev) => ({ ...prev, isOpen: false }))}
+        title={shareModalConfig.title}
+        itemType={shareModalConfig.itemType}
+        tasks={shareModalConfig.tasks}
+        note={shareModalConfig.note}
+        dateStr={shareModalConfig.dateStr}
+        categories={categories}
+      />
+
+      {/* 8. Cloud Sync & Auth Modal */}
       <AuthModal
         isOpen={authModalOpen}
         onClose={() => setAuthModalOpen(false)}

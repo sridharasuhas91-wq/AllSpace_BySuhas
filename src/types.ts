@@ -85,18 +85,58 @@ export interface UserProfile {
   soundEnabled: boolean;
   notificationsEnabled: boolean;
   timeZone?: string;
+  timeFormat?: '12h' | '24h';
   documents: DocumentItem[];
   createdAt: string;
+}
+
+export interface Note {
+  id: string;
+  title: string;
+  content: string;
+  color?: string; // 'emerald' | 'blue' | 'amber' | 'purple' | 'rose' | 'slate'
+  pinned?: boolean;
+  tags?: string[];
+  createdAt: string; // ISO
+  updatedAt: string; // ISO
+  userId: string;
+}
+
+export type HabitCategory = 'health' | 'productivity' | 'learning' | 'mindfulness' | 'finance' | 'lifestyle';
+
+export interface Habit {
+  id: string;
+  title: string;
+  description?: string;
+  category: HabitCategory;
+  icon?: string;
+  color?: string;
+  targetFrequency: 'daily' | 'weekdays' | 'weekly';
+  completedDates: string[]; // ['YYYY-MM-DD']
+  streak: number;
+  bestStreak: number;
+  createdAt: string; // ISO
+  userId: string;
+}
+
+export interface DayTimeBlock {
+  hour: number; // 0-23
+  timeStr: string; // "09:00"
+  tasks: Task[];
+  isCurrentHour?: boolean;
 }
 
 export type ActiveView = 
   | 'dashboard'
   | 'today'
+  | 'planner'
+  | 'habits'
   | 'upcoming'
   | 'overdue'
   | 'completed'
   | 'calendar'
   | 'categories'
+  | 'notes'
   | 'vault'
   | 'profile';
 

@@ -5,11 +5,9 @@ import {
   VolumeX,
   Sun,
   Moon,
-  Plus,
   AlertCircle,
   Menu,
   Cloud,
-  CloudCheck,
 } from 'lucide-react';
 import { UserProfile } from '../types';
 import { NotificationService } from '../utils/notifications';
@@ -24,8 +22,10 @@ interface HeaderProps {
   onChangeTimeZone?: (tz: string) => void;
   onOpenQuickAdd: () => void;
   onOpenMobileMenu?: () => void;
+  onNavigateToDashboard?: () => void;
   onNavigateToProfile: () => void;
   onOpenAuthModal: () => void;
+  onLogout?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -36,8 +36,10 @@ export const Header: React.FC<HeaderProps> = ({
   onChangeTimeZone,
   onOpenQuickAdd,
   onOpenMobileMenu,
+  onNavigateToDashboard,
   onNavigateToProfile,
   onOpenAuthModal,
+  onLogout,
 }) => {
   const [notifPermission, setNotifPermission] = useState<NotificationPermission>(
     NotificationService.getPermissionStatus()
@@ -59,9 +61,9 @@ export const Header: React.FC<HeaderProps> = ({
     .toUpperCase() || 'SS';
 
   return (
-    <header className="sticky top-0 z-30 w-full border-b transition-colors bg-[#FAFBFA]/90 dark:bg-[#0D1117]/90 backdrop-blur-md border-slate-200/80 dark:border-slate-800">
+    <header className="sticky top-0 z-30 w-full border-b transition-colors bg-[#FAFBFA]/90 dark:bg-slate-900/90 backdrop-blur-md border-slate-200/80 dark:border-slate-800">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
-        {/* Left side: Brand Icon & Title */}
+        {/* Left side: Brand Title Link */}
         <div className="flex items-center gap-2.5">
           {onOpenMobileMenu && (
             <button
@@ -74,26 +76,18 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           )}
 
-          <div
-            className="flex items-center gap-2 cursor-pointer select-none group"
-            onClick={onNavigateToProfile}
-            title="Account & Settings"
+          {/* Hyperlinked AllSpace pointing to Dashboard */}
+          <button
+            id="brand-allspace-link"
+            type="button"
+            onClick={onNavigateToDashboard || onNavigateToProfile}
+            className="flex items-center gap-2 select-none group text-left cursor-pointer transition-transform active:scale-95"
+            title="Go to Dashboard"
           >
-            {/* Green Square Logo with 'P' for Planora */}
-            <div className="w-7 h-7 rounded-md bg-[#00A86B] flex items-center justify-center text-white font-bold text-sm shadow-xs group-hover:bg-[#008f5b] transition-colors">
-              P
-            </div>
-
-            <div className="flex items-center gap-2 text-xs">
-              <span className="font-bold text-slate-900 dark:text-white tracking-tight text-sm">
-                Planora
-              </span>
-              <span className="text-slate-300 dark:text-slate-700">|</span>
-              <span className="text-[11px] text-slate-400 dark:text-slate-500 uppercase tracking-wider hidden sm:inline font-semibold">
-                PRODUCTIVITY / v1.0
-              </span>
-            </div>
-          </div>
+            <span className="font-bold text-slate-900 dark:text-white tracking-tight text-base sm:text-lg group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors underline decoration-transparent group-hover:decoration-emerald-500 underline-offset-4">
+              AllSpace
+            </span>
+          </button>
         </div>
 
         {/* Right side: Live Clock + Cloud Sync + Theme + Avatar */}
@@ -115,9 +109,10 @@ export const Header: React.FC<HeaderProps> = ({
             </span>
           </button>
 
-          {/* Live Continuous Running Clock with Date (Timezone configured in Profile) */}
+          {/* Live Continuous Running Clock with Date & Time (Timezone & 12h/24h configured in Profile) */}
           <LiveClock
             timeZone={currentProfile.timeZone || 'local'}
+            timeFormat={currentProfile.timeFormat || '12h'}
             selectable={false}
             showSyncedIndicator={false}
           />

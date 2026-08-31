@@ -167,9 +167,12 @@ export const TaskListView: React.FC<TaskListViewProps> = ({
     overdue: { title: 'Rolled Over & Overdue', subtitle: 'Tasks carrying over from past dates', code: '01' },
     completed: { title: 'Completed Archive', subtitle: 'Successfully finished tasks', code: '05' },
     calendar: { title: 'Calendar', subtitle: 'Monthly view', code: '03' },
-    categories: { title: 'Categories', subtitle: 'Manage organization', code: '04' },
-    vault: { title: 'Document Vault', subtitle: 'Secure documents and IDs', code: '06' },
-    profile: { title: 'Profile & Settings', subtitle: 'Account preferences and export', code: '07' },
+    planner: { title: 'Day Planner & Time-Blocking', subtitle: 'Hourly schedule & time blocks', code: '04' },
+    habits: { title: 'Habits & Daily Streaks', subtitle: 'Recurring rituals & streak tracking', code: '05' },
+    categories: { title: 'Categories', subtitle: 'Manage organization', code: '06' },
+    notes: { title: 'Notes & Scratchpad', subtitle: 'Instant thoughts, dictations & text clippings', code: '07' },
+    vault: { title: 'Document Vault', subtitle: 'Secure documents and IDs', code: '08' },
+    profile: { title: 'Profile & Settings', subtitle: 'Account preferences and export', code: '09' },
   };
 
   const currentViewInfo = viewTitles[activeView] || { title: 'Tasks', subtitle: '', code: '01' };

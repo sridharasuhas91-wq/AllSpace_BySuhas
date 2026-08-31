@@ -14,19 +14,25 @@ import {
   RotateCcw,
   Sparkles,
   Tag,
+  StickyNote,
+  LogOut,
+  Flame,
 } from 'lucide-react';
-import { ActiveView, Category, Task } from '../types';
+import { ActiveView, Category, Habit, Note, Task } from '../types';
 
 interface SidebarProps {
   activeView: ActiveView;
   onSelectView: (view: ActiveView) => void;
   tasks: Task[];
   categories: Category[];
+  notes?: Note[];
+  habits?: Habit[];
   selectedCategoryId: string;
   onSelectCategoryFilter: (categoryId: string) => void;
   onOpenQuickAdd: () => void;
   isOpenMobile: boolean;
   onCloseMobile: () => void;
+  onLogout?: () => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -34,11 +40,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onSelectView,
   tasks,
   categories,
+  notes = [],
+  habits = [],
   selectedCategoryId,
   onSelectCategoryFilter,
   onOpenQuickAdd,
   isOpenMobile,
   onCloseMobile,
+  onLogout,
 }) => {
   const todayStr = new Date().toISOString().split('T')[0];
 
@@ -56,6 +65,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   ).length;
 
   const completedCount = tasks.filter((t) => t.status === 'completed').length;
+  const activeHabitsStreakCount = habits.filter((h) => h.streak > 0).length;
 
   const navItems = [
     {
@@ -73,9 +83,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
       badgeColor: 'bg-[#3D75DE] text-white',
     },
     {
+      id: 'planner' as ActiveView,
+      label: 'Day Planner (Timeline)',
+      icon: Clock,
+      badge: null,
+      color: 'text-blue-500',
+    },
+    {
+      id: 'habits' as ActiveView,
+      label: 'Habits & Streaks',
+      icon: Flame,
+      badge: activeHabitsStreakCount > 0 ? `${activeHabitsStreakCount} 🔥` : null,
+      badgeColor: 'bg-orange-100 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300 font-bold',
+    },
+    {
       id: 'upcoming' as ActiveView,
       label: 'Upcoming',
-      icon: Clock,
+      icon: Calendar,
       badge: null,
     },
     {
@@ -104,6 +128,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
       icon: FolderOpen,
       badge: categories.length,
       badgeColor: 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300',
+    },
+    {
+      id: 'notes' as ActiveView,
+      label: 'Notes & Scratchpad',
+      icon: StickyNote,
+      badge: notes.length > 0 ? notes.length : null,
+      badgeColor: 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 font-bold',
     },
     {
       id: 'vault' as ActiveView,
@@ -261,10 +292,35 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
       </div>
 
-      {/* Bottom creator credit */}
-      <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
-        <div className="px-3 py-1.5 text-[11px] text-slate-400 dark:text-slate-500 text-center select-none font-medium">
-          Created by <span className="text-slate-700 dark:text-slate-300 font-semibold">Suhas Sridhara</span>
+      {/* Bottom Actions & creator credit */}
+      <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 space-y-2">
+        {onLogout && (
+          <button
+            type="button"
+            onClick={() => {
+              onCloseMobile();
+              onLogout();
+            }}
+            className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
+          >
+            <span className="flex items-center gap-2">
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Log Out</span>
+            </span>
+            <span className="text-[10px] text-slate-400 font-normal">Sign out</span>
+          </button>
+        )}
+
+        <div className="px-3 py-1 text-[11px] text-slate-400 dark:text-slate-500 text-center font-medium">
+          Created by{' '}
+          <a
+            href="https://www.linkedin.com/in/suhas-sridhara/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-slate-700 dark:text-slate-300 font-semibold hover:text-[#3D75DE] dark:hover:text-blue-400 hover:underline transition-colors"
+          >
+            Suhas Sridhara
+          </a>
         </div>
       </div>
     </div>
