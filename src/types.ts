@@ -84,6 +84,7 @@ export interface UserProfile {
   theme: 'light' | 'dark';
   soundEnabled: boolean;
   notificationsEnabled: boolean;
+  timeZone?: string;
   documents: DocumentItem[];
   createdAt: string;
 }

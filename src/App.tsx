@@ -17,7 +17,6 @@ import { formatDateToYYYYMMDD } from './utils/naturalInput';
 // Components
 import { Header } from './components/Header';
 import { Sidebar } from './components/Sidebar';
-import { QuickAddBar } from './components/QuickAddBar';
 import { DashboardView } from './components/DashboardView';
 import { TaskListView } from './components/TaskListView';
 import { TaskModal } from './components/TaskModal';
@@ -25,16 +24,9 @@ import { CalendarView } from './components/CalendarView';
 import { CategoriesView } from './components/CategoriesView';
 import { DocumentVaultView } from './components/DocumentVaultView';
 import { ProfileView } from './components/ProfileView';
-import { KeyboardShortcutsModal } from './components/KeyboardShortcutsModal';
+import { BottomDock } from './components/BottomDock';
 
 import {
-  LayoutDashboard,
-  CalendarCheck,
-  Calendar as CalendarIcon,
-  Shield,
-  User,
-  Plus,
-  RotateCcw,
   Bell,
   X,
 } from 'lucide-react';
@@ -42,25 +34,25 @@ import {
 export default function App() {
   // 1. Core State
   const [profiles, setProfiles] = useState<UserProfile[]>(() => Storage.getProfiles());
-  const [activeProfileId, setActiveProfileId] = useState<string>(() => Storage.getActiveProfileId());
   const [categories, setCategories] = useState<Category[]>(() => Storage.getCategories());
   const [tasks, setTasks] = useState<Task[]>(() => Storage.getTasks());
 
   const currentProfile = useMemo(() => {
-    return profiles.find((p) => p.id === activeProfileId) || profiles[0] || {
-      id: 'default',
-      name: 'User',
-      email: '',
-      phone: '',
-      residentialAddress: '',
-      officeAddress: '',
+    return profiles[0] || {
+      id: 'profile-suhas',
+      name: 'Suhas Sridhara',
+      email: 'sridharasuhas91@gmail.com',
+      phone: '+91 98450 12345',
+      residentialAddress: 'Bangalore, Karnataka, India',
+      officeAddress: 'Tech Park, Bangalore, India',
       theme: 'light',
       soundEnabled: true,
       notificationsEnabled: true,
+      timeZone: 'local',
       documents: [],
       createdAt: new Date().toISOString(),
     };
-  }, [profiles, activeProfileId]);
+  }, [profiles]);
 
   // Active view
   const [activeView, setActiveView] = useState<ActiveView>('dashboard');
@@ -79,7 +71,6 @@ export default function App() {
   const [taskModalOpen, setTaskModalOpen] = useState(false);
   const [taskToEdit, setTaskToEdit] = useState<Task | null>(null);
   const [draftTask, setDraftTask] = useState<Partial<Task> | null>(null);
-  const [shortcutsModalOpen, setShortcutsModalOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // In-app alert banners & tracking
@@ -124,52 +115,12 @@ export default function App() {
     return () => clearInterval(interval);
   }, [tasks, currentProfile.soundEnabled]);
 
-  // 5. Global Keyboard Shortcuts
+  // 5. Global Escape Key Listener
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement;
-      const isInput =
-        target.tagName === 'INPUT' ||
-        target.tagName === 'TEXTAREA' ||
-        target.tagName === 'SELECT' ||
-        target.isContentEditable;
-
       if (e.key === 'Escape') {
         setTaskModalOpen(false);
-        setShortcutsModalOpen(false);
         setMobileMenuOpen(false);
-        return;
-      }
-
-      if (isInput) return;
-
-      const key = e.key.toLowerCase();
-      if (key === 'n') {
-        e.preventDefault();
-        setTaskToEdit(null);
-        setDraftTask(null);
-        setTaskModalOpen(true);
-      } else if (key === '/') {
-        e.preventDefault();
-        const searchInput = document.getElementById('header-search-input');
-        searchInput?.focus();
-      } else if (key === 'd') {
-        setActiveView('dashboard');
-      } else if (key === 't') {
-        setActiveView('today');
-      } else if (key === 'u') {
-        setActiveView('upcoming');
-      } else if (key === 'o') {
-        setActiveView('overdue');
-      } else if (key === 'c') {
-        setActiveView('calendar');
-      } else if (key === 'v') {
-        setActiveView('vault');
-      } else if (key === 'p') {
-        setActiveView('profile');
-      } else if (e.key === '?') {
-        e.preventDefault();
-        setShortcutsModalOpen((prev) => !prev);
       }
     };
 
@@ -180,39 +131,14 @@ export default function App() {
   // 6. State Modification Handlers
   const handleReloadAll = useCallback(() => {
     setProfiles(Storage.getProfiles());
-    setActiveProfileId(Storage.getActiveProfileId());
     setCategories(Storage.getCategories());
     setTasks(Storage.getTasks());
   }, []);
 
-  const handleSelectProfile = (profileId: string) => {
-    setActiveProfileId(profileId);
-    Storage.setActiveProfileId(profileId);
-  };
-
   const handleUpdateCurrentProfile = (updated: UserProfile) => {
-    const newProfiles = profiles.map((p) => (p.id === updated.id ? updated : p));
+    const newProfiles = [updated];
     setProfiles(newProfiles);
     Storage.saveProfiles(newProfiles);
-  };
-
-  const handleAddNewProfile = (newProfile: UserProfile) => {
-    const updated = [...profiles, newProfile];
-    setProfiles(updated);
-    Storage.saveProfiles(updated);
-    setActiveProfileId(newProfile.id);
-    Storage.setActiveProfileId(newProfile.id);
-  };
-
-  const handleDeleteProfile = (profileId: string) => {
-    if (profiles.length <= 1) return;
-    const remaining = profiles.filter((p) => p.id !== profileId);
-    setProfiles(remaining);
-    Storage.saveProfiles(remaining);
-    if (activeProfileId === profileId) {
-      setActiveProfileId(remaining[0].id);
-      Storage.setActiveProfileId(remaining[0].id);
-    }
   };
 
   const handleToggleTheme = () => {
@@ -224,6 +150,13 @@ export default function App() {
     handleUpdateCurrentProfile({
       ...currentProfile,
       soundEnabled: !currentProfile.soundEnabled,
+    });
+  };
+
+  const handleChangeTimeZone = (tz: string) => {
+    handleUpdateCurrentProfile({
+      ...currentProfile,
+      timeZone: tz,
     });
   };
 
@@ -247,34 +180,70 @@ export default function App() {
     }
     setTasks(updated);
     Storage.saveTasks(updated);
+
+    if (currentProfile.soundEnabled) {
+      soundFx.playPop();
+    }
+    setTaskModalOpen(false);
+    setTaskToEdit(null);
+    setDraftTask(null);
   };
 
   const handleToggleTaskComplete = (task: Task) => {
-    const nextStatus = task.status === 'completed' ? 'pending' : 'completed';
-    const nowISO = nextStatus === 'completed' ? new Date().toISOString() : undefined;
+    const isNowCompleted = task.status !== 'completed';
+    const nextStatus = isNowCompleted ? 'completed' : 'pending';
 
-    // Trigger celebration if marking complete!
-    if (nextStatus === 'completed') {
-      soundFx.playCompletionSound(currentProfile.soundEnabled);
-      fireCompletionConfetti();
-    }
-
-    const updated = tasks.map((t) =>
-      t.id === task.id ? { ...t, status: nextStatus, completedAt: nowISO } : t
+    const updatedTasks = tasks.map((t) =>
+      t.id === task.id
+        ? {
+            ...t,
+            status: nextStatus as 'completed' | 'pending',
+            completedAt: isNowCompleted ? new Date().toISOString() : undefined,
+          }
+        : t
     );
-    setTasks(updated);
-    Storage.saveTasks(updated);
+
+    setTasks(updatedTasks);
+    Storage.saveTasks(updatedTasks);
+
+    if (isNowCompleted) {
+      if (currentProfile.soundEnabled) {
+        soundFx.playComplete();
+      }
+      fireCompletionConfetti();
+    } else {
+      if (currentProfile.soundEnabled) {
+        soundFx.playPop();
+      }
+    }
   };
 
   const handleToggleSubtask = (task: Task, subtaskId: string) => {
     const updatedSubtasks = task.subtasks.map((st) =>
       st.id === subtaskId ? { ...st, completed: !st.completed } : st
     );
-    const updated = tasks.map((t) =>
-      t.id === task.id ? { ...t, subtasks: updatedSubtasks } : t
+
+    const allCompleted =
+      updatedSubtasks.length > 0 && updatedSubtasks.every((st) => st.completed);
+
+    const updatedTasks = tasks.map((t) =>
+      t.id === task.id
+        ? {
+            ...t,
+            subtasks: updatedSubtasks,
+            status: allCompleted ? ('completed' as const) : t.status,
+            completedAt: allCompleted ? new Date().toISOString() : t.completedAt,
+          }
+        : t
     );
-    setTasks(updated);
-    Storage.saveTasks(updated);
+
+    setTasks(updatedTasks);
+    Storage.saveTasks(updatedTasks);
+
+    if (allCompleted && currentProfile.soundEnabled) {
+      soundFx.playComplete();
+      fireCompletionConfetti();
+    }
   };
 
   const handleDeleteTask = (taskId: string) => {
@@ -284,17 +253,21 @@ export default function App() {
   };
 
   const handleDuplicateTask = (task: Task) => {
-    const duplicated: Task = {
+    const dup: Task = {
       ...task,
-      id: `task-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
+      id: `task-${Date.now()}`,
       title: `${task.title} (Copy)`,
+      createdAt: new Date().toISOString(),
       status: 'pending',
       completedAt: undefined,
-      createdAt: new Date().toISOString(),
+      isRolledOver: false,
+      rolloverCount: 0,
+      subtasks: task.subtasks.map((s) => ({ ...s, id: `sub-${Date.now()}-${Math.random()}`, completed: false })),
     };
-    const updated = [duplicated, ...tasks];
+    const updated = [dup, ...tasks];
     setTasks(updated);
     Storage.saveTasks(updated);
+    if (currentProfile.soundEnabled) soundFx.playPop();
   };
 
   const handleOpenEditModal = (task: Task) => {
@@ -303,18 +276,8 @@ export default function App() {
     setTaskModalOpen(true);
   };
 
-  const handleOpenDraftModal = (draft: Partial<Task>) => {
-    setTaskToEdit(null);
-    setDraftTask(draft);
-    setTaskModalOpen(true);
-  };
-
   // Category Handlers
-  const handleAddCategory = (catData: Omit<Category, 'id'>) => {
-    const newCat: Category = {
-      ...catData,
-      id: `cat-${Date.now()}`,
-    };
+  const handleAddCategory = (newCat: Category) => {
     const updated = [...categories, newCat];
     setCategories(updated);
     Storage.saveCategories(updated);
@@ -332,7 +295,6 @@ export default function App() {
     setCategories(updatedCats);
     Storage.saveCategories(updatedCats);
 
-    // Reassign orphaned tasks to default category
     const updatedTasks = tasks.map((t) =>
       t.categoryId === categoryId ? { ...t, categoryId: defaultCatId } : t
     );
@@ -345,44 +307,44 @@ export default function App() {
     handleUpdateCurrentProfile({ ...currentProfile, documents: docs });
   };
 
+  const pendingTasksCount = useMemo(() => {
+    return tasks.filter((t) => t.status === 'pending').length;
+  }, [tasks]);
+
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
-      {/* 1. Header */}
+    <div className="min-h-screen flex flex-col bg-[#FAFBFA] dark:bg-[#0D1117] text-slate-900 dark:text-slate-100 transition-colors pb-24">
+      {/* 1. Sleek Minimalist Header */}
       <Header
         currentProfile={currentProfile}
-        allProfiles={profiles}
-        onSelectProfile={handleSelectProfile}
         onToggleTheme={handleToggleTheme}
         onToggleSound={handleToggleSound}
-        searchQuery={filterOptions.search}
-        onSearchChange={(q) => setFilterOptions((prev) => ({ ...prev, search: q }))}
+        onChangeTimeZone={handleChangeTimeZone}
         onOpenQuickAdd={() => {
           setTaskToEdit(null);
           setDraftTask(null);
           setTaskModalOpen(true);
         }}
-        onOpenShortcuts={() => setShortcutsModalOpen(true)}
         onOpenMobileMenu={() => setMobileMenuOpen(true)}
         onNavigateToProfile={() => setActiveView('profile')}
       />
 
       {/* In-App Reminder Alerts Banner */}
       {activeAlerts.length > 0 && (
-        <div className="fixed bottom-16 right-4 sm:bottom-6 sm:right-6 z-40 space-y-2 max-w-sm w-full">
+        <div className="fixed bottom-20 right-4 sm:bottom-20 sm:right-6 z-50 space-y-2 max-w-sm w-full">
           {activeAlerts.map((alert) => (
             <div
               key={alert.id}
-              className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-[#3D75DE] shadow-xl flex items-center justify-between gap-3 animate-in slide-in-from-bottom-4"
+              className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-500 shadow-xl flex items-center justify-between gap-3 animate-in slide-in-from-bottom-4"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-xl bg-[#3D75DE] text-white flex items-center justify-center shrink-0">
-                  <Bell className="w-4 h-4" />
+                <div className="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                  <Bell className="w-3.5 h-3.5" />
                 </div>
                 <div className="truncate">
                   <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                    Reminder: {alert.taskTitle}
+                    {alert.taskTitle}
                   </p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <p className="text-[11px] text-slate-500 font-mono">
                     Scheduled for {alert.timeStr}
                   </p>
                 </div>
@@ -400,9 +362,9 @@ export default function App() {
         </div>
       )}
 
-      {/* 2. Main Content Area (Sidebar + View Canvas) */}
-      <div className="flex-1 flex max-w-7xl w-full mx-auto">
-        {/* Sidebar */}
+      {/* 2. Main Content Area */}
+      <div className="flex-1 flex max-w-5xl w-full mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
+        {/* Navigation Sidebar (Collapsible & Mobile Drawer) */}
         <Sidebar
           activeView={activeView}
           onSelectView={(v) => {
@@ -423,25 +385,12 @@ export default function App() {
             setDraftTask(null);
             setTaskModalOpen(true);
           }}
-          onOpenShortcuts={() => setShortcutsModalOpen(true)}
           isOpenMobile={mobileMenuOpen}
           onCloseMobile={() => setMobileMenuOpen(false)}
         />
 
         {/* Dynamic View Canvas */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto max-w-5xl">
-          {/* Quick Natural Input Bar on top of Tasks views */}
-          {activeView !== 'vault' && activeView !== 'profile' && activeView !== 'categories' && (
-            <div className="mb-6">
-              <QuickAddBar
-                categories={categories}
-                userId={currentProfile.id}
-                onAddTask={(newTask) => handleSaveTask(newTask)}
-                onOpenFullModalWithDraft={handleOpenDraftModal}
-              />
-            </div>
-          )}
-
+        <main className="flex-1 min-w-0">
           {/* Active View Router */}
           {activeView === 'dashboard' && (
             <DashboardView
@@ -455,18 +404,14 @@ export default function App() {
                 setFilterOptions((prev) => ({ ...prev, priority: pr }));
                 setActiveView('today');
               }}
-              onFilterCategory={(catId) => {
-                setFilterOptions((prev) => ({ ...prev, categoryId: catId }));
-                setActiveView('today');
-              }}
               onNavigateToView={(v) => setActiveView(v)}
               onToggleComplete={handleToggleTaskComplete}
               onEditTask={handleOpenEditModal}
-              onOpenQuickAdd={() => {
-                setTaskToEdit(null);
-                setDraftTask(null);
-                setTaskModalOpen(true);
-              }}
+              onDeleteTask={handleDeleteTask}
+              onDuplicateTask={handleDuplicateTask}
+              onToggleSubtask={handleToggleSubtask}
+              onAddTask={(newTask) => handleSaveTask(newTask)}
+              userId={currentProfile.id}
             />
           )}
 
@@ -534,11 +479,7 @@ export default function App() {
           {activeView === 'profile' && (
             <ProfileView
               currentProfile={currentProfile}
-              allProfiles={profiles}
               onUpdateCurrentProfile={handleUpdateCurrentProfile}
-              onSelectProfile={handleSelectProfile}
-              onAddNewProfile={handleAddNewProfile}
-              onDeleteProfile={handleDeleteProfile}
               onToggleTheme={handleToggleTheme}
               onToggleSound={handleToggleSound}
               onReloadAllData={handleReloadAll}
@@ -547,66 +488,19 @@ export default function App() {
         </main>
       </div>
 
-      {/* 3. Mobile Bottom Navigation Bar */}
-      <nav className="md:hidden sticky bottom-0 z-30 w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-3 py-2 flex items-center justify-around">
-        <button
-          onClick={() => setActiveView('dashboard')}
-          className={`flex flex-col items-center gap-1 text-[10px] font-bold ${
-            activeView === 'dashboard'
-              ? 'text-[#3D75DE]'
-              : 'text-slate-500 dark:text-slate-400'
-          }`}
-        >
-          <LayoutDashboard className="w-4 h-4" />
-          <span>Dashboard</span>
-        </button>
+      {/* 3. Floating Bottom Navigation Pill Dock */}
+      <BottomDock
+        activeView={activeView}
+        onNavigate={(v) => setActiveView(v)}
+        onOpenQuickAdd={() => {
+          setTaskToEdit(null);
+          setDraftTask(null);
+          setTaskModalOpen(true);
+        }}
+        pendingTasksCount={pendingTasksCount}
+      />
 
-        <button
-          onClick={() => setActiveView('today')}
-          className={`flex flex-col items-center gap-1 text-[10px] font-bold ${
-            activeView === 'today' ? 'text-[#3D75DE]' : 'text-slate-500 dark:text-slate-400'
-          }`}
-        >
-          <CalendarCheck className="w-4 h-4" />
-          <span>Today</span>
-        </button>
-
-        {/* Center Quick Add floating button */}
-        <button
-          onClick={() => {
-            setTaskToEdit(null);
-            setDraftTask(null);
-            setTaskModalOpen(true);
-          }}
-          className="w-10 h-10 -mt-4 rounded-full bg-[#3D75DE] text-white flex items-center justify-center shadow-lg shadow-[#3D75DE]/40 active:scale-95 transition-transform"
-        >
-          <Plus className="w-5 h-5 stroke-[2.5]" />
-        </button>
-
-        <button
-          onClick={() => setActiveView('calendar')}
-          className={`flex flex-col items-center gap-1 text-[10px] font-bold ${
-            activeView === 'calendar'
-              ? 'text-[#3D75DE]'
-              : 'text-slate-500 dark:text-slate-400'
-          }`}
-        >
-          <CalendarIcon className="w-4 h-4" />
-          <span>Calendar</span>
-        </button>
-
-        <button
-          onClick={() => setActiveView('vault')}
-          className={`flex flex-col items-center gap-1 text-[10px] font-bold ${
-            activeView === 'vault' ? 'text-indigo-500' : 'text-slate-500 dark:text-slate-400'
-          }`}
-        >
-          <Shield className="w-4 h-4" />
-          <span>Vault</span>
-        </button>
-      </nav>
-
-      {/* 4. Full Task Create / Edit Modal */}
+      {/* 4. Task Modal */}
       <TaskModal
         isOpen={taskModalOpen}
         onClose={() => {
@@ -619,12 +513,6 @@ export default function App() {
         categories={categories}
         userId={currentProfile.id}
         onSaveTask={handleSaveTask}
-      />
-
-      {/* 5. Keyboard Shortcuts Modal */}
-      <KeyboardShortcutsModal
-        isOpen={shortcutsModalOpen}
-        onClose={() => setShortcutsModalOpen(false)}
       />
     </div>
   );

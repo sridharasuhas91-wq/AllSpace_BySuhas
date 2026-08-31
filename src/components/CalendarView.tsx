@@ -133,10 +133,10 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     return days;
   }, [currentYear, currentMonth, todayStr]);
 
-  // Map tasks by date
+  // Map pending tasks by date (completed tasks stay strictly in the sidebar Completed Archive)
   const tasksByDate = useMemo(() => {
     const map = new Map<string, Task[]>();
-    tasks.forEach((task) => {
+    tasks.filter((t) => t.status === 'pending').forEach((task) => {
       const list = map.get(task.dueDate) || [];
       list.push(task);
       map.set(task.dueDate, list);

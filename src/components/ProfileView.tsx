@@ -27,11 +27,7 @@ import { NotificationService } from '../utils/notifications';
 
 interface ProfileViewProps {
   currentProfile: UserProfile;
-  allProfiles: UserProfile[];
   onUpdateCurrentProfile: (updated: UserProfile) => void;
-  onSelectProfile: (profileId: string) => void;
-  onAddNewProfile: (newProfile: UserProfile) => void;
-  onDeleteProfile: (profileId: string) => void;
   onToggleTheme: () => void;
   onToggleSound: () => void;
   onReloadAllData: () => void;
@@ -39,16 +35,12 @@ interface ProfileViewProps {
 
 export const ProfileView: React.FC<ProfileViewProps> = ({
   currentProfile,
-  allProfiles,
   onUpdateCurrentProfile,
-  onSelectProfile,
-  onAddNewProfile,
-  onDeleteProfile,
   onToggleTheme,
   onToggleSound,
   onReloadAllData,
 }) => {
-  // Form fields for active profile
+  // Form fields for single account
   const [name, setName] = useState(currentProfile.name);
   const [email, setEmail] = useState(currentProfile.email);
   const [phone, setPhone] = useState(currentProfile.phone);
@@ -57,11 +49,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const [avatarUrl, setAvatarUrl] = useState(currentProfile.avatarUrl || '');
   const [isSavedBanner, setIsSavedBanner] = useState(false);
 
-  // New profile creation modal state
-  const [showAddProfileModal, setShowAddProfileModal] = useState(false);
-  const [newProfileName, setNewProfileName] = useState('');
-  const [newProfileEmail, setNewProfileEmail] = useState('');
-
   // Import feedback
   const [importStatus, setImportStatus] = useState<string | null>(null);
 
@@ -69,7 +56,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     e.preventDefault();
     onUpdateCurrentProfile({
       ...currentProfile,
-      name: name.trim() || 'User',
+      name: name.trim() || 'Suhas Sridhara',
       email: email.trim(),
       phone: phone.trim(),
       residentialAddress: residentialAddress.trim(),
@@ -89,30 +76,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       setAvatarUrl(reader.result as string);
     };
     reader.readAsDataURL(file);
-  };
-
-  const handleCreateProfile = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newProfileName.trim()) return;
-
-    const newProf: UserProfile = {
-      id: `profile-${Date.now()}`,
-      name: newProfileName.trim(),
-      email: newProfileEmail.trim() || '',
-      phone: '',
-      residentialAddress: '',
-      officeAddress: '',
-      theme: 'light',
-      soundEnabled: true,
-      notificationsEnabled: true,
-      documents: [],
-      createdAt: new Date().toISOString(),
-    };
-
-    onAddNewProfile(newProf);
-    setShowAddProfileModal(false);
-    setNewProfileName('');
-    setNewProfileEmail('');
   };
 
   const handleExportBackup = () => {
@@ -146,7 +109,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   };
 
   const handleResetDemo = () => {
-    if (window.confirm('Reset all tasks and profiles back to initial sample state?')) {
+    if (window.confirm('Reset all tasks and data back to initial clean state?')) {
       Storage.resetToDemo();
       onReloadAllData();
     }
@@ -161,10 +124,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         <div>
           <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <User className="w-5 h-5 text-[#3D75DE]" />
-            <span>Profile & Account Settings</span>
+            <span>Account & Settings</span>
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Personalize contact info, addresses, theme preferences, and multi-user profiles.
+            Manage your personal profile, addresses, theme preferences, and data backup.
           </p>
         </div>
 
@@ -236,7 +199,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@example.com"
+                  placeholder="sridharasuhas91@gmail.com"
                   className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
                 />
               </div>
@@ -296,94 +259,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               </button>
             </div>
           </form>
-
-          {/* Multi-Profile Switcher & Management */}
-          <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                  <Users className="w-4 h-4 text-[#3D75DE]" />
-                  Multi-User Profiles
-                </h3>
-                <p className="text-xs text-slate-400">
-                  Switch between distinct accounts or create separate workspaces.
-                </p>
-              </div>
-              <button
-                onClick={() => setShowAddProfileModal(true)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-bold text-[#3D75DE]"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                New Profile
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {allProfiles.map((p) => {
-                const isActive = p.id === currentProfile.id;
-                return (
-                  <div
-                    key={p.id}
-                    className={`p-3.5 rounded-2xl border transition-all flex items-center justify-between ${
-                      isActive
-                        ? 'border-[#3D75DE] bg-blue-50/50 dark:bg-blue-950/30 ring-2 ring-[#3D75DE]/20'
-                        : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 bg-white dark:bg-slate-900'
-                    }`}
-                  >
-                    <div
-                      className="flex items-center gap-3 cursor-pointer flex-1"
-                      onClick={() => onSelectProfile(p.id)}
-                    >
-                      <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-[#3D75DE] to-indigo-600 text-white font-bold text-xs flex items-center justify-center">
-                        {p.avatarUrl ? (
-                          <img
-                            src={p.avatarUrl}
-                            alt={p.name}
-                            className="w-full h-full rounded-full object-cover"
-                          />
-                        ) : (
-                          p.name.charAt(0)
-                        )}
-                      </div>
-                      <div className="truncate">
-                        <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                          {p.name}
-                        </p>
-                        <p className="text-[11px] text-slate-400 truncate">
-                          {p.email || 'No email set'}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      {isActive ? (
-                        <span className="px-2 py-0.5 rounded-md bg-[#3D75DE] text-white text-[10px] font-extrabold">
-                          Active
-                        </span>
-                      ) : (
-                        <button
-                          onClick={() => onSelectProfile(p.id)}
-                          className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-bold hover:bg-slate-200"
-                        >
-                          Switch
-                        </button>
-                      )}
-
-                      {allProfiles.length > 1 && !isActive && (
-                        <button
-                          onClick={() => onDeleteProfile(p.id)}
-                          className="text-slate-400 hover:text-red-500 p-1"
-                          title="Delete Profile"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
         </div>
 
         {/* Right 1 Col: Preferences, Backup & Sync */}
@@ -392,7 +267,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">App Preferences</h3>
 
-            {/* Theme Toggle (inside Profile as explicitly required!) */}
+            {/* Theme Toggle (inside Profile) */}
             <div className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80">
               <div className="flex items-center gap-2.5">
                 {isDark ? (
@@ -448,9 +323,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <Bell className="w-4 h-4 text-[#3D75DE]" />
                 <div>
                   <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                    Reminders Alert
+                    Device Notifications
                   </p>
-                  <p className="text-[11px] text-slate-400">Desktop & mobile notifications</p>
+                  <p className="text-[11px] text-slate-400">Desktop & mobile browser alerts</p>
                 </div>
               </div>
               <button
@@ -459,7 +334,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 }}
                 className="px-3 py-1.5 rounded-xl bg-blue-50 text-[#3D75DE] dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200 dark:border-blue-800 text-xs font-bold"
               >
-                {NotificationService.getPermissionStatus() === 'granted' ? 'Allowed' : 'Request'}
+                {NotificationService.getPermissionStatus() === 'granted' ? 'Allowed' : 'Enable'}
               </button>
             </div>
           </div>
@@ -468,7 +343,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
             <div>
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                Backup & Shareability
+                Data Backup & Export
               </h3>
               <p className="text-xs text-slate-400 mt-0.5">
                 Export all tasks and document vault data as an offline JSON archive.
@@ -506,72 +381,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 className="w-full py-2 px-3 rounded-xl hover:bg-red-50 dark:hover:bg-red-950/40 text-xs font-semibold text-red-600 dark:text-red-400 flex items-center justify-center gap-1.5 transition-colors"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                Reset Sample Data
+                Reset Clean Data
               </button>
             </div>
           </div>
         </div>
       </div>
-
-      {/* Add New Profile Modal */}
-      {showAddProfileModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in">
-          <div className="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              Create New User Profile
-            </h3>
-            <p className="text-xs text-slate-400">
-              Create an isolated profile for work, freelance, or personal life with separate tasks and document vault.
-            </p>
-
-            <form onSubmit={handleCreateProfile} className="space-y-3">
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
-                  Profile Name <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={newProfileName}
-                  onChange={(e) => setNewProfileName(e.target.value)}
-                  placeholder="e.g. Freelance Client, Personal Life"
-                  className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs font-bold border border-slate-200 dark:border-slate-700"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
-                  Email (Optional)
-                </label>
-                <input
-                  type="email"
-                  value={newProfileEmail}
-                  onChange={(e) => setNewProfileEmail(e.target.value)}
-                  placeholder="profile@domain.com"
-                  className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs border border-slate-200 dark:border-slate-700"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-3">
-                <button
-                  type="button"
-                  onClick={() => setShowAddProfileModal(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={!newProfileName.trim()}
-                  className="px-5 py-2 rounded-xl bg-[#3D75DE] text-white text-xs font-bold shadow-xs"
-                >
-                  Create Profile
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

@@ -25,7 +25,6 @@ interface SidebarProps {
   selectedCategoryId: string;
   onSelectCategoryFilter: (categoryId: string) => void;
   onOpenQuickAdd: () => void;
-  onOpenShortcuts: () => void;
   isOpenMobile: boolean;
   onCloseMobile: () => void;
 }
@@ -38,7 +37,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
   selectedCategoryId,
   onSelectCategoryFilter,
   onOpenQuickAdd,
-  onOpenShortcuts,
   isOpenMobile,
   onCloseMobile,
 }) => {
@@ -262,22 +260,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
       </div>
 
-      {/* Bottom shortcut prompt & creator credit */}
+      {/* Bottom creator credit */}
       <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
-        <button
-          onClick={onOpenShortcuts}
-          className="w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-xs text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-        >
-          <div className="flex items-center gap-2">
-            <HelpCircle className="w-3.5 h-3.5" />
-            <span>Shortcuts</span>
-          </div>
-          <kbd className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
-            ?
-          </kbd>
-        </button>
-
-        <div className="px-3 pt-1 text-[11px] text-slate-400 dark:text-slate-500 text-center select-none font-medium">
+        <div className="px-3 py-1.5 text-[11px] text-slate-400 dark:text-slate-500 text-center select-none font-medium">
           Created by <span className="text-slate-700 dark:text-slate-300 font-semibold">Suhas Sridhara</span>
         </div>
       </div>

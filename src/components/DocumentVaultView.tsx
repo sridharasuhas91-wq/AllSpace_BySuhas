@@ -62,15 +62,16 @@ export const DocumentVaultView: React.FC<DocumentVaultViewProps> = ({
   };
 
   const formatMasked = (str: string, isUnmasked: boolean) => {
+    if (!str) return '—';
     if (isUnmasked) return str;
     if (str.length <= 4) return '••••';
     const last4 = str.slice(-4);
     return `•••• •••• ${last4}`;
   };
 
-  const handleOpenAdd = () => {
+  const handleOpenAdd = (defaultType: DocumentType = 'aadhaar') => {
     setEditingDocId(null);
-    setDocType('aadhaar');
+    setDocType(defaultType);
     setCustomTitle('');
     setDocNumber('');
     setHolderName(currentProfile.name);
@@ -80,6 +81,32 @@ export const DocumentVaultView: React.FC<DocumentVaultViewProps> = ({
     setFileData(undefined);
     setFileName(undefined);
     setModalOpen(true);
+  };
+
+  const handleDirectQuickUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const base64 = reader.result as string;
+      const cleanTitle = file.name.replace(/\.[^/.]+$/, '');
+      const newDoc: DocumentItem = {
+        id: `doc-${Date.now()}`,
+        type: 'other',
+        customTitle: cleanTitle,
+        docNumber: `FILE-${Date.now().toString().slice(-6)}`,
+        holderName: currentProfile.name,
+        notes: `Uploaded file: ${file.name} (${Math.round(file.size / 1024)} KB)`,
+        fileData: base64,
+        fileName: file.name,
+        updatedAt: new Date().toISOString(),
+        isMasked: false,
+      };
+      onUpdateDocuments([...documents, newDoc]);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
   };
 
   const handleOpenEdit = (doc: DocumentItem) => {
@@ -101,7 +128,7 @@ export const DocumentVaultView: React.FC<DocumentVaultViewProps> = ({
     onUpdateDocuments(updated);
   };
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUploadInModal = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -109,19 +136,35 @@ export const DocumentVaultView: React.FC<DocumentVaultViewProps> = ({
     reader.onload = () => {
       setFileData(reader.result as string);
       setFileName(file.name);
+      if (!customTitle) {
+        setCustomTitle(file.name.replace(/\.[^/.]+$/, ''));
+      }
+      if (!docNumber) {
+        setDocNumber(`DOC-${Date.now().toString().slice(-6)}`);
+      }
     };
     reader.readAsDataURL(file);
   };
 
+  const handleDownloadFile = (doc: DocumentItem) => {
+    if (!doc.fileData) return;
+    const a = document.createElement('a');
+    a.href = doc.fileData;
+    a.download = doc.fileName || `${doc.customTitle || doc.type}.bin`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  };
+
   const handleSaveDoc = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!docNumber.trim()) return;
+    const effectiveNumber = docNumber.trim() || (fileName ? `DOC-${Date.now().toString().slice(-6)}` : 'N/A');
 
     const newDoc: DocumentItem = {
       id: editingDocId || `doc-${Date.now()}`,
       type: docType,
       customTitle: customTitle.trim() || undefined,
-      docNumber: docNumber.trim(),
+      docNumber: effectiveNumber,
       holderName: holderName.trim() || currentProfile.name,
       issueDate: issueDate || undefined,
       expiryDate: expiryDate || undefined,
@@ -154,7 +197,7 @@ export const DocumentVaultView: React.FC<DocumentVaultViewProps> = ({
       case 'passport':
         return { icon: Plane, color: 'from-purple-600 to-indigo-900', name: 'Passport' };
       default:
-        return { icon: FileText, color: 'from-slate-600 to-slate-800', name: 'Document' };
+        return { icon: FileText, color: 'from-slate-600 to-slate-800', name: 'Document / File' };
     }
   };
 
@@ -167,21 +210,35 @@ export const DocumentVaultView: React.FC<DocumentVaultViewProps> = ({
             <Shield className="w-5 h-5 text-indigo-500" />
             <span>Document Vault</span>
             <span className="text-xs px-2 py-0.5 rounded-full font-bold bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">
-              {documents.length} Secure {documents.length === 1 ? 'Doc' : 'Docs'}
+              {documents.length} {documents.length === 1 ? 'Document' : 'Documents'}
             </span>
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Securely store, mask, and access Aadhaar, PAN, Driving License, Passport and files offline.
+            Securely upload, store, and download IDs, PDFs, scans, receipts, and important documents.
           </p>
         </div>
 
-        <button
-          onClick={handleOpenAdd}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-[#3D75DE] text-white text-xs sm:text-sm font-bold shadow-xs active:scale-95 transition-all self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4 stroke-[2.5]" />
-          <span>Add Document</span>
-        </button>
+        <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
+          {/* Quick Direct File Upload */}
+          <label className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold shadow-xs cursor-pointer active:scale-95 transition-all">
+            <Upload className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+            <span>Upload Document</span>
+            <input
+              type="file"
+              accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt"
+              onChange={handleDirectQuickUpload}
+              className="hidden"
+            />
+          </label>
+
+          <button
+            onClick={() => handleOpenAdd('aadhaar')}
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-[#3D75DE] text-white text-xs font-bold shadow-xs active:scale-95 transition-all"
+          >
+            <Plus className="w-4 h-4 stroke-[2.5]" />
+            <span>Add ID / Record</span>
+          </button>
+        </div>
       </div>
 
       {/* Security Privacy Notice */}
@@ -189,11 +246,11 @@ export const DocumentVaultView: React.FC<DocumentVaultViewProps> = ({
         <div className="flex items-center gap-2.5">
           <Lock className="w-4 h-4 text-emerald-500 shrink-0" />
           <span>
-            <strong>Local Vault:</strong> Your identification records & files remain completely encrypted on your device.
+            <strong>Encrypted Storage:</strong> Uploaded documents and identification numbers are stored offline on your device and can be downloaded anytime.
           </span>
         </div>
         <span className="text-[11px] font-semibold text-slate-400 hidden sm:inline">
-          Profile: {currentProfile.name}
+          Account: {currentProfile.name}
         </span>
       </div>
 
@@ -205,14 +262,26 @@ export const DocumentVaultView: React.FC<DocumentVaultViewProps> = ({
             Your Document Vault is empty
           </h3>
           <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
-            Store Aadhaar, PAN, Driving License, or Passport numbers with attached scans for instant access.
+            Upload PDFs, scans, receipts, or store Aadhaar, PAN, and Passport records for instant offline retrieval.
           </p>
-          <button
-            onClick={handleOpenAdd}
-            className="mt-4 px-4 py-2 rounded-xl bg-[#3D75DE] text-white text-xs font-bold shadow-xs"
-          >
-            + Add First Document
-          </button>
+          <div className="mt-4 flex items-center justify-center gap-3">
+            <label className="px-4 py-2 rounded-xl bg-[#3D75DE] text-white text-xs font-bold shadow-xs cursor-pointer">
+              <Upload className="w-3.5 h-3.5 inline mr-1.5" />
+              Upload First Document
+              <input
+                type="file"
+                accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt"
+                onChange={handleDirectQuickUpload}
+                className="hidden"
+              />
+            </label>
+            <button
+              onClick={() => handleOpenAdd('aadhaar')}
+              className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold"
+            >
+              + Add ID Card
+            </button>
+          </div>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -250,6 +319,15 @@ export const DocumentVaultView: React.FC<DocumentVaultViewProps> = ({
                     </div>
 
                     <div className="flex items-center gap-1">
+                      {doc.fileData && (
+                        <button
+                          onClick={() => handleDownloadFile(doc)}
+                          className="p-1.5 rounded-lg text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors"
+                          title={`Download ${doc.fileName || 'document'}`}
+                        >
+                          <Download className="w-4 h-4" />
+                        </button>
+                      )}
                       <button
                         onClick={() => handleOpenEdit(doc)}
                         className="p-1.5 rounded-lg text-slate-400 hover:text-[#3D75DE] hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
@@ -267,34 +345,38 @@ export const DocumentVaultView: React.FC<DocumentVaultViewProps> = ({
                     </div>
                   </div>
 
-                  {/* Document Number Display Box */}
+                  {/* Document Number / File Info Box */}
                   <div className="mt-4 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 flex items-center justify-between gap-2">
-                    <div className="font-mono text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 tracking-wider select-all">
+                    <div className="font-mono text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 tracking-wider select-all truncate">
                       {formatMasked(doc.docNumber, isUnmasked)}
                     </div>
 
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1 shrink-0">
                       {/* Mask / Unmask toggle */}
-                      <button
-                        onClick={() => toggleMask(doc.id)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700 transition-colors"
-                        title={isUnmasked ? 'Mask Number' : 'Reveal Number'}
-                      >
-                        {isUnmasked ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      </button>
+                      {doc.docNumber && doc.docNumber !== 'N/A' && (
+                        <button
+                          onClick={() => toggleMask(doc.id)}
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700 transition-colors"
+                          title={isUnmasked ? 'Mask Number' : 'Reveal Number'}
+                        >
+                          {isUnmasked ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
+                      )}
 
                       {/* Copy to Clipboard */}
-                      <button
-                        onClick={() => handleCopy(doc.docNumber, doc.id)}
-                        className={`p-1.5 rounded-lg flex items-center gap-1 text-xs font-bold transition-all ${
-                          isCopied
-                            ? 'bg-emerald-500 text-white shadow-xs'
-                            : 'text-slate-500 hover:text-[#3D75DE] hover:bg-slate-200/60 dark:hover:bg-slate-700'
-                        }`}
-                        title="Copy Document Number"
-                      >
-                        {isCopied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                      </button>
+                      {doc.docNumber && doc.docNumber !== 'N/A' && (
+                        <button
+                          onClick={() => handleCopy(doc.docNumber, doc.id)}
+                          className={`p-1.5 rounded-lg flex items-center gap-1 text-xs font-bold transition-all ${
+                            isCopied
+                              ? 'bg-emerald-500 text-white shadow-xs'
+                              : 'text-slate-500 hover:text-[#3D75DE] hover:bg-slate-200/60 dark:hover:bg-slate-700'
+                          }`}
+                          title="Copy Document Number"
+                        >
+                          {isCopied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                        </button>
+                      )}
                     </div>
                   </div>
 
@@ -305,7 +387,7 @@ export const DocumentVaultView: React.FC<DocumentVaultViewProps> = ({
                     </p>
                   )}
 
-                  {/* Dates & Attachment Pills */}
+                  {/* Dates & Attachment Action Buttons */}
                   <div className="mt-3 flex items-center gap-2 flex-wrap text-[11px]">
                     {doc.expiryDate && (
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
@@ -314,14 +396,26 @@ export const DocumentVaultView: React.FC<DocumentVaultViewProps> = ({
                       </span>
                     )}
 
-                    {doc.fileData && (
-                      <button
-                        onClick={() => setPreviewDoc(doc)}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-[#3D75DE] dark:text-blue-300 font-bold border border-blue-200 dark:border-blue-800 hover:bg-blue-100 transition-colors"
-                      >
-                        <ExternalLink className="w-3 h-3" />
-                        {doc.fileName || 'View Attachment'}
-                      </button>
+                    {doc.fileData ? (
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          onClick={() => setPreviewDoc(doc)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-[#3D75DE] dark:text-blue-300 font-bold border border-blue-200 dark:border-blue-800 hover:bg-blue-100 transition-colors"
+                        >
+                          <Eye className="w-3 h-3" />
+                          <span>Preview ({doc.fileName || 'File'})</span>
+                        </button>
+
+                        <button
+                          onClick={() => handleDownloadFile(doc)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition-colors"
+                        >
+                          <Download className="w-3 h-3" />
+                          <span>Download</span>
+                        </button>
+                      </div>
+                    ) : (
+                      <span className="text-[11px] text-slate-400 italic">No file attached</span>
                     )}
                   </div>
                 </div>
@@ -353,6 +447,34 @@ export const DocumentVaultView: React.FC<DocumentVaultViewProps> = ({
             </div>
 
             <form onSubmit={handleSaveDoc} className="p-6 overflow-y-auto space-y-4 flex-1">
+              {/* File Attachment Upload Box */}
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+                  Upload Document / Scan
+                </label>
+                <div className="p-4 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-2xl flex items-center justify-between gap-3 bg-slate-50/50 dark:bg-slate-800/30">
+                  <div className="text-xs text-slate-500 truncate">
+                    {fileName ? (
+                      <span className="font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                        <Check className="w-3.5 h-3.5" /> {fileName}
+                      </span>
+                    ) : (
+                      'PDF, image, scan, receipt, or agreement'
+                    )}
+                  </div>
+                  <label className="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer shrink-0 shadow-xs">
+                    <Upload className="w-3.5 h-3.5 inline mr-1" />
+                    Choose File
+                    <input
+                      type="file"
+                      accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt"
+                      onChange={handleFileUploadInModal}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+              </div>
+
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
@@ -367,19 +489,19 @@ export const DocumentVaultView: React.FC<DocumentVaultViewProps> = ({
                     <option value="pan">PAN Card</option>
                     <option value="driving_license">Driving License</option>
                     <option value="passport">Passport</option>
-                    <option value="other">Other Document</option>
+                    <option value="other">General Document / File</option>
                   </select>
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
-                    Custom Title
+                    Document Title
                   </label>
                   <input
                     type="text"
                     value={customTitle}
                     onChange={(e) => setCustomTitle(e.target.value)}
-                    placeholder="e.g. Primary Aadhaar"
+                    placeholder="e.g. Tax Statement 2026"
                     className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs font-semibold border border-slate-200 dark:border-slate-700"
                   />
                 </div>
@@ -387,27 +509,26 @@ export const DocumentVaultView: React.FC<DocumentVaultViewProps> = ({
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
-                  Document / Identification Number <span className="text-red-500">*</span>
+                  Document / ID Number (Optional)
                 </label>
                 <input
                   type="text"
-                  required
                   value={docNumber}
                   onChange={(e) => setDocNumber(e.target.value)}
-                  placeholder="e.g. 1234-5678-9012 or ABCDE1234F"
+                  placeholder="e.g. 1234-5678-9012 or Invoice #1042"
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm font-mono font-bold border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-[#3D75DE]"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
-                  Holder Name
+                  Holder / Issuer Name
                 </label>
                 <input
                   type="text"
                   value={holderName}
                   onChange={(e) => setHolderName(e.target.value)}
-                  placeholder="Name as printed on ID"
+                  placeholder="Name as printed on document"
                   className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs font-semibold border border-slate-200 dark:border-slate-700"
                 />
               </div>
@@ -445,37 +566,9 @@ export const DocumentVaultView: React.FC<DocumentVaultViewProps> = ({
                   rows={2}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Additional notes or issuing authority details..."
+                  placeholder="Additional remarks or notes..."
                   className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs border border-slate-200 dark:border-slate-700 resize-none"
                 />
-              </div>
-
-              {/* File Attachment Upload */}
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
-                  Attach Photo / Scan (Optional)
-                </label>
-                <div className="p-3 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-2xl flex items-center justify-between gap-3">
-                  <div className="text-xs text-slate-500 truncate">
-                    {fileName ? (
-                      <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-                        ✓ {fileName}
-                      </span>
-                    ) : (
-                      'Select image or PDF scan'
-                    )}
-                  </div>
-                  <label className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer shrink-0">
-                    <Upload className="w-3.5 h-3.5 inline mr-1" />
-                    Browse
-                    <input
-                      type="file"
-                      accept="image/*,.pdf"
-                      onChange={handleFileUpload}
-                      className="hidden"
-                    />
-                  </label>
-                </div>
               </div>
 
               <div className="flex items-center justify-end gap-3 pt-3">
@@ -488,7 +581,6 @@ export const DocumentVaultView: React.FC<DocumentVaultViewProps> = ({
                 </button>
                 <button
                   type="submit"
-                  disabled={!docNumber.trim()}
                   className="px-5 py-2 rounded-xl bg-[#3D75DE] hover:bg-[#3264c2] text-white text-xs font-bold shadow-xs active:scale-95 transition-all"
                 >
                   {editingDocId ? 'Save Document' : 'Add to Vault'}
@@ -511,17 +603,17 @@ export const DocumentVaultView: React.FC<DocumentVaultViewProps> = ({
                 <p className="text-xs text-slate-400">{previewDoc.fileName}</p>
               </div>
               <div className="flex items-center gap-2">
-                <a
-                  href={previewDoc.fileData}
-                  download={previewDoc.fileName || 'document'}
-                  className="p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                <button
+                  onClick={() => handleDownloadFile(previewDoc)}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs"
                   title="Download File"
                 >
-                  <Download className="w-4 h-4" />
-                </a>
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Download</span>
+                </button>
                 <button
                   onClick={() => setPreviewDoc(null)}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600"
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -539,16 +631,15 @@ export const DocumentVaultView: React.FC<DocumentVaultViewProps> = ({
                 <div className="text-center py-12">
                   <FileText className="w-16 h-16 text-slate-400 mx-auto mb-2" />
                   <p className="text-xs text-slate-600 dark:text-slate-300 font-semibold">
-                    Document Attachment Ready
+                    {previewDoc.fileName || 'Document File Ready'}
                   </p>
-                  <a
-                    href={previewDoc.fileData}
-                    download={previewDoc.fileName || 'document'}
+                  <button
+                    onClick={() => handleDownloadFile(previewDoc)}
                     className="mt-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#3D75DE] text-white text-xs font-bold shadow-xs"
                   >
                     <Download className="w-3.5 h-3.5" />
-                    Download {previewDoc.fileName}
-                  </a>
+                    Download File
+                  </button>
                 </div>
               )}
             </div>
@@ -558,3 +649,4 @@ export const DocumentVaultView: React.FC<DocumentVaultViewProps> = ({
     </div>
   );
 };
+
