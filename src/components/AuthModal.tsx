@@ -109,16 +109,23 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         onClose();
       }, 1000);
     } catch (err: any) {
-      console.error('Google Sign In Error:', err);
       if (
+        err.code === 'auth/popup-closed-by-user' ||
+        err.code === 'auth/cancelled-popup-request'
+      ) {
+        console.info('Google Sign-in popup closed by user.');
+      } else if (
         err.code === 'auth/unauthorized-domain' ||
         err.message?.includes('unauthorized-domain')
       ) {
+        console.error('Google Sign In Error:', err);
         const domain = window.location.hostname;
         setErrorMsg(`Domain "${domain}" is not authorized in Firebase. Add it to Firebase Console > Authentication > Settings > Authorized domains to enable Cloud login on this domain.`);
-      } else if (err.code === 'auth/popup-closed-by-user') {
-        setErrorMsg('Google Sign-in popup was closed before completing.');
+      } else if (err.code === 'auth/popup-blocked') {
+        console.warn('Google Sign In popup blocked by browser.');
+        setErrorMsg('Sign-in popup was blocked by your browser. Please allow popups.');
       } else {
+        console.error('Google Sign In Error:', err);
         setErrorMsg(err.message || 'Google Sign-in was cancelled or encountered an issue.');
       }
     } finally {

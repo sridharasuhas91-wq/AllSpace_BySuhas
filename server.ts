@@ -63,7 +63,7 @@ app.post('/api/audio-to-task', async (req, res) => {
     let transcript = '';
     try {
       const transcribeResponse = await ai.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.5-transcribe',
         contents: {
           parts: [audioPart, { text: 'Transcribe this voice speech audio accurately and verbatim. Return only the transcribed text.' }],
         },
@@ -120,7 +120,7 @@ Please extract and return a valid JSON object matching this schema:
 }`;
 
       const taskResponse = await ai.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.7-flash',
         contents: structuringPrompt,
         config: {
           responseMimeType: 'application/json',
@@ -353,7 +353,7 @@ Return a valid JSON object matching:
 }`;
 
     const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
+      model: 'gemini-3.7-flash',
       contents: prompt,
       config: {
         responseMimeType: 'application/json',
