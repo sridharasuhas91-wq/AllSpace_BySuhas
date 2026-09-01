@@ -191,9 +191,11 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
       <div className="w-full max-w-md bg-white dark:bg-[#232730] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl">
         {/* Brand Header */}
         <div className="text-center mb-6">
-          <div className="w-12 h-12 rounded-2xl bg-[#3D75DE] text-white flex items-center justify-center mx-auto mb-3 shadow-md">
-            <Cloud className="w-6 h-6" />
-          </div>
+          <img
+            src="/logo.svg"
+            alt="AllSpace Logo"
+            className="w-16 h-16 rounded-2xl object-contain mx-auto mb-3 shadow-sm"
+          />
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             AllSpace
           </h1>

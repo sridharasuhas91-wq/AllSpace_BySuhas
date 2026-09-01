@@ -3,6 +3,8 @@ import {
   User,
   Settings as SettingsIcon,
   LogOut,
+  Mail,
+  Phone,
 } from 'lucide-react';
 import { UserProfile } from '../types';
 import { User as FirebaseUser } from 'firebase/auth';
@@ -39,9 +41,9 @@ export const AccountView: React.FC<AccountViewProps> = ({
   return (
     <div className="space-y-4 animate-in fade-in duration-200">
       {/* Apple ID Style Account Header */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4 overflow-hidden">
         {/* User Avatar + Identity */}
-        <div className="flex items-center gap-3.5">
+        <div className="flex items-center gap-3.5 min-w-0 flex-1">
           <div className="relative shrink-0">
             {currentProfile.avatarUrl ? (
               <img
@@ -61,8 +63,8 @@ export const AccountView: React.FC<AccountViewProps> = ({
             )}
           </div>
 
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
+          <div className="min-w-0 flex-1 space-y-1">
+            <div className="flex items-center gap-2 flex-wrap">
               <h2 className="text-base font-semibold text-slate-900 dark:text-white truncate">
                 {currentProfile.name}
               </h2>
@@ -70,15 +72,25 @@ export const AccountView: React.FC<AccountViewProps> = ({
                 Account
               </span>
             </div>
-            <p className="text-xs text-slate-400 truncate mt-0.5">
-              {currentProfile.email || 'Personal Account'}
-              {currentProfile.phone ? ` · ${currentProfile.phone}` : ''}
-            </p>
+            
+            {/* Email Address */}
+            <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+              <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+              <span className="truncate">{currentProfile.email || 'Personal Account'}</span>
+            </div>
+
+            {/* Phone Number below Email */}
+            {currentProfile.phone && (
+              <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium">
+                <Phone className="w-3.5 h-3.5 text-[#007AFF] dark:text-[#0A84FF] shrink-0" />
+                <span className="truncate tracking-wide">{currentProfile.phone}</span>
+              </div>
+            )}
           </div>
         </div>
 
         {/* Tab Controls + Log Out */}
-        <div className="flex items-center gap-2.5 self-start sm:self-auto shrink-0">
+        <div className="flex items-center gap-2.5 shrink-0 flex-wrap sm:flex-nowrap">
           {/* iOS Segmented Control */}
           <div className="p-1 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center gap-1 border border-slate-200/60 dark:border-slate-700/60">
             <button
@@ -115,10 +127,11 @@ export const AccountView: React.FC<AccountViewProps> = ({
               type="button"
               id="btn-account-logout"
               onClick={onLogout}
-              className="px-3 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+              className="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 dark:bg-red-950/40 dark:hover:bg-red-900/50 text-red-600 dark:text-red-400 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer border border-red-200/70 dark:border-red-800/40 shrink-0"
+              title="Log Out"
             >
               <LogOut className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Log Out</span>
+              <span>Log Out</span>
             </button>
           )}
         </div>

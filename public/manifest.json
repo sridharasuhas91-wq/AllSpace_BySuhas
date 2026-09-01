@@ -1,12 +1,30 @@
 {
-  "name": "Productivity Tasks",
-  "short_name": "Productive",
-  "description": "Smart task management with rollover, reminders, calendar & document vault by Suhas Sridhara",
+  "name": "AllSpace",
+  "short_name": "AllSpace",
+  "description": "Smart task management and productivity workspace with voice notes, time-blocking planner, habit streaks, cloud sync, and secure vault.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#3D75DE",
+  "theme_color": "#007AFF",
   "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
     {
       "src": "/icon.svg",
       "sizes": "any",

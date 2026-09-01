@@ -151,22 +151,24 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
       <div className="relative w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-2xl z-10 animate-in zoom-in-95">
         <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold">
-              <Cloud className="w-4 h-4" />
-            </div>
+          <div className="flex items-center gap-2.5">
+            <img
+              src="/logo.svg"
+              alt="AllSpace Logo"
+              className="w-8 h-8 rounded-xl object-contain shadow-2xs shrink-0"
+            />
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                Cross-Device Cloud Sync
+                AllSpace Cloud Sync
               </h3>
               <p className="text-xs text-slate-500">
-                {currentUser ? 'Active Cloud Account' : 'Sync Tasks & Documents'}
+                {currentUser ? 'Active Cloud Account' : 'Sign in to sync your tasks across devices'}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-semibold"
+            className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-semibold cursor-pointer"
           >
             ✕
           </button>

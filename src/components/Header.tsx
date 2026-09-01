@@ -130,12 +130,14 @@ export const Header: React.FC<HeaderProps> = ({
             id="brand-allspace-link"
             type="button"
             onClick={onNavigateToDashboard || onNavigateToProfile}
-            className="flex items-center gap-2 select-none group text-left cursor-pointer transition-transform active:scale-95"
+            className="flex items-center gap-2.5 select-none group text-left cursor-pointer transition-transform active:scale-95"
             title="Go to Dashboard"
           >
-            <div className="w-7 h-7 rounded-lg bg-[#007AFF] text-white flex items-center justify-center font-black text-xs shadow-2xs">
-              A
-            </div>
+            <img
+              src="/logo.svg"
+              alt="AllSpace Logo"
+              className="w-7 h-7 rounded-lg object-contain shadow-2xs group-hover:scale-105 transition-transform"
+            />
             <span className="font-bold text-slate-900 dark:text-white tracking-tight text-base sm:text-lg group-hover:text-[#007AFF] dark:group-hover:text-[#0A84FF] transition-colors">
               AllSpace
             </span>
@@ -159,7 +161,7 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={onToggleSound}
             className={`p-1.5 rounded-xl transition-all cursor-pointer ${
               currentProfile.soundEnabled
-                ? 'text-[#3D75DE] bg-blue-50 dark:bg-blue-950/60 dark:text-blue-400'
+                ? 'text-[#007AFF] bg-blue-50 dark:bg-blue-950/60 dark:text-[#0A84FF]'
                 : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
             title={
@@ -169,7 +171,7 @@ export const Header: React.FC<HeaderProps> = ({
             }
           >
             {currentProfile.soundEnabled ? (
-              <Volume2 className="w-4 h-4" />
+              <Volume2 className="w-4 h-4 text-[#007AFF] dark:text-[#0A84FF]" />
             ) : (
               <VolumeX className="w-4 h-4" />
             )}
@@ -187,32 +189,6 @@ export const Header: React.FC<HeaderProps> = ({
               <Sun className="w-4 h-4 text-amber-400" />
             ) : (
               <Moon className="w-4 h-4 text-slate-600" />
-            )}
-          </button>
-
-          {/* System Notification Bell */}
-          <button
-            id="btn-toggle-notifications"
-            type="button"
-            onClick={handleRequestNotif}
-            className={`p-1.5 rounded-xl transition-all cursor-pointer relative ${
-              notifPermission === 'granted'
-                ? 'text-[#3D75DE] bg-blue-50 dark:bg-blue-950/60 dark:text-blue-400'
-                : notifPermission === 'denied'
-                ? 'text-red-500 bg-red-50 dark:bg-red-950/40'
-                : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-            }`}
-            title={
-              notifPermission === 'granted'
-                ? 'Notifications Active'
-                : notifPermission === 'denied'
-                ? 'Notifications Denied in Browser'
-                : 'Enable Browser Notifications'
-            }
-          >
-            <Bell className="w-4 h-4" />
-            {notifPermission === 'default' && (
-              <span className="absolute top-1 right-1 w-1.5 h-1.5 bg-[#3D75DE] rounded-full animate-ping" />
             )}
           </button>
 

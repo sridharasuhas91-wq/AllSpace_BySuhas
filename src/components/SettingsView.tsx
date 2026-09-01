@@ -83,7 +83,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       body: 'This is a test notification from your workspace.',
     });
     if (currentProfile.soundEnabled) {
-      soundFx.playCompletionSound();
+      soundFx.playTaskReminderAlarm(true, 4);
     }
     setTestNotifSent(true);
     setTimeout(() => setTestNotifSent(false), 3000);

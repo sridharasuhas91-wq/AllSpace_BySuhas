@@ -1,4 +1,53 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
-  <rect width="512" height="512" rx="128" fill="#3D75DE"/>
-  <path d="M160 256L224 320L352 192" stroke="white" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/>
+  <defs>
+    <!-- Main blue gradient for front arm -->
+    <linearGradient id="blue-front" x1="160" y1="140" x2="420" y2="280" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2B7FFF"/>
+      <stop offset="50%" stop-color="#1E6FE8"/>
+      <stop offset="100%" stop-color="#1257C9"/>
+    </linearGradient>
+
+    <!-- Left vertical stem gradient -->
+    <linearGradient id="blue-stem" x1="130" y1="130" x2="230" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B86FF"/>
+      <stop offset="100%" stop-color="#1F6EE6"/>
+    </linearGradient>
+
+    <!-- Under-fold shadow loop -->
+    <linearGradient id="fold-shadow" x1="150" y1="360" x2="240" y2="330" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1347A0"/>
+      <stop offset="40%" stop-color="#1955BE"/>
+      <stop offset="100%" stop-color="#6DA3FF"/>
+    </linearGradient>
+
+    <!-- Light fold highlight -->
+    <linearGradient id="fold-highlight" x1="130" y1="340" x2="220" y2="390" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7CAEFF"/>
+      <stop offset="100%" stop-color="#4B8CFF"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background White Squircle (App Icon Base) -->
+  <rect x="16" y="16" width="480" height="480" rx="120" fill="#FFFFFF"/>
+
+  <!-- Folded Ribbon 3D Checkmark -->
+  <g transform="translate(10, 0)">
+    <!-- 1. Left Vertical Stem (Behind Fold) -->
+    <path d="M 125 155 C 125 140, 137 132, 155 132 L 210 132 C 228 132, 235 142, 235 158 L 235 285 C 235 292, 231 298, 226 302 L 125 365 L 125 155 Z" fill="url(#blue-stem)"/>
+
+    <!-- 2. Bottom Fold Loop / Under-Turn Ribbon -->
+    <path d="M 125 360 C 125 385, 145 400, 175 400 C 215 400, 245 375, 260 345 L 215 285 C 200 305, 180 320, 160 320 C 145 320, 138 310, 138 295 L 125 360 Z" fill="url(#fold-shadow)"/>
+
+    <!-- 3. Outer Curved Bottom Wrap -->
+    <path d="M 125 350 C 125 390, 155 400, 185 400 C 220 400, 252 380, 275 350 L 225 305 C 210 325, 190 338, 172 338 C 152 338, 142 325, 142 300 L 125 350 Z" fill="url(#fold-highlight)" opacity="0.95"/>
+
+    <!-- 4. Front Sweeping Checkmark Arm -->
+    <path d="M 125 245 C 125 235, 135 230, 150 230 C 165 230, 178 238, 190 252 L 385 140 C 402 130, 420 138, 428 152 C 438 170, 432 190, 415 200 L 232 390 C 212 410, 180 410, 155 395 C 135 380, 125 355, 125 325 L 125 245 Z" fill="url(#blue-front)"/>
+
+    <!-- 5. Front Ribbon Top Edge Crisp Geometry -->
+    <path d="M 128 155 C 128 143, 137 135, 152 135 L 208 135 C 224 135, 232 143, 232 155 L 232 275 C 215 288, 192 295, 170 295 C 145 295, 130 282, 128 260 L 128 155 Z" fill="url(#blue-stem)"/>
+
+    <!-- 6. Ribbon Long Diagonal Blade -->
+    <path d="M 128 260 C 132 295, 152 330, 185 358 L 398 158 C 410 148, 424 152, 428 162 C 434 175, 428 188, 415 198 L 225 388 C 205 408, 175 408, 152 392 C 135 378, 128 355, 128 325 L 128 260 Z" fill="url(#blue-front)"/>
+  </g>
 </svg>

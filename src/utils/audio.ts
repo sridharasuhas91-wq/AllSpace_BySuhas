@@ -36,6 +36,18 @@ class SoundController {
       if (this.ctx && this.ctx.state === 'suspended') {
         this.ctx.resume();
       }
+      // Play a 1-sample silent buffer to unlock iOS Safari WebAudio engine
+      if (this.ctx && !this.isUnlocked) {
+        try {
+          const buffer = this.ctx.createBuffer(1, 1, 22050);
+          const source = this.ctx.createBufferSource();
+          source.buffer = buffer;
+          source.connect(this.ctx.destination);
+          source.start(0);
+        } catch {
+          // ignore
+        }
+      }
       if (this.ctx && this.ctx.state === 'running') {
         this.isUnlocked = true;
       }
@@ -86,7 +98,7 @@ class SoundController {
         // Soft attack, gentle exponential decay
         const startTime = now + index * 0.07;
         gain.gain.setValueAtTime(0.0001, startTime);
-        gain.gain.exponentialRampToValueAtTime(0.2, startTime + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.25, startTime + 0.02);
         gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.5);
 
         osc.connect(gain);
@@ -115,7 +127,7 @@ class SoundController {
       osc.type = 'sine';
       osc.frequency.setValueAtTime(600, now);
       osc.frequency.exponentialRampToValueAtTime(300, now + 0.04);
-      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.setValueAtTime(0.15, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
       osc.connect(gain);
       gain.connect(ctx.destination);
@@ -162,12 +174,12 @@ class SoundController {
           osc.type = 'sine';
           osc.frequency.setValueAtTime(freq, startTime);
 
-          // Harmonic overtone for crisp clarity
+          // Harmonic overtone for crisp clarity on laptop & mobile phone speakers
           subOsc.type = 'triangle';
           subOsc.frequency.setValueAtTime(freq * 2, startTime);
 
           gain.gain.setValueAtTime(0.0001, startTime);
-          gain.gain.exponentialRampToValueAtTime(0.28, startTime + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.32, startTime + 0.02);
           gain.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
 
           osc.connect(gain);

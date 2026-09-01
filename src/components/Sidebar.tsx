@@ -417,54 +417,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
             )}
           </div>
         </div>
-
-        {/* 5. ACCOUNT */}
-        <div className="space-y-1">
-          <p className="px-2.5 text-[10px] font-semibold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
-            Account
-          </p>
-
-          {/* Hyperlinked Account Item */}
-          <button
-            type="button"
-            id="nav-item-account"
-            onClick={() => handleNavClick('account')}
-            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
-              isViewActive('account')
-                ? 'bg-[#007AFF]/10 text-[#007AFF] dark:text-[#0A84FF] font-semibold'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-200'
-            }`}
-          >
-            <div className="flex items-center gap-2.5 truncate">
-              <User
-                className={`w-4 h-4 shrink-0 ${
-                  isViewActive('account')
-                    ? 'text-[#007AFF] dark:text-[#0A84FF]'
-                    : 'text-slate-400 dark:text-slate-500'
-                }`}
-              />
-              <span className="truncate">Account</span>
-            </div>
-          </button>
-
-          {/* Log Out (directly below Account) */}
-          {onLogout && (
-            <button
-              type="button"
-              id="nav-item-logout"
-              onClick={() => {
-                onCloseMobile();
-                onLogout();
-              }}
-              className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
-            >
-              <div className="flex items-center gap-2.5">
-                <LogOut className="w-4 h-4" />
-                <span>Log Out</span>
-              </div>
-            </button>
-          )}
-        </div>
       </div>
 
       {/* Creator Credit Footer */}
