@@ -680,7 +680,7 @@ export default function App() {
       )}
 
       {/* 2. Main Content Area */}
-      <div className="flex-1 flex max-w-5xl w-full mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
+      <div className="flex-1 flex max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 gap-6 lg:gap-8">
         {/* Navigation Sidebar (Collapsible & Mobile Drawer) */}
         <Sidebar
           activeView={activeView}

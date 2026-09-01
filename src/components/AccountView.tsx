@@ -2,10 +2,7 @@ import React, { useState } from 'react';
 import {
   User,
   Settings as SettingsIcon,
-  Shield,
   LogOut,
-  Mail,
-  Sliders,
 } from 'lucide-react';
 import { UserProfile } from '../types';
 import { User as FirebaseUser } from 'firebase/auth';
@@ -41,18 +38,19 @@ export const AccountView: React.FC<AccountViewProps> = ({
 
   return (
     <div className="space-y-4 animate-in fade-in duration-200">
-      {/* Account Master Header & Unified Navigation */}
-      <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="relative">
+      {/* Apple ID Style Account Header */}
+      <div className="p-4 sm:p-5 rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        {/* User Avatar + Identity */}
+        <div className="flex items-center gap-3.5">
+          <div className="relative shrink-0">
             {currentProfile.avatarUrl ? (
               <img
                 src={currentProfile.avatarUrl}
                 alt={currentProfile.name}
-                className="w-10 h-10 rounded-full object-cover border-2 border-[#3D75DE]"
+                className="w-12 h-12 rounded-2xl object-cover ring-2 ring-[#007AFF]/30"
               />
             ) : (
-              <div className="w-10 h-10 rounded-full bg-blue-50 dark:bg-blue-950/60 text-[#3D75DE] font-bold text-sm flex items-center justify-center border-2 border-[#3D75DE]">
+              <div className="w-12 h-12 rounded-2xl bg-[#007AFF] text-white font-bold text-base flex items-center justify-center">
                 {currentProfile.name
                   .split(' ')
                   .map((n) => n[0])
@@ -61,53 +59,54 @@ export const AccountView: React.FC<AccountViewProps> = ({
                   .toUpperCase() || 'SS'}
               </div>
             )}
-            <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 rounded-full ring-2 ring-white dark:ring-slate-900" />
           </div>
 
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-white truncate">
                 {currentProfile.name}
               </h2>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-[#3D75DE] dark:bg-blue-950/60 dark:text-blue-400">
-                Account Hub
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#007AFF]/10 text-[#007AFF] dark:text-[#0A84FF] shrink-0">
+                Account
               </span>
             </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              {currentProfile.email || 'Personal Workspace'} · {currentProfile.phone || 'AllSpace User'}
+            <p className="text-xs text-slate-400 truncate mt-0.5">
+              {currentProfile.email || 'Personal Account'}
+              {currentProfile.phone ? ` · ${currentProfile.phone}` : ''}
             </p>
           </div>
         </div>
 
-        {/* Tab Controls for Profile and Settings */}
-        <div className="flex items-center gap-2 self-start md:self-auto">
-          <div className="p-1 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center gap-1 border border-slate-200/60 dark:border-slate-700">
+        {/* Tab Controls + Log Out */}
+        <div className="flex items-center gap-2.5 self-start sm:self-auto shrink-0">
+          {/* iOS Segmented Control */}
+          <div className="p-1 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center gap-1 border border-slate-200/60 dark:border-slate-700/60">
             <button
               type="button"
               id="tab-account-profile"
               onClick={() => setActiveTab('profile')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 activeTab === 'profile'
-                  ? 'bg-white dark:bg-slate-700 text-[#3D75DE] dark:text-blue-400 shadow-2xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-white dark:bg-slate-700 text-[#007AFF] dark:text-[#0A84FF] shadow-2xs'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
               }`}
             >
               <User className="w-3.5 h-3.5" />
-              <span>Profile Info</span>
+              <span>Profile</span>
             </button>
 
             <button
               type="button"
               id="tab-account-settings"
               onClick={() => setActiveTab('settings')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 activeTab === 'settings'
-                  ? 'bg-white dark:bg-slate-700 text-[#3D75DE] dark:text-blue-400 shadow-2xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-white dark:bg-slate-700 text-[#007AFF] dark:text-[#0A84FF] shadow-2xs'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
               }`}
             >
               <SettingsIcon className="w-3.5 h-3.5" />
-              <span>Settings & Preferences</span>
+              <span>Preferences</span>
             </button>
           </div>
 
@@ -116,7 +115,7 @@ export const AccountView: React.FC<AccountViewProps> = ({
               type="button"
               id="btn-account-logout"
               onClick={onLogout}
-              className="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 dark:bg-red-950/40 dark:hover:bg-red-900/60 text-red-600 dark:text-red-400 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+              className="px-3 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Log Out</span>
@@ -125,15 +124,13 @@ export const AccountView: React.FC<AccountViewProps> = ({
         </div>
       </div>
 
-      {/* Render selected view */}
+      {/* Embedded Tab Views (No Duplicate Headers!) */}
       {activeTab === 'profile' ? (
         <ProfileView
           currentProfile={currentProfile}
-          currentUser={currentUser}
           onUpdateCurrentProfile={onUpdateCurrentProfile}
-          onOpenAuthModal={onOpenAuthModal}
-          onLogout={onLogout}
           onNavigateToVault={onNavigateToVault}
+          isEmbeddedInAccount={true}
         />
       ) : (
         <SettingsView
@@ -144,7 +141,7 @@ export const AccountView: React.FC<AccountViewProps> = ({
           onToggleSound={onToggleSound}
           onReloadAllData={onReloadAllData}
           onOpenAuthModal={onOpenAuthModal}
-          onLogout={onLogout}
+          isEmbeddedInAccount={true}
         />
       )}
     </div>

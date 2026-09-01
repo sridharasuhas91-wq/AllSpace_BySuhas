@@ -133,10 +133,10 @@ export const Header: React.FC<HeaderProps> = ({
             className="flex items-center gap-2 select-none group text-left cursor-pointer transition-transform active:scale-95"
             title="Go to Dashboard"
           >
-            <div className="w-7 h-7 rounded-lg bg-[#3D75DE] text-white flex items-center justify-center font-black text-xs shadow-2xs">
+            <div className="w-7 h-7 rounded-lg bg-[#007AFF] text-white flex items-center justify-center font-black text-xs shadow-2xs">
               A
             </div>
-            <span className="font-bold text-slate-900 dark:text-white tracking-tight text-base sm:text-lg group-hover:text-[#3D75DE] dark:group-hover:text-blue-400 transition-colors">
+            <span className="font-bold text-slate-900 dark:text-white tracking-tight text-base sm:text-lg group-hover:text-[#007AFF] dark:group-hover:text-[#0A84FF] transition-colors">
               AllSpace
             </span>
           </button>

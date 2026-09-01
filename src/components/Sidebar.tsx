@@ -10,9 +10,9 @@ import {
   User,
   StickyNote,
   LogOut,
-  Flame,
   ChevronDown,
   Plus,
+  Zap,
 } from 'lucide-react';
 import { ActiveView, Category, Habit, Note, Task } from '../types';
 
@@ -44,8 +44,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onLogout,
 }) => {
   const todayStr = new Date().toISOString().split('T')[0];
-
-  // Accordion expansion states
   const [categoriesSubOpen, setCategoriesSubOpen] = useState(true);
 
   // Badge calculations
@@ -98,24 +96,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <div className="space-y-4">
         {/* 1. HOME */}
         <div className="space-y-1">
-          <p className="px-2.5 text-[10px] font-extrabold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
+          <p className="px-2.5 text-[10px] font-semibold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
             Home
           </p>
           <button
             type="button"
             id="nav-item-dashboard"
             onClick={() => handleNavClick('dashboard')}
-            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
               isViewActive('dashboard')
-                ? 'bg-blue-50 dark:bg-blue-950/60 text-[#3D75DE] dark:text-blue-400 font-bold shadow-2xs'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200'
+                ? 'bg-[#007AFF]/10 text-[#007AFF] dark:text-[#0A84FF] font-semibold'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             <div className="flex items-center gap-2.5 truncate">
               <LayoutDashboard
                 className={`w-4 h-4 shrink-0 ${
                   isViewActive('dashboard')
-                    ? 'text-[#3D75DE] dark:text-blue-400'
+                    ? 'text-[#007AFF] dark:text-[#0A84FF]'
                     : 'text-slate-400 dark:text-slate-500'
                 }`}
               />
@@ -126,7 +124,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {/* 2. TASKS */}
         <div className="space-y-1">
-          <p className="px-2.5 text-[10px] font-extrabold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
+          <p className="px-2.5 text-[10px] font-semibold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
             Tasks
           </p>
 
@@ -135,24 +133,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
             type="button"
             id="nav-item-today"
             onClick={() => handleNavClick('today')}
-            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
               isViewActive('today')
-                ? 'bg-blue-50 dark:bg-blue-950/60 text-[#3D75DE] dark:text-blue-400 font-bold shadow-2xs'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200'
+                ? 'bg-[#007AFF]/10 text-[#007AFF] dark:text-[#0A84FF] font-semibold'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             <div className="flex items-center gap-2.5 truncate">
               <CalendarCheck
                 className={`w-4 h-4 shrink-0 ${
                   isViewActive('today')
-                    ? 'text-[#3D75DE] dark:text-blue-400'
+                    ? 'text-[#007AFF] dark:text-[#0A84FF]'
                     : 'text-slate-400 dark:text-slate-500'
                 }`}
               />
               <span className="truncate">Today</span>
             </div>
             {todayPendingCount > 0 && (
-              <span className="px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-[#3D75DE] text-white">
+              <span className="px-1.5 py-0.2 text-[10px] font-semibold rounded-full bg-[#007AFF] text-white">
                 {todayPendingCount}
               </span>
             )}
@@ -163,45 +161,45 @@ export const Sidebar: React.FC<SidebarProps> = ({
             type="button"
             id="nav-item-upcoming"
             onClick={() => handleNavClick('upcoming')}
-            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
               isViewActive('upcoming')
-                ? 'bg-blue-50 dark:bg-blue-950/60 text-[#3D75DE] dark:text-blue-400 font-bold shadow-2xs'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200'
+                ? 'bg-[#007AFF]/10 text-[#007AFF] dark:text-[#0A84FF] font-semibold'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             <div className="flex items-center gap-2.5 truncate">
               <Calendar
                 className={`w-4 h-4 shrink-0 ${
                   isViewActive('upcoming')
-                    ? 'text-[#3D75DE] dark:text-blue-400'
+                    ? 'text-[#007AFF] dark:text-[#0A84FF]'
                     : 'text-slate-400 dark:text-slate-500'
                 }`}
               />
               <span className="truncate">Upcoming</span>
             </div>
             {upcomingCount > 0 && (
-              <span className="px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+              <span className="px-1.5 py-0.2 text-[10px] font-medium rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                 {upcomingCount}
               </span>
             )}
           </button>
 
-          {/* Calendar (Direct link, no sub-dropdown) */}
+          {/* Calendar (Direct link) */}
           <button
             type="button"
             id="nav-item-calendar"
             onClick={() => handleNavClick('calendar')}
-            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
               isViewActive('calendar')
-                ? 'bg-blue-50 dark:bg-blue-950/60 text-[#3D75DE] dark:text-blue-400 font-bold shadow-2xs'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200'
+                ? 'bg-[#007AFF]/10 text-[#007AFF] dark:text-[#0A84FF] font-semibold'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             <div className="flex items-center gap-2.5 truncate">
               <Calendar
                 className={`w-4 h-4 shrink-0 ${
                   isViewActive('calendar')
-                    ? 'text-[#3D75DE] dark:text-blue-400'
+                    ? 'text-[#007AFF] dark:text-[#0A84FF]'
                     : 'text-slate-400 dark:text-slate-500'
                 }`}
               />
@@ -214,24 +212,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
             type="button"
             id="nav-item-rolled-over"
             onClick={() => handleNavClick('rolled_over')}
-            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
               isViewActive('rolled_over')
-                ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 font-bold shadow-2xs'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200'
+                ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 font-semibold'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             <div className="flex items-center gap-2.5 truncate">
               <RotateCcw
                 className={`w-4 h-4 shrink-0 ${
                   isViewActive('rolled_over')
-                    ? 'text-amber-600'
+                    ? 'text-amber-600 dark:text-amber-400'
                     : 'text-amber-500'
                 }`}
               />
               <span className="truncate">Rolled Over</span>
             </div>
             {rolledOverCount > 0 && (
-              <span className="px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300">
+              <span className="px-1.5 py-0.2 text-[10px] font-medium rounded-full bg-amber-100/80 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300">
                 {rolledOverCount}
               </span>
             )}
@@ -242,24 +240,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
             type="button"
             id="nav-item-completed"
             onClick={() => handleNavClick('completed')}
-            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
               isViewActive('completed')
-                ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 font-bold shadow-2xs'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200'
+                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             <div className="flex items-center gap-2.5 truncate">
               <CheckCircle
                 className={`w-4 h-4 shrink-0 ${
                   isViewActive('completed')
-                    ? 'text-emerald-600'
+                    ? 'text-emerald-600 dark:text-emerald-400'
                     : 'text-emerald-500'
                 }`}
               />
               <span className="truncate">Completed</span>
             </div>
             {completedCount > 0 && (
-              <span className="px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400">
+              <span className="px-1.5 py-0.2 text-[10px] font-medium rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
                 {completedCount}
               </span>
             )}
@@ -268,7 +266,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {/* 3. PRODUCTIVITY */}
         <div className="space-y-1">
-          <p className="px-2.5 text-[10px] font-extrabold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
+          <p className="px-2.5 text-[10px] font-semibold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
             Productivity
           </p>
 
@@ -277,25 +275,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
             type="button"
             id="nav-item-habits"
             onClick={() => handleNavClick('habits')}
-            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
               isViewActive('habits')
-                ? 'bg-orange-50 dark:bg-orange-950/60 text-orange-600 dark:text-orange-400 font-bold shadow-2xs'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200'
+                ? 'bg-orange-500/10 text-orange-600 dark:text-orange-400 font-semibold'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             <div className="flex items-center gap-2.5 truncate">
-              <Flame
+              <Zap
                 className={`w-4 h-4 shrink-0 ${
                   isViewActive('habits')
                     ? 'text-orange-500'
-                    : 'text-orange-400 dark:text-orange-500'
+                    : 'text-slate-400 dark:text-slate-500'
                 }`}
               />
               <span className="truncate">Habits & Streaks</span>
             </div>
             {activeHabitsStreakCount > 0 && (
-              <span className="px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-orange-100 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300">
-                {activeHabitsStreakCount} 🔥
+              <span className="px-1.5 py-0.2 text-[10px] font-medium rounded-full bg-orange-100/80 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300">
+                {activeHabitsStreakCount} active
               </span>
             )}
           </button>
@@ -305,24 +303,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
             type="button"
             id="nav-item-notes"
             onClick={() => handleNavClick('notes')}
-            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
               isViewActive('notes')
-                ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 font-bold shadow-2xs'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200'
+                ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 font-semibold'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             <div className="flex items-center gap-2.5 truncate">
               <StickyNote
                 className={`w-4 h-4 shrink-0 ${
                   isViewActive('notes')
-                    ? 'text-amber-600'
+                    ? 'text-amber-600 dark:text-amber-400'
                     : 'text-slate-400 dark:text-slate-500'
                 }`}
               />
               <span className="truncate">Notes & Scratchpad</span>
             </div>
             {notes.length > 0 && (
-              <span className="px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
+              <span className="px-1.5 py-0.2 text-[10px] font-medium rounded-full bg-amber-100/80 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
                 {notes.length}
               </span>
             )}
@@ -333,18 +331,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
             type="button"
             id="nav-item-vault"
             onClick={() => handleNavClick('vault')}
-            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
               isViewActive('vault')
-                ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 font-bold shadow-2xs'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200'
+                ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-semibold'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             <div className="flex items-center gap-2.5 truncate">
               <Shield
                 className={`w-4 h-4 shrink-0 ${
                   isViewActive('vault')
-                    ? 'text-indigo-600'
-                    : 'text-indigo-400'
+                    ? 'text-indigo-600 dark:text-indigo-400'
+                    : 'text-slate-400 dark:text-slate-500'
                 }`}
               />
               <span className="truncate">Document Vault</span>
@@ -354,7 +352,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {/* 4. ORGANIZE */}
         <div className="space-y-1">
-          <p className="px-2.5 text-[10px] font-extrabold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
+          <p className="px-2.5 text-[10px] font-semibold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
             Organize
           </p>
 
@@ -363,10 +361,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={() => setCategoriesSubOpen(!categoriesSubOpen)}
-              className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200 transition-all cursor-pointer"
+              className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-200 transition-all cursor-pointer"
             >
               <div className="flex items-center gap-2.5 truncate">
-                <FolderOpen className="w-4 h-4 text-[#3D75DE]" />
+                <FolderOpen className="w-4 h-4 text-[#007AFF]" />
                 <span className="truncate">Categories</span>
               </div>
               <ChevronDown
@@ -377,18 +375,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
 
             {categoriesSubOpen && (
-              <div className="pl-2 space-y-0.5 mt-0.5 border-l-2 border-slate-100 dark:border-slate-800 ml-3">
+              <div className="pl-2 space-y-0.5 mt-0.5 border-l border-slate-200 dark:border-slate-800 ml-3">
                 <button
                   type="button"
                   onClick={() => handleNavClick('categories_all')}
                   className={`w-full flex items-center justify-between px-2 py-1 rounded-lg text-[11px] font-medium transition-all cursor-pointer ${
                     activeView === 'categories_all' || activeView === 'categories'
-                      ? 'bg-blue-50 dark:bg-blue-950/60 text-[#3D75DE] dark:text-blue-400 font-bold'
+                      ? 'bg-[#007AFF]/10 text-[#007AFF] dark:text-[#0A84FF] font-semibold'
                       : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                   }`}
                 >
                   <span>All Categories</span>
-                  <span className="text-[10px] text-slate-400 font-bold">{categories.length}</span>
+                  <span className="text-[10px] text-slate-400 font-medium">{categories.length}</span>
                 </button>
 
                 <button
@@ -396,7 +394,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   onClick={() => handleNavClick('categories_create')}
                   className={`w-full flex items-center justify-between px-2 py-1 rounded-lg text-[11px] font-medium transition-all cursor-pointer ${
                     activeView === 'categories_create'
-                      ? 'bg-blue-50 dark:bg-blue-950/60 text-[#3D75DE] dark:text-blue-400 font-bold'
+                      ? 'bg-[#007AFF]/10 text-[#007AFF] dark:text-[#0A84FF] font-semibold'
                       : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                   }`}
                 >
@@ -409,7 +407,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   onClick={() => handleNavClick('categories_manage')}
                   className={`w-full flex items-center justify-between px-2 py-1 rounded-lg text-[11px] font-medium transition-all cursor-pointer ${
                     activeView === 'categories_manage'
-                      ? 'bg-blue-50 dark:bg-blue-950/60 text-[#3D75DE] dark:text-blue-400 font-bold'
+                      ? 'bg-[#007AFF]/10 text-[#007AFF] dark:text-[#0A84FF] font-semibold'
                       : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                   }`}
                 >
@@ -422,7 +420,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {/* 5. ACCOUNT */}
         <div className="space-y-1">
-          <p className="px-2.5 text-[10px] font-extrabold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
+          <p className="px-2.5 text-[10px] font-semibold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
             Account
           </p>
 
@@ -431,17 +429,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
             type="button"
             id="nav-item-account"
             onClick={() => handleNavClick('account')}
-            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
               isViewActive('account')
-                ? 'bg-blue-50 dark:bg-blue-950/60 text-[#3D75DE] dark:text-blue-400 font-bold shadow-2xs'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200'
+                ? 'bg-[#007AFF]/10 text-[#007AFF] dark:text-[#0A84FF] font-semibold'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             <div className="flex items-center gap-2.5 truncate">
               <User
                 className={`w-4 h-4 shrink-0 ${
                   isViewActive('account')
-                    ? 'text-[#3D75DE] dark:text-blue-400'
+                    ? 'text-[#007AFF] dark:text-[#0A84FF]'
                     : 'text-slate-400 dark:text-slate-500'
                 }`}
               />
@@ -458,7 +456,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onCloseMobile();
                 onLogout();
               }}
-              className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors cursor-pointer"
+              className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
             >
               <div className="flex items-center gap-2.5">
                 <LogOut className="w-4 h-4" />
@@ -470,14 +468,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* Creator Credit Footer */}
-      <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
+      <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80">
         <div className="px-2 py-1 text-[11px] text-slate-400 dark:text-slate-500 text-center font-medium">
           Created by{' '}
           <a
             href="https://www.linkedin.com/in/suhas-sridhara/"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-slate-700 dark:text-slate-300 font-semibold hover:text-[#3D75DE] dark:hover:text-blue-400 hover:underline transition-colors"
+            className="text-slate-600 dark:text-slate-400 font-medium hover:text-[#007AFF] dark:hover:text-[#0A84FF] transition-colors"
           >
             Suhas Sridhara
           </a>
@@ -488,21 +486,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <>
-      {/* Desktop Persistent Sidebar */}
-      <aside className="hidden md:block w-64 shrink-0 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 h-[calc(100vh-4rem)] sticky top-16 overflow-y-auto">
-        {sidebarContent}
+      {/* Desktop Floating iOS Sidebar Panel */}
+      <aside className="hidden md:flex w-60 shrink-0 rounded-2xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 shadow-xs h-[calc(100vh-5.5rem)] sticky top-20 flex-col overflow-hidden">
+        <div className="h-full overflow-y-auto no-scrollbar">
+          {sidebarContent}
+        </div>
       </aside>
 
       {/* Mobile Drawer Overlay */}
       {isOpenMobile && (
         <div className="fixed inset-0 z-50 md:hidden">
           <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity"
+            className="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity"
             onClick={onCloseMobile}
           />
           <div className="fixed inset-y-0 left-0 max-w-xs w-full bg-white dark:bg-slate-900 shadow-2xl z-50 overflow-y-auto flex flex-col">
             <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-              <span className="font-bold text-sm text-slate-900 dark:text-white">
+              <span className="font-semibold text-sm text-slate-900 dark:text-white">
                 Menu
               </span>
               <button

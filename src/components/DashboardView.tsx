@@ -1,15 +1,8 @@
 import React, { useState } from 'react';
 import {
-  Plus,
   RotateCcw,
-  Sparkles,
-  ArrowRight,
-  Filter,
-  Check,
-  Mic,
   Clock,
-  Flame,
-  Calendar,
+  Zap,
 } from 'lucide-react';
 import { Category, Habit, Priority, Task, UserProfile } from '../types';
 import { TactileTaskRow } from './TactileTaskRow';
@@ -73,10 +66,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       ? Math.round((completedTasks.length / totalTasks) * 100)
       : 0;
 
-  const streakPercent = totalTasks > 0 ? Math.round((completedTasks.length / totalTasks) * 100) : 84;
-
-  // Active queue tasks: only pending tasks (completed tasks are archived to Completed view)
-  // Sorted by rollover, due time, and priority
+  // Active queue tasks: only pending tasks
   const queueTasks = React.useMemo(() => {
     return tasks
       .filter((t) => t.status === 'pending')
@@ -125,94 +115,87 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     setQuickInput('');
   };
 
-  // Dynamic focus headline based on pending tasks count
-  const headlineText = React.useMemo(() => {
-    if (pendingTasks.length === 0) return 'All caught up.';
-    if (pendingTasks.length === 1) return 'Ship the next one.';
-    if (pendingTasks.length === 2) return 'Ship the next two.';
-    if (pendingTasks.length === 3) return 'Ship the next three.';
-    return `Ship the next ${pendingTasks.length}.`;
-  }, [pendingTasks.length]);
+  const totalStreakDays = habits.reduce((acc, h) => acc + h.streak, 0);
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 animate-in fade-in duration-200">
-      {/* 1. Compact Minimalist Metric KPI Card */}
-      <div className="flex justify-center">
-        <div className="max-w-xl w-full grid grid-cols-3 border border-slate-200 dark:border-slate-800 rounded-2xl bg-white dark:bg-slate-900 overflow-hidden divide-x divide-slate-200 dark:divide-slate-800 shadow-2xs">
-          {/* Metric 1: Open Tasks with Circular Progress Indicator */}
-          <div
-            id="stat-open-tasks"
-            onClick={() => onFilterStatus('pending')}
-            title={`Today's Task Completion: ${todayCompletionRate}% (${todayCompletedTasks.length}/${todayAllTasks.length} tasks completed today)`}
-            className="py-2.5 px-2 sm:py-3 sm:px-3.5 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors flex items-center justify-center gap-1.5 sm:gap-2.5"
-          >
-            {/* Circular Progress Indicator for Today's Tasks */}
-            <div className="relative w-8 h-8 sm:w-10 sm:h-10 shrink-0 flex items-center justify-center">
-              <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
-                {/* Background track */}
-                <circle
-                  cx="18"
-                  cy="18"
-                  r="14"
-                  fill="none"
-                  className="stroke-slate-100 dark:stroke-slate-800"
-                  strokeWidth="3.5"
-                />
-                {/* Animated colored progress stroke */}
-                <circle
-                  cx="18"
-                  cy="18"
-                  r="14"
-                  fill="none"
-                  className="stroke-[#3D75DE] dark:stroke-blue-400 transition-all duration-500 ease-out"
-                  strokeWidth="3.5"
-                  strokeDasharray={`${2 * Math.PI * 14}`}
-                  strokeDashoffset={`${2 * Math.PI * 14 * (1 - Math.min(100, Math.max(0, todayCompletionRate)) / 100)}`}
-                  strokeLinecap="round"
-                />
-              </svg>
-              <span className="absolute inset-0 flex items-center justify-center text-[8px] sm:text-[10px] font-bold text-slate-800 dark:text-slate-200">
-                {todayCompletionRate}%
-              </span>
-            </div>
-
-            <div className="text-left min-w-0">
-              <div className="text-base sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight leading-tight">
-                {pendingTasks.length}
-              </div>
-              <div className="mt-0.5 text-[8px] sm:text-[9px] text-slate-400 dark:text-slate-500 uppercase tracking-tight sm:tracking-wider font-bold whitespace-nowrap leading-tight">
-                OPEN TASKS
-              </div>
-            </div>
+    <div className="space-y-6 animate-in fade-in duration-200">
+      {/* 1. iOS Widget-Style Metric Cards */}
+      <div className="grid grid-cols-3 gap-3">
+        {/* Metric 1: Open Tasks with Circular Indicator */}
+        <div
+          id="stat-open-tasks"
+          onClick={() => onFilterStatus('pending')}
+          title={`Today's Task Completion: ${todayCompletionRate}% (${todayCompletedTasks.length}/${todayAllTasks.length} tasks completed today)`}
+          className="p-3.5 sm:p-4 rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 shadow-xs cursor-pointer hover:border-[#007AFF]/40 transition-all flex items-center justify-between"
+        >
+          <div>
+            <span className="text-[10px] sm:text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
+              Open Tasks
+            </span>
+            <span className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight mt-0.5 block">
+              {pendingTasks.length}
+            </span>
           </div>
 
-          {/* Metric 2: Due Today */}
-          <div
-            id="stat-due-today"
-            onClick={() => onNavigateToView('today')}
-            className="py-2.5 px-3 sm:py-3 sm:px-4 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors text-center flex flex-col justify-center items-center"
-          >
-            <div className="text-lg sm:text-xl font-bold text-[#3D75DE] dark:text-blue-400 tracking-tight leading-tight">
+          <div className="relative w-9 h-9 sm:w-10 sm:h-10 shrink-0 flex items-center justify-center">
+            <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
+              <circle
+                cx="18"
+                cy="18"
+                r="14"
+                fill="none"
+                className="stroke-slate-100 dark:stroke-slate-800"
+                strokeWidth="3.5"
+              />
+              <circle
+                cx="18"
+                cy="18"
+                r="14"
+                fill="none"
+                className="stroke-[#007AFF] dark:stroke-[#0A84FF] transition-all duration-500 ease-out"
+                strokeWidth="3.5"
+                strokeDasharray={`${2 * Math.PI * 14}`}
+                strokeDashoffset={`${2 * Math.PI * 14 * (1 - Math.min(100, Math.max(0, todayCompletionRate)) / 100)}`}
+                strokeLinecap="round"
+              />
+            </svg>
+            <span className="absolute inset-0 flex items-center justify-center text-[9px] font-bold text-slate-700 dark:text-slate-300">
+              {todayCompletionRate}%
+            </span>
+          </div>
+        </div>
+
+        {/* Metric 2: Due Today */}
+        <div
+          id="stat-due-today"
+          onClick={() => onNavigateToView('today')}
+          className="p-3.5 sm:p-4 rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 shadow-xs cursor-pointer hover:border-[#007AFF]/40 transition-all flex flex-col justify-between"
+        >
+          <span className="text-[10px] sm:text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
+            Due Today
+          </span>
+          <div className="flex items-baseline justify-between mt-0.5">
+            <span className="text-xl sm:text-2xl font-bold text-[#007AFF] dark:text-[#0A84FF] tracking-tight">
               {todayDueTasks.length}
-            </div>
-            <div className="mt-0.5 text-[8px] sm:text-[9px] text-slate-400 dark:text-slate-500 uppercase tracking-wider font-bold leading-tight">
-              DUE TODAY
-            </div>
+            </span>
+            <span className="text-[11px] text-slate-400 hidden sm:inline font-medium">scheduled</span>
           </div>
+        </div>
 
-          {/* Metric 3: Habits & Streaks */}
-          <div
-            id="stat-habits"
-            onClick={() => onNavigateToView('habits')}
-            className="py-2.5 px-3 sm:py-3 sm:px-4 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors text-center flex flex-col justify-center items-center"
-          >
-            <div className="text-lg sm:text-xl font-bold text-orange-500 tracking-tight leading-tight flex items-center gap-1">
-              <Flame className="w-4 h-4 fill-current" />
-              <span>{habits.reduce((acc, h) => acc + h.streak, 0)}d</span>
-            </div>
-            <div className="mt-0.5 text-[8px] sm:text-[9px] text-slate-400 dark:text-slate-500 uppercase tracking-wider font-bold leading-tight">
-              HABIT STREAK
-            </div>
+        {/* Metric 3: Habits & Streaks */}
+        <div
+          id="stat-habits"
+          onClick={() => onNavigateToView('habits')}
+          className="p-3.5 sm:p-4 rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 shadow-xs cursor-pointer hover:border-orange-500/40 transition-all flex flex-col justify-between"
+        >
+          <span className="text-[10px] sm:text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
+            Habit Streak
+          </span>
+          <div className="flex items-center gap-1.5 mt-0.5">
+            <Zap className="w-4 h-4 text-orange-500 fill-orange-500/20" />
+            <span className="text-xl sm:text-2xl font-bold text-orange-600 dark:text-orange-400 tracking-tight">
+              {totalStreakDays}d
+            </span>
           </div>
         </div>
       </div>
@@ -222,51 +205,46 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div
           id="banner-rolled-over"
           onClick={() => onFilterStatus('rolled_over')}
-          className="cursor-pointer py-2.5 px-4 rounded-xl bg-red-50/80 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 flex items-center justify-between text-xs text-red-700 dark:text-red-300 font-medium transition-all hover:bg-red-100/70"
+          className="cursor-pointer py-2.5 px-4 rounded-2xl bg-amber-500/10 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/50 flex items-center justify-between text-xs text-amber-800 dark:text-amber-300 font-medium transition-all hover:bg-amber-500/15"
         >
           <div className="flex items-center gap-2">
-            <RotateCcw className="w-3.5 h-3.5 text-red-500" />
+            <RotateCcw className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
             <span className="font-semibold">
               {rolledOverTasks.length} task{rolledOverTasks.length > 1 ? 's' : ''} rolled over to today
             </span>
           </div>
-          <span className="text-[11px] uppercase tracking-wider underline">View &rarr;</span>
+          <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-300 underline">View queue &rarr;</span>
         </div>
       )}
 
-      {/* 3. Task Queue Section */}
-      <div className="border border-slate-200 dark:border-slate-800 rounded-2xl bg-white dark:bg-slate-900 overflow-hidden shadow-2xs">
-        {/* Section Header: '01 Task queue' + 'ITEMS' */}
-        <div className="py-3 px-4 sm:px-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/50">
+      {/* 2. Task Queue Section */}
+      <div className="border border-slate-200/80 dark:border-slate-800/80 rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md overflow-hidden shadow-xs">
+        {/* Section Header */}
+        <div className="py-3 px-4 sm:px-5 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-[#3D75DE] dark:text-blue-400">
-              01
+            <span className="text-sm font-semibold text-slate-900 dark:text-white tracking-tight">
+              Task Queue
             </span>
-            <span className="text-sm font-bold text-slate-900 dark:text-white tracking-tight">
-              Task queue
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+              {queueTasks.length}
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => onNavigateToView('planner')}
-              className="text-xs font-semibold text-[#3D75DE] dark:text-blue-400 hover:underline flex items-center gap-1"
-            >
-              <Clock className="w-3.5 h-3.5" />
-              <span>Day Planner</span>
-            </button>
-            <span className="text-[11px] text-slate-400 dark:text-slate-500 uppercase tracking-wider font-bold">
-              {queueTasks.length} {queueTasks.length === 1 ? 'ITEM' : 'ITEMS'}
-            </span>
-          </div>
+          <button
+            type="button"
+            onClick={() => onNavigateToView('planner')}
+            className="text-xs font-semibold text-[#007AFF] dark:text-[#0A84FF] hover:underline flex items-center gap-1 cursor-pointer"
+          >
+            <Clock className="w-3.5 h-3.5" />
+            <span>Day Planner</span>
+          </button>
         </div>
 
-        {/* Task Items List */}
-        <div>
+        {/* Task List */}
+        <div className="divide-y divide-slate-100 dark:divide-slate-800/60">
           {queueTasks.length === 0 ? (
             <div className="py-12 px-4 text-center">
-              <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+              <p className="text-sm font-medium text-slate-600 dark:text-slate-300">
                 No tasks in queue
               </p>
               <p className="text-xs text-slate-400 mt-1">
@@ -274,52 +252,47 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </p>
             </div>
           ) : (
-            queueTasks.map((task) => {
-              const category = categories.find((c) => c.id === task.categoryId);
-              return (
-                <TactileTaskRow
-                  key={task.id}
-                  task={task}
-                  category={category}
-                  onToggleComplete={onToggleComplete}
-                  onEditTask={onEditTask}
-                  onDeleteTask={onDeleteTask}
-                  onDuplicateTask={onDuplicateTask}
-                  onToggleSubtask={onToggleSubtask}
-                />
-              );
-            })
+            queueTasks.map((task) => (
+              <TactileTaskRow
+                key={task.id}
+                task={task}
+                category={categories.find((c) => c.id === task.categoryId)}
+                onToggleComplete={onToggleComplete}
+                onEditTask={onEditTask}
+                onDeleteTask={onDeleteTask}
+                onDuplicateTask={onDuplicateTask}
+                onToggleSubtask={onToggleSubtask}
+              />
+            ))
           )}
         </div>
 
-        {/* Inline Quick Add Input at bottom of queue */}
-        <form onSubmit={handleQuickAddSubmit} className="p-3 bg-slate-50/40 dark:bg-slate-900/40 border-t border-slate-100 dark:border-slate-800">
+        {/* Inline Quick Add Footer */}
+        <form onSubmit={handleQuickAddSubmit} className="p-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/50">
           <div className="flex items-center gap-2">
             <input
-              id="inline-task-input"
               type="text"
               value={quickInput}
               onChange={(e) => setQuickInput(e.target.value)}
-              placeholder="What needs doing? (e.g. Call Alex tomorrow at 3pm #work)"
-              className="flex-1 px-3.5 py-2 text-xs sm:text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-[#3D75DE] transition-all font-medium"
+              placeholder="What needs doing? (e.g. Call Alex tomorrow at 3pm #work !high)"
+              className="flex-1 px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-[#007AFF]"
             />
             {onOpenVoiceTaskModal && (
               <button
                 type="button"
                 onClick={onOpenVoiceTaskModal}
-                title="Speak to create tasks with Gemini AI"
-                className="p-2 rounded-xl bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-[#3D75DE] dark:text-blue-400 border border-blue-200 dark:border-blue-800/60 transition-all shrink-0 flex items-center justify-center"
+                className="p-2 rounded-xl bg-blue-500/10 text-[#007AFF] hover:bg-blue-500/20 transition-colors cursor-pointer"
+                title="Voice Input"
               >
-                <Mic className="w-4 h-4" />
+                <Zap className="w-3.5 h-3.5" />
               </button>
             )}
             <button
               type="submit"
               disabled={!quickInput.trim()}
-              className="px-3.5 py-2 text-xs font-bold uppercase rounded-xl bg-[#3D75DE] hover:bg-[#3264c2] text-white disabled:opacity-30 disabled:cursor-not-allowed transition-all shrink-0 flex items-center gap-1 shadow-2xs"
+              className="px-3.5 py-2 text-xs font-semibold rounded-xl bg-[#007AFF] hover:bg-[#0066d6] text-white disabled:opacity-40 transition-all cursor-pointer"
             >
-              <Plus className="w-3 h-3 stroke-[2.5]" />
-              <span>ADD</span>
+              + Add
             </button>
           </div>
         </form>
