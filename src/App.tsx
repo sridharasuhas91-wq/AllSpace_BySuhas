@@ -19,6 +19,8 @@ import { CalendarView } from './components/CalendarView';
 import { CategoriesView } from './components/CategoriesView';
 import { DocumentVaultView } from './components/DocumentVaultView';
 import { ProfileView } from './components/ProfileView';
+import { SettingsView } from './components/SettingsView';
+import { AccountView } from './components/AccountView';
 import { NotesView } from './components/NotesView';
 import { VoiceTaskModal } from './components/VoiceTaskModal';
 import { VoiceNoteModal } from './components/VoiceNoteModal';
@@ -737,24 +739,6 @@ export default function App() {
             />
           )}
 
-          {/* Time-Blocking Day Planner */}
-          {activeView === 'planner' && (
-            <TimeBlockingPlanner
-              tasks={tasks}
-              categories={categories}
-              onSaveTask={(task) => handleSaveTask(task, task.id)}
-              onToggleComplete={handleToggleTaskComplete}
-              onOpenQuickAdd={(timeSlot) => {
-                setTaskToEdit(null);
-                setDraftTask({ dueDate: formatDateToYYYYMMDD(new Date()), dueTime: timeSlot });
-                setTaskModalOpen(true);
-              }}
-              onOpenShareModal={(title, tasksList, dateStr) =>
-                handleOpenShareModal(title, 'timeline', tasksList, undefined, dateStr)
-              }
-            />
-          )}
-
           {/* Habits & Daily Streaks */}
           {activeView === 'habits' && (
             <HabitsView
@@ -765,9 +749,11 @@ export default function App() {
             />
           )}
 
+          {/* Task Lists (Today, Upcoming, Needs Attention [Overdue, Rolled Over], Completed) */}
           {(activeView === 'today' ||
             activeView === 'upcoming' ||
             activeView === 'overdue' ||
+            activeView === 'rolled_over' ||
             activeView === 'completed') && (
             <TaskListView
               activeView={activeView}
@@ -788,10 +774,25 @@ export default function App() {
             />
           )}
 
-          {activeView === 'calendar' && (
+          {/* Calendar Views (Day, Week, Month, Timeline) */}
+          {(activeView === 'calendar' ||
+            activeView === 'calendar_day' ||
+            activeView === 'calendar_week' ||
+            activeView === 'calendar_month' ||
+            activeView === 'calendar_timeline' ||
+            activeView === 'planner') && (
             <CalendarView
               tasks={tasks}
               categories={categories}
+              initialMode={
+                activeView === 'calendar_day'
+                  ? 'day'
+                  : activeView === 'calendar_week'
+                  ? 'week'
+                  : activeView === 'calendar_timeline' || activeView === 'planner'
+                  ? 'timeline'
+                  : 'month'
+              }
               onToggleComplete={handleToggleTaskComplete}
               onToggleSubtask={handleToggleSubtask}
               onEditTask={handleOpenEditModal}
@@ -802,13 +803,27 @@ export default function App() {
                 setDraftTask({ dueDate: dateStr });
                 setTaskModalOpen(true);
               }}
+              onOpenShareModal={(dateStr, tasksList) =>
+                handleOpenShareModal('Timeline Schedule', 'timeline', tasksList, undefined, dateStr)
+              }
             />
           )}
 
-          {activeView === 'categories' && (
+          {/* Categories Views (All Categories, Create Category, Manage Categories) */}
+          {(activeView === 'categories' ||
+            activeView === 'categories_all' ||
+            activeView === 'categories_create' ||
+            activeView === 'categories_manage') && (
             <CategoriesView
               categories={categories}
               tasks={tasks}
+              initialMode={
+                activeView === 'categories_create'
+                  ? 'create'
+                  : activeView === 'categories_manage'
+                  ? 'manage'
+                  : 'all'
+              }
               onAddCategory={handleAddCategory}
               onUpdateCategory={handleUpdateCategory}
               onDeleteCategory={handleDeleteCategory}
@@ -819,6 +834,7 @@ export default function App() {
             />
           )}
 
+          {/* Notes & Scratchpad */}
           {activeView === 'notes' && (
             <NotesView
               notes={notes}
@@ -833,6 +849,7 @@ export default function App() {
             />
           )}
 
+          {/* Document Vault */}
           {activeView === 'vault' && (
             <DocumentVaultView
               currentProfile={currentProfile}
@@ -840,8 +857,9 @@ export default function App() {
             />
           )}
 
-          {activeView === 'profile' && (
-            <ProfileView
+          {/* Unified Account Hub (Profile & Settings) */}
+          {(activeView === 'account' || activeView === 'profile' || activeView === 'settings') && (
+            <AccountView
               currentProfile={currentProfile}
               currentUser={currentUser}
               onUpdateCurrentProfile={handleUpdateCurrentProfile}
@@ -850,6 +868,8 @@ export default function App() {
               onReloadAllData={handleReloadAll}
               onOpenAuthModal={() => setAuthModalOpen(true)}
               onLogout={handleLogout}
+              onNavigateToVault={() => setActiveView('vault')}
+              initialTab={activeView === 'settings' ? 'settings' : 'profile'}
             />
           )}
         </main>

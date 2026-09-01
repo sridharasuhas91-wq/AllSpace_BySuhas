@@ -129,16 +129,29 @@ export interface DayTimeBlock {
 export type ActiveView = 
   | 'dashboard'
   | 'today'
-  | 'planner'
-  | 'habits'
   | 'upcoming'
-  | 'overdue'
-  | 'completed'
   | 'calendar'
-  | 'categories'
+  | 'calendar_day'
+  | 'calendar_week'
+  | 'calendar_month'
+  | 'calendar_timeline'
+  | 'planner'
+  | 'overdue'
+  | 'rolled_over'
+  | 'completed'
+  | 'habits'
   | 'notes'
   | 'vault'
-  | 'profile';
+  | 'categories'
+  | 'categories_all'
+  | 'categories_create'
+  | 'categories_manage'
+  | 'account'
+  | 'profile'
+  | 'settings';
+
+export type CalendarViewMode = 'day' | 'week' | 'month' | 'timeline';
+export type CategoriesViewMode = 'all' | 'create' | 'manage';
 
 export interface FilterOptions {
   search: string;

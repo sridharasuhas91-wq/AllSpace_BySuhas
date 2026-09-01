@@ -1,22 +1,18 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   LayoutDashboard,
   CalendarCheck,
   Calendar,
-  Clock,
-  AlertTriangle,
+  RotateCcw,
   CheckCircle,
   FolderOpen,
   Shield,
   User,
-  Plus,
-  HelpCircle,
-  RotateCcw,
-  Sparkles,
-  Tag,
   StickyNote,
   LogOut,
   Flame,
+  ChevronDown,
+  Plus,
 } from 'lucide-react';
 import { ActiveView, Category, Habit, Note, Task } from '../types';
 
@@ -29,7 +25,7 @@ interface SidebarProps {
   habits?: Habit[];
   selectedCategoryId: string;
   onSelectCategoryFilter: (categoryId: string) => void;
-  onOpenQuickAdd: () => void;
+  onOpenQuickAdd?: () => void;
   isOpenMobile: boolean;
   onCloseMobile: () => void;
   onLogout?: () => void;
@@ -43,275 +39,439 @@ export const Sidebar: React.FC<SidebarProps> = ({
   notes = [],
   habits = [],
   selectedCategoryId,
-  onSelectCategoryFilter,
-  onOpenQuickAdd,
   isOpenMobile,
   onCloseMobile,
   onLogout,
 }) => {
   const todayStr = new Date().toISOString().split('T')[0];
 
-  // Calculate badge counts
+  // Accordion expansion states
+  const [categoriesSubOpen, setCategoriesSubOpen] = useState(true);
+
+  // Badge calculations
   const todayPendingCount = tasks.filter(
     (t) => t.status === 'pending' && t.dueDate === todayStr
   ).length;
 
-  const overdueCount = tasks.filter(
-    (t) => t.status === 'pending' && t.dueDate < todayStr
+  const upcomingCount = tasks.filter(
+    (t) => t.status === 'pending' && t.dueDate > todayStr
   ).length;
 
   const rolledOverCount = tasks.filter(
-    (t) => t.status === 'pending' && t.isRolledOver
+    (t) => t.status === 'pending' && (t.isRolledOver || t.rolloverCount > 0)
   ).length;
 
   const completedCount = tasks.filter((t) => t.status === 'completed').length;
   const activeHabitsStreakCount = habits.filter((h) => h.streak > 0).length;
-
-  const navItems = [
-    {
-      id: 'dashboard' as ActiveView,
-      label: 'Dashboard',
-      icon: LayoutDashboard,
-      badge: null,
-      color: 'text-[#3D75DE]',
-    },
-    {
-      id: 'today' as ActiveView,
-      label: "Today's Tasks",
-      icon: CalendarCheck,
-      badge: todayPendingCount > 0 ? todayPendingCount : null,
-      badgeColor: 'bg-[#3D75DE] text-white',
-    },
-    {
-      id: 'planner' as ActiveView,
-      label: 'Day Planner (Timeline)',
-      icon: Clock,
-      badge: null,
-      color: 'text-blue-500',
-    },
-    {
-      id: 'habits' as ActiveView,
-      label: 'Habits & Streaks',
-      icon: Flame,
-      badge: activeHabitsStreakCount > 0 ? `${activeHabitsStreakCount} 🔥` : null,
-      badgeColor: 'bg-orange-100 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300 font-bold',
-    },
-    {
-      id: 'upcoming' as ActiveView,
-      label: 'Upcoming',
-      icon: Calendar,
-      badge: null,
-    },
-    {
-      id: 'overdue' as ActiveView,
-      label: 'Rolled Over / Overdue',
-      icon: RotateCcw,
-      badge: rolledOverCount > 0 ? rolledOverCount : null,
-      badgeColor: 'bg-red-500 text-white animate-pulse',
-    },
-    {
-      id: 'completed' as ActiveView,
-      label: 'Completed',
-      icon: CheckCircle,
-      badge: completedCount > 0 ? completedCount : null,
-      badgeColor: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
-    },
-    {
-      id: 'calendar' as ActiveView,
-      label: 'Monthly Calendar',
-      icon: Calendar,
-      badge: null,
-    },
-    {
-      id: 'categories' as ActiveView,
-      label: 'Categories',
-      icon: FolderOpen,
-      badge: categories.length,
-      badgeColor: 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300',
-    },
-    {
-      id: 'notes' as ActiveView,
-      label: 'Notes & Scratchpad',
-      icon: StickyNote,
-      badge: notes.length > 0 ? notes.length : null,
-      badgeColor: 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 font-bold',
-    },
-    {
-      id: 'vault' as ActiveView,
-      label: 'Document Vault',
-      icon: Shield,
-      badge: null,
-      highlight: true,
-    },
-    {
-      id: 'profile' as ActiveView,
-      label: 'Profile & Settings',
-      icon: User,
-      badge: null,
-    },
-  ];
 
   const handleNavClick = (view: ActiveView) => {
     onSelectView(view);
     onCloseMobile();
   };
 
-  const sidebarContent = (
-    <div className="flex flex-col h-full justify-between p-3.5">
-      {/* Top section: navigation links */}
-      <div className="space-y-4">
-        {/* Quick Add CTA inside sidebar - compact button */}
-        <button
-          id="btn-sidebar-add-task"
-          onClick={() => {
-            onOpenQuickAdd();
-            onCloseMobile();
-          }}
-          className="w-full flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg bg-[#00A86B] hover:bg-[#008f5b] text-white font-medium text-xs shadow-2xs hover:brightness-105 active:scale-[0.99] transition-all"
-        >
-          <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-          <span>Add Task</span>
-        </button>
+  const isViewActive = (view: ActiveView) => {
+    if (view === 'calendar') {
+      return (
+        (activeView === 'calendar' ||
+          activeView === 'calendar_day' ||
+          activeView === 'calendar_week' ||
+          activeView === 'calendar_month' ||
+          activeView === 'calendar_timeline' ||
+          activeView === 'planner') &&
+        selectedCategoryId === 'all'
+      );
+    }
+    if (view === 'account') {
+      return (
+        (activeView === 'account' ||
+          activeView === 'profile' ||
+          activeView === 'settings') &&
+        selectedCategoryId === 'all'
+      );
+    }
+    return activeView === view && selectedCategoryId === 'all';
+  };
 
-        {/* Core Views */}
+  const sidebarContent = (
+    <div className="flex flex-col h-full justify-between p-3.5 space-y-4">
+      {/* Top section: Structured Navigation */}
+      <div className="space-y-4">
+        {/* 1. HOME */}
         <div className="space-y-1">
-          <p className="px-3 text-[11px] font-bold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
-            Views
+          <p className="px-2.5 text-[10px] font-extrabold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
+            Home
           </p>
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = activeView === item.id && selectedCategoryId === 'all';
-            return (
-              <button
-                key={item.id}
-                id={`nav-item-${item.id}`}
-                onClick={() => handleNavClick(item.id)}
-                className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
-                  isActive
-                    ? 'bg-[#3D75DE]/10 text-[#3D75DE] dark:bg-[#3D75DE]/20 dark:text-blue-400 font-bold shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200'
+          <button
+            type="button"
+            id="nav-item-dashboard"
+            onClick={() => handleNavClick('dashboard')}
+            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              isViewActive('dashboard')
+                ? 'bg-blue-50 dark:bg-blue-950/60 text-[#3D75DE] dark:text-blue-400 font-bold shadow-2xs'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200'
+            }`}
+          >
+            <div className="flex items-center gap-2.5 truncate">
+              <LayoutDashboard
+                className={`w-4 h-4 shrink-0 ${
+                  isViewActive('dashboard')
+                    ? 'text-[#3D75DE] dark:text-blue-400'
+                    : 'text-slate-400 dark:text-slate-500'
                 }`}
-              >
-                <div className="flex items-center gap-2.5 truncate">
-                  <Icon
-                    className={`w-4 h-4 shrink-0 ${
-                      isActive
-                        ? 'text-[#3D75DE] dark:text-blue-400'
-                        : item.highlight
-                        ? 'text-indigo-500'
-                        : 'text-slate-400 dark:text-slate-500'
-                    }`}
-                  />
-                  <span className="truncate">{item.label}</span>
-                </div>
-                {item.badge !== null && (
-                  <span
-                    className={`px-1.5 py-0.5 text-[10px] font-bold rounded-full min-w-5 text-center ${
-                      item.badgeColor || 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
-                    }`}
-                  >
-                    {item.badge}
-                  </span>
-                )}
-              </button>
-            );
-          })}
+              />
+              <span className="truncate">Dashboard</span>
+            </div>
+          </button>
         </div>
 
-        {/* Categories Quick Filter */}
-        <div className="space-y-1 pt-2 border-t border-slate-100 dark:border-slate-800">
-          <div className="flex items-center justify-between px-3">
-            <p className="text-[11px] font-bold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
-              Categories
-            </p>
-            <button
-              onClick={() => handleNavClick('categories')}
-              className="text-[11px] text-[#3D75DE] hover:underline font-medium"
-            >
-              Edit
-            </button>
-          </div>
+        {/* 2. TASKS */}
+        <div className="space-y-1">
+          <p className="px-2.5 text-[10px] font-extrabold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
+            Tasks
+          </p>
 
-          <div className="space-y-0.5 mt-1">
-            <button
-              onClick={() => {
-                onSelectCategoryFilter('all');
-                onCloseMobile();
-              }}
-              className={`w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                selectedCategoryId === 'all' && activeView !== 'vault' && activeView !== 'profile'
-                  ? 'bg-slate-200/70 dark:bg-slate-800 text-slate-900 dark:text-white font-bold'
-                  : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60'
-              }`}
-            >
-              <div className="flex items-center gap-2">
-                <Tag className="w-3.5 h-3.5 text-slate-400" />
-                <span>All Categories</span>
-              </div>
-              <span className="text-[10px] text-slate-400">
-                {tasks.filter((t) => t.status === 'pending').length}
+          {/* Today */}
+          <button
+            type="button"
+            id="nav-item-today"
+            onClick={() => handleNavClick('today')}
+            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              isViewActive('today')
+                ? 'bg-blue-50 dark:bg-blue-950/60 text-[#3D75DE] dark:text-blue-400 font-bold shadow-2xs'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200'
+            }`}
+          >
+            <div className="flex items-center gap-2.5 truncate">
+              <CalendarCheck
+                className={`w-4 h-4 shrink-0 ${
+                  isViewActive('today')
+                    ? 'text-[#3D75DE] dark:text-blue-400'
+                    : 'text-slate-400 dark:text-slate-500'
+                }`}
+              />
+              <span className="truncate">Today</span>
+            </div>
+            {todayPendingCount > 0 && (
+              <span className="px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-[#3D75DE] text-white">
+                {todayPendingCount}
               </span>
+            )}
+          </button>
+
+          {/* Upcoming */}
+          <button
+            type="button"
+            id="nav-item-upcoming"
+            onClick={() => handleNavClick('upcoming')}
+            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              isViewActive('upcoming')
+                ? 'bg-blue-50 dark:bg-blue-950/60 text-[#3D75DE] dark:text-blue-400 font-bold shadow-2xs'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200'
+            }`}
+          >
+            <div className="flex items-center gap-2.5 truncate">
+              <Calendar
+                className={`w-4 h-4 shrink-0 ${
+                  isViewActive('upcoming')
+                    ? 'text-[#3D75DE] dark:text-blue-400'
+                    : 'text-slate-400 dark:text-slate-500'
+                }`}
+              />
+              <span className="truncate">Upcoming</span>
+            </div>
+            {upcomingCount > 0 && (
+              <span className="px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                {upcomingCount}
+              </span>
+            )}
+          </button>
+
+          {/* Calendar (Direct link, no sub-dropdown) */}
+          <button
+            type="button"
+            id="nav-item-calendar"
+            onClick={() => handleNavClick('calendar')}
+            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              isViewActive('calendar')
+                ? 'bg-blue-50 dark:bg-blue-950/60 text-[#3D75DE] dark:text-blue-400 font-bold shadow-2xs'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200'
+            }`}
+          >
+            <div className="flex items-center gap-2.5 truncate">
+              <Calendar
+                className={`w-4 h-4 shrink-0 ${
+                  isViewActive('calendar')
+                    ? 'text-[#3D75DE] dark:text-blue-400'
+                    : 'text-slate-400 dark:text-slate-500'
+                }`}
+              />
+              <span className="truncate">Calendar</span>
+            </div>
+          </button>
+
+          {/* Rolled Over (Direct under Tasks) */}
+          <button
+            type="button"
+            id="nav-item-rolled-over"
+            onClick={() => handleNavClick('rolled_over')}
+            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              isViewActive('rolled_over')
+                ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 font-bold shadow-2xs'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200'
+            }`}
+          >
+            <div className="flex items-center gap-2.5 truncate">
+              <RotateCcw
+                className={`w-4 h-4 shrink-0 ${
+                  isViewActive('rolled_over')
+                    ? 'text-amber-600'
+                    : 'text-amber-500'
+                }`}
+              />
+              <span className="truncate">Rolled Over</span>
+            </div>
+            {rolledOverCount > 0 && (
+              <span className="px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300">
+                {rolledOverCount}
+              </span>
+            )}
+          </button>
+
+          {/* Completed (Direct under Tasks) */}
+          <button
+            type="button"
+            id="nav-item-completed"
+            onClick={() => handleNavClick('completed')}
+            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              isViewActive('completed')
+                ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 font-bold shadow-2xs'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200'
+            }`}
+          >
+            <div className="flex items-center gap-2.5 truncate">
+              <CheckCircle
+                className={`w-4 h-4 shrink-0 ${
+                  isViewActive('completed')
+                    ? 'text-emerald-600'
+                    : 'text-emerald-500'
+                }`}
+              />
+              <span className="truncate">Completed</span>
+            </div>
+            {completedCount > 0 && (
+              <span className="px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400">
+                {completedCount}
+              </span>
+            )}
+          </button>
+        </div>
+
+        {/* 3. PRODUCTIVITY */}
+        <div className="space-y-1">
+          <p className="px-2.5 text-[10px] font-extrabold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
+            Productivity
+          </p>
+
+          {/* Habits & Streaks */}
+          <button
+            type="button"
+            id="nav-item-habits"
+            onClick={() => handleNavClick('habits')}
+            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              isViewActive('habits')
+                ? 'bg-orange-50 dark:bg-orange-950/60 text-orange-600 dark:text-orange-400 font-bold shadow-2xs'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200'
+            }`}
+          >
+            <div className="flex items-center gap-2.5 truncate">
+              <Flame
+                className={`w-4 h-4 shrink-0 ${
+                  isViewActive('habits')
+                    ? 'text-orange-500'
+                    : 'text-orange-400 dark:text-orange-500'
+                }`}
+              />
+              <span className="truncate">Habits & Streaks</span>
+            </div>
+            {activeHabitsStreakCount > 0 && (
+              <span className="px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-orange-100 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300">
+                {activeHabitsStreakCount} 🔥
+              </span>
+            )}
+          </button>
+
+          {/* Notes & Scratchpad */}
+          <button
+            type="button"
+            id="nav-item-notes"
+            onClick={() => handleNavClick('notes')}
+            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              isViewActive('notes')
+                ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 font-bold shadow-2xs'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200'
+            }`}
+          >
+            <div className="flex items-center gap-2.5 truncate">
+              <StickyNote
+                className={`w-4 h-4 shrink-0 ${
+                  isViewActive('notes')
+                    ? 'text-amber-600'
+                    : 'text-slate-400 dark:text-slate-500'
+                }`}
+              />
+              <span className="truncate">Notes & Scratchpad</span>
+            </div>
+            {notes.length > 0 && (
+              <span className="px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
+                {notes.length}
+              </span>
+            )}
+          </button>
+
+          {/* Document Vault */}
+          <button
+            type="button"
+            id="nav-item-vault"
+            onClick={() => handleNavClick('vault')}
+            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              isViewActive('vault')
+                ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 font-bold shadow-2xs'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200'
+            }`}
+          >
+            <div className="flex items-center gap-2.5 truncate">
+              <Shield
+                className={`w-4 h-4 shrink-0 ${
+                  isViewActive('vault')
+                    ? 'text-indigo-600'
+                    : 'text-indigo-400'
+                }`}
+              />
+              <span className="truncate">Document Vault</span>
+            </div>
+          </button>
+        </div>
+
+        {/* 4. ORGANIZE */}
+        <div className="space-y-1">
+          <p className="px-2.5 text-[10px] font-extrabold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
+            Organize
+          </p>
+
+          {/* Categories Sub-Group */}
+          <div>
+            <button
+              type="button"
+              onClick={() => setCategoriesSubOpen(!categoriesSubOpen)}
+              className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200 transition-all cursor-pointer"
+            >
+              <div className="flex items-center gap-2.5 truncate">
+                <FolderOpen className="w-4 h-4 text-[#3D75DE]" />
+                <span className="truncate">Categories</span>
+              </div>
+              <ChevronDown
+                className={`w-3 h-3 text-slate-400 transition-transform duration-150 ${
+                  categoriesSubOpen ? '' : '-rotate-90'
+                }`}
+              />
             </button>
 
-            {categories.map((cat) => {
-              const count = tasks.filter(
-                (t) => t.categoryId === cat.id && t.status === 'pending'
-              ).length;
-              const isCatSelected = selectedCategoryId === cat.id;
-
-              return (
+            {categoriesSubOpen && (
+              <div className="pl-2 space-y-0.5 mt-0.5 border-l-2 border-slate-100 dark:border-slate-800 ml-3">
                 <button
-                  key={cat.id}
-                  id={`filter-cat-${cat.id}`}
-                  onClick={() => {
-                    onSelectCategoryFilter(cat.id);
-                    onCloseMobile();
-                  }}
-                  className={`w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                    isCatSelected
-                      ? 'bg-[#3D75DE]/10 text-[#3D75DE] dark:bg-[#3D75DE]/20 dark:text-blue-400 font-bold'
-                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60'
+                  type="button"
+                  onClick={() => handleNavClick('categories_all')}
+                  className={`w-full flex items-center justify-between px-2 py-1 rounded-lg text-[11px] font-medium transition-all cursor-pointer ${
+                    activeView === 'categories_all' || activeView === 'categories'
+                      ? 'bg-blue-50 dark:bg-blue-950/60 text-[#3D75DE] dark:text-blue-400 font-bold'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                   }`}
                 >
-                  <div className="flex items-center gap-2 truncate">
-                    <span
-                      className="w-2.5 h-2.5 rounded-full shrink-0"
-                      style={{ backgroundColor: cat.color }}
-                    />
-                    <span className="truncate">{cat.name}</span>
-                  </div>
-                  {count > 0 && (
-                    <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 font-medium">
-                      {count}
-                    </span>
-                  )}
+                  <span>All Categories</span>
+                  <span className="text-[10px] text-slate-400 font-bold">{categories.length}</span>
                 </button>
-              );
-            })}
+
+                <button
+                  type="button"
+                  onClick={() => handleNavClick('categories_create')}
+                  className={`w-full flex items-center justify-between px-2 py-1 rounded-lg text-[11px] font-medium transition-all cursor-pointer ${
+                    activeView === 'categories_create'
+                      ? 'bg-blue-50 dark:bg-blue-950/60 text-[#3D75DE] dark:text-blue-400 font-bold'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                  }`}
+                >
+                  <span>Create Category</span>
+                  <Plus className="w-3 h-3 text-slate-400" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleNavClick('categories_manage')}
+                  className={`w-full flex items-center justify-between px-2 py-1 rounded-lg text-[11px] font-medium transition-all cursor-pointer ${
+                    activeView === 'categories_manage'
+                      ? 'bg-blue-50 dark:bg-blue-950/60 text-[#3D75DE] dark:text-blue-400 font-bold'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                  }`}
+                >
+                  <span>Manage Categories</span>
+                </button>
+              </div>
+            )}
           </div>
+        </div>
+
+        {/* 5. ACCOUNT */}
+        <div className="space-y-1">
+          <p className="px-2.5 text-[10px] font-extrabold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
+            Account
+          </p>
+
+          {/* Hyperlinked Account Item */}
+          <button
+            type="button"
+            id="nav-item-account"
+            onClick={() => handleNavClick('account')}
+            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              isViewActive('account')
+                ? 'bg-blue-50 dark:bg-blue-950/60 text-[#3D75DE] dark:text-blue-400 font-bold shadow-2xs'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200'
+            }`}
+          >
+            <div className="flex items-center gap-2.5 truncate">
+              <User
+                className={`w-4 h-4 shrink-0 ${
+                  isViewActive('account')
+                    ? 'text-[#3D75DE] dark:text-blue-400'
+                    : 'text-slate-400 dark:text-slate-500'
+                }`}
+              />
+              <span className="truncate">Account</span>
+            </div>
+          </button>
+
+          {/* Log Out (directly below Account) */}
+          {onLogout && (
+            <button
+              type="button"
+              id="nav-item-logout"
+              onClick={() => {
+                onCloseMobile();
+                onLogout();
+              }}
+              className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors cursor-pointer"
+            >
+              <div className="flex items-center gap-2.5">
+                <LogOut className="w-4 h-4" />
+                <span>Log Out</span>
+              </div>
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Bottom Actions & creator credit */}
-      <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 space-y-2">
-        {onLogout && (
-          <button
-            type="button"
-            onClick={() => {
-              onCloseMobile();
-              onLogout();
-            }}
-            className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
-          >
-            <span className="flex items-center gap-2">
-              <LogOut className="w-3.5 h-3.5" />
-              <span>Log Out</span>
-            </span>
-            <span className="text-[10px] text-slate-400 font-normal">Sign out</span>
-          </button>
-        )}
-
-        <div className="px-3 py-1 text-[11px] text-slate-400 dark:text-slate-500 text-center font-medium">
+      {/* Creator Credit Footer */}
+      <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
+        <div className="px-2 py-1 text-[11px] text-slate-400 dark:text-slate-500 text-center font-medium">
           Created by{' '}
           <a
             href="https://www.linkedin.com/in/suhas-sridhara/"
@@ -343,11 +503,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="fixed inset-y-0 left-0 max-w-xs w-full bg-white dark:bg-slate-900 shadow-2xl z-50 overflow-y-auto flex flex-col">
             <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
               <span className="font-bold text-sm text-slate-900 dark:text-white">
-                Navigation
+                Menu
               </span>
               <button
+                type="button"
                 onClick={onCloseMobile}
-                className="text-xs text-slate-500 p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
+                className="text-xs text-slate-500 p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg cursor-pointer"
               >
                 Close
               </button>

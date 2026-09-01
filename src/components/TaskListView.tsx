@@ -10,6 +10,8 @@ import {
   Plus,
   Flame,
   Tag,
+  AlertTriangle,
+  Clock,
 } from 'lucide-react';
 import { ActiveView, Category, FilterOptions, Priority, Task } from '../types';
 import { TactileTaskRow } from './TactileTaskRow';
@@ -61,7 +63,10 @@ export const TaskListView: React.FC<TaskListViewProps> = ({
       } else if (activeView === 'upcoming') {
         if (task.dueDate <= todayStr) return false;
       } else if (activeView === 'overdue') {
-        if (!task.isRolledOver && task.dueDate >= todayStr) return false;
+        if (task.dueDate >= todayStr || task.status === 'completed') return false;
+      } else if (activeView === 'rolled_over') {
+        if (!task.isRolledOver && task.rolloverCount === 0) return false;
+        if (task.status === 'completed') return false;
       } else if (activeView === 'completed') {
         if (task.status !== 'completed') return false;
       }
@@ -99,21 +104,17 @@ export const TaskListView: React.FC<TaskListViewProps> = ({
   // 2. Sort tasks
   const sortedTasks = useMemo(() => {
     return [...filteredTasks].sort((a, b) => {
-      if (activeView !== 'completed') {
-        if (a.status === 'completed' && b.status === 'pending') return 1;
-        if (a.status === 'pending' && b.status === 'completed') return -1;
-      }
-
       const { sortBy, sortOrder } = filterOptions;
       let cmp = 0;
 
       if (sortBy === 'dueDate') {
-        const dateA = `${a.dueDate} ${a.dueTime || '23:59'}`;
-        const dateB = `${b.dueDate} ${b.dueTime || '23:59'}`;
-        cmp = dateA.localeCompare(dateB);
+        cmp = a.dueDate.localeCompare(b.dueDate);
+        if (cmp === 0 && a.dueTime && b.dueTime) {
+          cmp = a.dueTime.localeCompare(b.dueTime);
+        }
       } else if (sortBy === 'priority') {
-        const weight: Record<Priority, number> = { high: 3, medium: 2, low: 1 };
-        cmp = weight[b.priority] - weight[a.priority];
+        const pOrder: Record<Priority, number> = { high: 3, medium: 2, low: 1 };
+        cmp = (pOrder[b.priority] || 0) - (pOrder[a.priority] || 0);
       } else if (sortBy === 'title') {
         cmp = a.title.localeCompare(b.title);
       } else if (sortBy === 'createdAt') {
@@ -122,10 +123,23 @@ export const TaskListView: React.FC<TaskListViewProps> = ({
 
       return sortOrder === 'desc' ? -cmp : cmp;
     });
-  }, [filteredTasks, filterOptions, activeView]);
+  }, [filteredTasks, filterOptions]);
 
   // 3. Group tasks into sections
   const groupedSections = useMemo(() => {
+    if (activeView === 'completed') {
+      return [{ id: 'completed', title: 'Completed Archive', tasks: sortedTasks, isAlert: false }];
+    }
+    if (activeView === 'overdue') {
+      return [{ id: 'overdue', title: 'Overdue Items', tasks: sortedTasks, isAlert: true }];
+    }
+    if (activeView === 'rolled_over') {
+      return [{ id: 'rolled_over', title: 'Rolled Over Tasks', tasks: sortedTasks, isAlert: true }];
+    }
+    if (activeView === 'today') {
+      return [{ id: 'today', title: "Today's Agenda", tasks: sortedTasks, isAlert: false }];
+    }
+
     const rolledOver: Task[] = [];
     const today: Task[] = [];
     const tomorrowTasks: Task[] = [];
@@ -147,146 +161,176 @@ export const TaskListView: React.FC<TaskListViewProps> = ({
     });
 
     const sections = [
-      { id: 'rolled_over', title: 'Rolled Over', code: '01', tasks: rolledOver, isAlert: true },
-      { id: 'today', title: "Today's Agenda", code: '02', tasks: today },
-      { id: 'tomorrow', title: 'Tomorrow', code: '03', tasks: tomorrowTasks },
-      { id: 'upcoming', title: 'Upcoming & Later', code: '04', tasks: upcoming },
+      { id: 'rolled_over', title: 'Rolled Over', tasks: rolledOver, isAlert: true },
+      { id: 'today', title: "Today's Agenda", tasks: today, isAlert: false },
+      { id: 'tomorrow', title: 'Tomorrow', tasks: tomorrowTasks, isAlert: false },
+      { id: 'upcoming', title: 'Upcoming & Later', tasks: upcoming, isAlert: false },
     ];
 
-    if (activeView === 'completed' || filterOptions.status === 'completed') {
-      sections.push({ id: 'completed', title: 'Completed Archive', code: '05', tasks: completed, isAlert: false });
-    }
-
     return sections.filter((section) => section.tasks.length > 0);
-  }, [sortedTasks, todayStr, tomorrowStr, activeView, filterOptions.status]);
+  }, [sortedTasks, todayStr, tomorrowStr, activeView]);
 
-  const viewTitles: Record<ActiveView, { title: string; subtitle: string; code: string }> = {
-    dashboard: { title: 'All Tasks', subtitle: 'Overview of all your tasks', code: '01' },
-    today: { title: "Today's Focus", subtitle: `Tasks scheduled for today`, code: '01' },
-    upcoming: { title: 'Upcoming Schedule', subtitle: 'Tasks scheduled for tomorrow and beyond', code: '02' },
-    overdue: { title: 'Rolled Over & Overdue', subtitle: 'Tasks carrying over from past dates', code: '01' },
-    completed: { title: 'Completed Archive', subtitle: 'Successfully finished tasks', code: '05' },
-    calendar: { title: 'Calendar', subtitle: 'Monthly view', code: '03' },
-    planner: { title: 'Day Planner & Time-Blocking', subtitle: 'Hourly schedule & time blocks', code: '04' },
-    habits: { title: 'Habits & Daily Streaks', subtitle: 'Recurring rituals & streak tracking', code: '05' },
-    categories: { title: 'Categories', subtitle: 'Manage organization', code: '06' },
-    notes: { title: 'Notes & Scratchpad', subtitle: 'Instant thoughts, dictations & text clippings', code: '07' },
-    vault: { title: 'Document Vault', subtitle: 'Secure documents and IDs', code: '08' },
-    profile: { title: 'Profile & Settings', subtitle: 'Account preferences and export', code: '09' },
+  const viewTitles: Record<string, { title: string; subtitle: string; icon: any; color: string }> = {
+    today: {
+      title: 'Today',
+      subtitle: 'Tasks scheduled for today',
+      icon: Clock,
+      color: 'text-[#3D75DE]',
+    },
+    upcoming: {
+      title: 'Upcoming',
+      subtitle: 'Tasks scheduled for tomorrow and future dates',
+      icon: Calendar,
+      color: 'text-indigo-500',
+    },
+    overdue: {
+      title: 'Overdue Tasks',
+      subtitle: 'Pending tasks that have passed their due date',
+      icon: AlertTriangle,
+      color: 'text-red-500',
+    },
+    rolled_over: {
+      title: 'Rolled Over Tasks',
+      subtitle: 'Tasks carried over from past days with rollover tracking',
+      icon: RotateCcw,
+      color: 'text-amber-500',
+    },
+    completed: {
+      title: 'Completed Archive',
+      subtitle: 'All completed tasks stored with completion timestamps',
+      icon: CheckCircle2,
+      color: 'text-emerald-500',
+    },
   };
 
-  const currentViewInfo = viewTitles[activeView] || { title: 'Tasks', subtitle: '', code: '01' };
+  const currentViewInfo = viewTitles[activeView] || {
+    title: 'Tasks',
+    subtitle: 'Manage and prioritize your tasks',
+    icon: Clock,
+    color: 'text-[#3D75DE]',
+  };
+
+  const HeaderIcon = currentViewInfo.icon;
 
   const categoryMap = useMemo(() => {
     return new Map(categories.map((c) => [c.id, c]));
   }, [categories]);
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 animate-in fade-in duration-150">
+    <div className="space-y-4 animate-in fade-in duration-150">
       {/* View Header */}
-      <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-        <div>
-          <div className="text-[11px] font-bold text-[#00A86B] dark:text-emerald-400 uppercase tracking-widest mb-1">
-            {currentViewInfo.code} / {activeView.toUpperCase()}
+      <div className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <div className={`w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/60 flex items-center justify-center font-bold ${currentViewInfo.color}`}>
+            <HeaderIcon className="w-4 h-4" />
           </div>
-          <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            {currentViewInfo.title}
-          </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            {currentViewInfo.subtitle}
-          </p>
+          <div>
+            <h1 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <span>{currentViewInfo.title}</span>
+              <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                {filteredTasks.length}
+              </span>
+            </h1>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              {currentViewInfo.subtitle}
+            </p>
+          </div>
         </div>
 
-        {/* Minimalist Filter Controls */}
-        <div className="flex items-center gap-2 flex-wrap">
+        {/* Filter & Sort Controls */}
+        <div className="flex items-center gap-2 flex-wrap self-start sm:self-auto">
           <select
             value={filterOptions.priority}
             onChange={(e) => onUpdateFilter({ priority: e.target.value as any })}
-            className="text-xs font-semibold py-1.5 px-2.5 rounded-lg bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-emerald-500"
+            className="text-xs font-bold py-1.5 px-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-1 focus:ring-[#3D75DE] cursor-pointer"
           >
-            <option value="all">PRIORITY: ALL</option>
-            <option value="high">HIGH</option>
-            <option value="medium">MEDIUM</option>
-            <option value="low">LOW</option>
+            <option value="all">Priority: All</option>
+            <option value="high">High Priority</option>
+            <option value="medium">Medium Priority</option>
+            <option value="low">Low Priority</option>
           </select>
 
           <select
             value={filterOptions.sortBy}
             onChange={(e) => onUpdateFilter({ sortBy: e.target.value as any })}
-            className="text-xs font-semibold py-1.5 px-2.5 rounded-lg bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-emerald-500"
+            className="text-xs font-bold py-1.5 px-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-1 focus:ring-[#3D75DE] cursor-pointer"
           >
-            <option value="dueDate">SORT: DUE DATE</option>
-            <option value="priority">SORT: PRIORITY</option>
-            <option value="title">SORT: TITLE</option>
+            <option value="dueDate">Sort: Due Date</option>
+            <option value="priority">Sort: Priority</option>
+            <option value="title">Sort: Title</option>
+            <option value="createdAt">Sort: Created</option>
           </select>
 
           <button
-            onClick={() =>
-              onUpdateFilter({
-                sortOrder: filterOptions.sortOrder === 'asc' ? 'desc' : 'asc',
-              })
-            }
-            className="p-1.5 rounded-lg bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800"
-            title="Toggle Sort Order"
+            type="button"
+            onClick={onOpenQuickAdd}
+            className="flex items-center gap-1.5 py-1.5 px-3 rounded-xl bg-[#3D75DE] hover:bg-blue-600 text-white font-bold text-xs shadow-xs cursor-pointer active:scale-95 transition-all"
           >
-            <ArrowUpDown className="w-3.5 h-3.5" />
+            <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+            <span>Add Task</span>
           </button>
         </div>
       </div>
 
-      {/* Task List Container */}
-      {sortedTasks.length === 0 ? (
-        <div className="text-center py-16 px-4 border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900">
-          <h3 className="text-sm font-bold text-slate-800 dark:text-white">
-            No tasks found
-          </h3>
-          <p className="text-xs text-slate-400 mt-1">
-            {filterOptions.search
-              ? `No tasks match search "${filterOptions.search}"`
-              : 'All clear in this view.'}
-          </p>
-          <button
-            onClick={onOpenQuickAdd}
-            className="mt-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-black dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-xs font-bold uppercase transition-all"
-          >
-            <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-            <span>Create Task</span>
-          </button>
+      {/* Task List / Grouped Sections */}
+      {groupedSections.length === 0 ? (
+        <div className="p-8 sm:p-12 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs text-center space-y-3">
+          <div className="w-10 h-10 mx-auto rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400">
+            <Inbox className="w-5 h-5" />
+          </div>
+          <div>
+            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200">
+              No tasks found
+            </h3>
+            <p className="text-xs text-slate-400 mt-0.5">
+              {activeView === 'completed'
+                ? 'Completed tasks will appear here.'
+                : activeView === 'overdue' || activeView === 'rolled_over'
+                ? 'Great job! You have no overdue or rolled over tasks.'
+                : 'Enjoy your free time or add a new task to stay organized.'}
+            </p>
+          </div>
+
+          {activeView !== 'completed' && (
+            <button
+              type="button"
+              onClick={onOpenQuickAdd}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#3D75DE] text-white text-xs font-bold shadow-xs hover:bg-blue-600 transition-colors cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Create Task</span>
+            </button>
+          )}
         </div>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-4">
           {groupedSections.map((section) => (
             <div
               key={section.id}
-              className="border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900 overflow-hidden shadow-2xs"
+              className="p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs space-y-2.5"
             >
-              {/* Group Header */}
-              <div className="py-2.5 px-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/50">
+              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-[#00A86B] dark:text-emerald-400">
-                    {section.code}
-                  </span>
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
                     {section.title}
+                  </h3>
+                  <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">
+                    {section.tasks.length}
                   </span>
                 </div>
-                <span className="text-[10px] text-slate-400 dark:text-slate-500 uppercase tracking-wider font-bold">
-                  {section.tasks.length} {section.tasks.length === 1 ? 'ITEM' : 'ITEMS'}
-                </span>
               </div>
 
-              {/* Tasks */}
-              <div>
+              <div className="space-y-1.5">
                 {section.tasks.map((task) => (
                   <TactileTaskRow
                     key={task.id}
                     task={task}
-                    category={categoryMap.get(task.categoryId)}
+                    categories={categories}
                     onToggleComplete={onToggleComplete}
+                    onToggleSubtask={onToggleSubtask}
                     onEditTask={onEditTask}
                     onDeleteTask={onDeleteTask}
                     onDuplicateTask={onDuplicateTask}
-                    onToggleSubtask={onToggleSubtask}
                   />
                 ))}
               </div>
