@@ -30,7 +30,6 @@ interface HeaderProps {
   onSelectView: (view: ActiveView) => void;
   pendingTasksCount?: number;
   notesCount?: number;
-  habitsCount?: number;
   onToggleTheme: () => void;
   onToggleSound: () => void;
   onChangeTimeZone?: (tz: string) => void;
@@ -49,7 +48,6 @@ export const Header: React.FC<HeaderProps> = ({
   onSelectView,
   pendingTasksCount = 0,
   notesCount = 0,
-  habitsCount = 0,
   onToggleTheme,
   onToggleSound,
   onChangeTimeZone,
@@ -93,7 +91,7 @@ export const Header: React.FC<HeaderProps> = ({
     setNotifPermission(perm);
     if (perm === 'granted') {
       NotificationService.sendNotification('Notifications Activated', {
-        body: 'AllSpace will alert you when tasks or habits are scheduled!',
+        body: 'AllSpace will alert you when tasks are scheduled!',
       });
     }
   };

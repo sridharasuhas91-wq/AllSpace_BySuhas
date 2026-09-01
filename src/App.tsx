@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { ActiveView, Category, DocumentItem, FilterOptions, Habit, Note, Priority, Task, UserProfile } from './types';
+import { ActiveView, Category, DocumentItem, FilterOptions, Note, Priority, Task, UserProfile } from './types';
 import { Storage } from './utils/storage';
 import { applySmartRollover } from './utils/rollover';
 import { soundFx, fireCompletionConfetti } from './utils/audio';
@@ -25,7 +25,6 @@ import { NotesView } from './components/NotesView';
 import { VoiceTaskModal } from './components/VoiceTaskModal';
 import { VoiceNoteModal } from './components/VoiceNoteModal';
 import { TimeBlockingPlanner } from './components/TimeBlockingPlanner';
-import { HabitsView } from './components/HabitsView';
 import { ShareModal } from './components/ShareModal';
 import { BottomDock } from './components/BottomDock';
 import { AuthModal } from './components/AuthModal';
@@ -43,7 +42,6 @@ export default function App() {
   const [categories, setCategories] = useState<Category[]>(() => Storage.getCategories());
   const [tasks, setTasks] = useState<Task[]>(() => Storage.getTasks());
   const [notes, setNotes] = useState<Note[]>(() => Storage.getNotes());
-  const [habits, setHabits] = useState<Habit[]>(() => Storage.getHabits());
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -127,7 +125,7 @@ export default function App() {
             Storage.saveTasks(cloudTasks);
           } else if (tasks.length > 0) {
             // First time login with existing local data: seed cloud
-            FirestoreSyncService.syncLocalToCloud(user.uid, tasks, categories, currentProfile, notes, habits);
+            FirestoreSyncService.syncLocalToCloud(user.uid, tasks, categories, currentProfile, notes);
           }
         });
 
@@ -145,20 +143,12 @@ export default function App() {
           }
         });
 
-        const unsubHabits = FirestoreSyncService.subscribeHabits(user.uid, (cloudHabits) => {
-          if (cloudHabits && cloudHabits.length > 0) {
-            setHabits(cloudHabits);
-            Storage.saveHabits(cloudHabits);
-          }
-        });
-
         return () => {
           unsubProfile();
           unsubDocs();
           unsubTasks();
           unsubCats();
           unsubNotes();
-          unsubHabits();
         };
       }
     });
@@ -510,33 +500,6 @@ export default function App() {
     }
   };
 
-  // Habits Handlers
-  const handleSaveHabit = (habit: Habit) => {
-    const existingIndex = habits.findIndex((h) => h.id === habit.id);
-    let updatedHabits: Habit[];
-    if (existingIndex >= 0) {
-      updatedHabits = habits.map((h) => (h.id === habit.id ? habit : h));
-    } else {
-      updatedHabits = [habit, ...habits];
-    }
-    setHabits(updatedHabits);
-    Storage.saveHabits(updatedHabits);
-
-    if (currentUser) {
-      FirestoreSyncService.saveHabit(currentUser.uid, habit);
-    }
-  };
-
-  const handleDeleteHabit = (habitId: string) => {
-    const updatedHabits = habits.filter((h) => h.id !== habitId);
-    setHabits(updatedHabits);
-    Storage.saveHabits(updatedHabits);
-
-    if (currentUser) {
-      FirestoreSyncService.deleteHabit(currentUser.uid, habitId);
-    }
-  };
-
   const handleOpenShareModal = (
     title: string,
     itemType: 'task' | 'task-list' | 'note' | 'timeline',
@@ -611,7 +574,6 @@ export default function App() {
         }}
         pendingTasksCount={pendingTasksCount}
         notesCount={notes.length}
-        habitsCount={habits.length}
         onToggleTheme={handleToggleTheme}
         onToggleSound={handleToggleSound}
         onChangeTimeZone={handleChangeTimeZone}
@@ -691,11 +653,10 @@ export default function App() {
           tasks={tasks}
           categories={categories}
           notes={notes}
-          habits={habits}
           selectedCategoryId={filterOptions.categoryId}
           onSelectCategoryFilter={(catId) => {
             setFilterOptions((prev) => ({ ...prev, categoryId: catId }));
-            if (activeView === 'vault' || activeView === 'profile' || activeView === 'notes' || activeView === 'habits') {
+            if (activeView === 'vault' || activeView === 'profile' || activeView === 'notes') {
               setActiveView('dashboard');
             }
           }}
@@ -716,7 +677,6 @@ export default function App() {
             <DashboardView
               tasks={tasks}
               categories={categories}
-              habits={habits}
               profile={currentProfile}
               onFilterStatus={(st) => {
                 setFilterOptions((prev) => ({ ...prev, status: st }));
@@ -736,16 +696,6 @@ export default function App() {
               onOpenVoiceTaskModal={() => setVoiceTaskModalOpen(true)}
               onOpenQuickVoiceNote={() => setVoiceNoteModalOpen(true)}
               userId={currentProfile.id}
-            />
-          )}
-
-          {/* Habits & Daily Streaks */}
-          {activeView === 'habits' && (
-            <HabitsView
-              habits={habits}
-              userId={currentProfile.id}
-              onSaveHabit={handleSaveHabit}
-              onDeleteHabit={handleDeleteHabit}
             />
           )}
 

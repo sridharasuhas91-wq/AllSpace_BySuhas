@@ -12,9 +12,8 @@ import {
   LogOut,
   ChevronDown,
   Plus,
-  Zap,
 } from 'lucide-react';
-import { ActiveView, Category, Habit, Note, Task } from '../types';
+import { ActiveView, Category, Note, Task } from '../types';
 
 interface SidebarProps {
   activeView: ActiveView;
@@ -22,7 +21,6 @@ interface SidebarProps {
   tasks: Task[];
   categories: Category[];
   notes?: Note[];
-  habits?: Habit[];
   selectedCategoryId: string;
   onSelectCategoryFilter: (categoryId: string) => void;
   onOpenQuickAdd?: () => void;
@@ -37,7 +35,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
   tasks,
   categories,
   notes = [],
-  habits = [],
   selectedCategoryId,
   isOpenMobile,
   onCloseMobile,
@@ -60,7 +57,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
   ).length;
 
   const completedCount = tasks.filter((t) => t.status === 'completed').length;
-  const activeHabitsStreakCount = habits.filter((h) => h.streak > 0).length;
 
   const handleNavClick = (view: ActiveView) => {
     onSelectView(view);
@@ -269,34 +265,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <p className="px-2.5 text-[10px] font-semibold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
             Productivity
           </p>
-
-          {/* Habits & Streaks */}
-          <button
-            type="button"
-            id="nav-item-habits"
-            onClick={() => handleNavClick('habits')}
-            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
-              isViewActive('habits')
-                ? 'bg-orange-500/10 text-orange-600 dark:text-orange-400 font-semibold'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-200'
-            }`}
-          >
-            <div className="flex items-center gap-2.5 truncate">
-              <Zap
-                className={`w-4 h-4 shrink-0 ${
-                  isViewActive('habits')
-                    ? 'text-orange-500'
-                    : 'text-slate-400 dark:text-slate-500'
-                }`}
-              />
-              <span className="truncate">Habits & Streaks</span>
-            </div>
-            {activeHabitsStreakCount > 0 && (
-              <span className="px-1.5 py-0.2 text-[10px] font-medium rounded-full bg-orange-100/80 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300">
-                {activeHabitsStreakCount} active
-              </span>
-            )}
-          </button>
 
           {/* Notes & Scratchpad */}
           <button

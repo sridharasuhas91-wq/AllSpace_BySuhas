@@ -139,7 +139,6 @@ export type ActiveView =
   | 'overdue'
   | 'rolled_over'
   | 'completed'
-  | 'habits'
   | 'notes'
   | 'vault'
   | 'categories'

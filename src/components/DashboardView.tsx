@@ -2,16 +2,16 @@ import React, { useState } from 'react';
 import {
   RotateCcw,
   Clock,
-  Zap,
+  CheckCircle,
+  Mic,
 } from 'lucide-react';
-import { Category, Habit, Priority, Task, UserProfile } from '../types';
+import { Category, Priority, Task, UserProfile } from '../types';
 import { TactileTaskRow } from './TactileTaskRow';
 import { parseNaturalTaskInput, formatDateToYYYYMMDD } from '../utils/naturalInput';
 
 interface DashboardViewProps {
   tasks: Task[];
   categories: Category[];
-  habits?: Habit[];
   profile: UserProfile;
   onFilterStatus: (status: 'all' | 'pending' | 'completed' | 'rolled_over') => void;
   onFilterPriority: (priority: 'all' | Priority) => void;
@@ -30,7 +30,6 @@ interface DashboardViewProps {
 export const DashboardView: React.FC<DashboardViewProps> = ({
   tasks,
   categories,
-  habits = [],
   profile,
   onFilterStatus,
   onFilterPriority,
@@ -115,8 +114,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     setQuickInput('');
   };
 
-  const totalStreakDays = habits.reduce((acc, h) => acc + h.streak, 0);
-
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* 1. iOS Widget-Style Metric Cards */}
@@ -158,20 +155,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         </div>
 
-        {/* Metric 3: Habits & Streaks */}
+        {/* Metric 3: Completed */}
         <div
-          id="stat-habits"
-          onClick={() => onNavigateToView('habits')}
-          className="p-3.5 sm:p-4 rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 shadow-xs cursor-pointer hover:border-orange-500/40 transition-all flex flex-col justify-between"
+          id="stat-completed"
+          onClick={() => onFilterStatus('completed')}
+          className="p-3.5 sm:p-4 rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 shadow-xs cursor-pointer hover:border-emerald-500/40 transition-all flex flex-col justify-between"
         >
           <span className="text-[10px] sm:text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
-            Habit Streak
+            Completed
           </span>
-          <div className="flex items-center gap-1.5 mt-0.5">
-            <Zap className="w-4 h-4 text-orange-500 fill-orange-500/20" />
-            <span className="text-xl sm:text-2xl font-bold text-orange-600 dark:text-orange-400 tracking-tight">
-              {totalStreakDays}d
+          <div className="flex items-baseline justify-between mt-0.5">
+            <span className="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 tracking-tight">
+              {completedTasks.length}
             </span>
+            <span className="text-[11px] text-slate-400 hidden sm:inline font-medium">finished</span>
           </div>
         </div>
       </div>
@@ -260,7 +257,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 className="p-2 rounded-xl bg-blue-500/10 text-[#007AFF] hover:bg-blue-500/20 transition-colors cursor-pointer"
                 title="Voice Input"
               >
-                <Zap className="w-3.5 h-3.5" />
+                <Mic className="w-3.5 h-3.5" />
               </button>
             )}
             <button

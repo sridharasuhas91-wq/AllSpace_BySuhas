@@ -1,7 +1,7 @@
 {
   "name": "AllSpace",
   "short_name": "AllSpace",
-  "description": "Smart task management and productivity workspace with voice notes, time-blocking planner, habit streaks, cloud sync, and secure vault.",
+  "description": "Smart task management and productivity workspace with voice notes, time-blocking planner, cloud sync, and secure vault.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
