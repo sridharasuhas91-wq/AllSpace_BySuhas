@@ -121,46 +121,22 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* 1. iOS Widget-Style Metric Cards */}
       <div className="grid grid-cols-3 gap-3">
-        {/* Metric 1: Open Tasks with Circular Indicator */}
+        {/* Metric 1: Open Tasks */}
         <div
           id="stat-open-tasks"
           onClick={() => onFilterStatus('pending')}
           title={`Today's Task Completion: ${todayCompletionRate}% (${todayCompletedTasks.length}/${todayAllTasks.length} tasks completed today)`}
-          className="p-3.5 sm:p-4 rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 shadow-xs cursor-pointer hover:border-[#007AFF]/40 transition-all flex items-center justify-between"
+          className="p-3.5 sm:p-4 rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 shadow-xs cursor-pointer hover:border-[#007AFF]/40 transition-all flex flex-col justify-between"
         >
-          <div>
-            <span className="text-[10px] sm:text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
-              Open Tasks
-            </span>
-            <span className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight mt-0.5 block">
+          <span className="text-[10px] sm:text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
+            Open Tasks
+          </span>
+          <div className="flex items-baseline justify-between mt-0.5">
+            <span className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
               {pendingTasks.length}
             </span>
-          </div>
-
-          <div className="relative w-9 h-9 sm:w-10 sm:h-10 shrink-0 flex items-center justify-center">
-            <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
-              <circle
-                cx="18"
-                cy="18"
-                r="14"
-                fill="none"
-                className="stroke-slate-100 dark:stroke-slate-800"
-                strokeWidth="3.5"
-              />
-              <circle
-                cx="18"
-                cy="18"
-                r="14"
-                fill="none"
-                className="stroke-[#007AFF] dark:stroke-[#0A84FF] transition-all duration-500 ease-out"
-                strokeWidth="3.5"
-                strokeDasharray={`${2 * Math.PI * 14}`}
-                strokeDashoffset={`${2 * Math.PI * 14 * (1 - Math.min(100, Math.max(0, todayCompletionRate)) / 100)}`}
-                strokeLinecap="round"
-              />
-            </svg>
-            <span className="absolute inset-0 flex items-center justify-center text-[9px] font-bold text-slate-700 dark:text-slate-300">
-              {todayCompletionRate}%
+            <span className="text-[11px] font-medium text-slate-400 hidden sm:inline">
+              {todayCompletionRate > 0 ? `${todayCompletionRate}% done` : 'active'}
             </span>
           </div>
         </div>

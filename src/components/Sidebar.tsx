@@ -44,7 +44,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onLogout,
 }) => {
   const todayStr = new Date().toISOString().split('T')[0];
-  const [categoriesSubOpen, setCategoriesSubOpen] = useState(true);
+  const [categoriesSubOpen, setCategoriesSubOpen] = useState(false);
 
   // Badge calculations
   const todayPendingCount = tasks.filter(
