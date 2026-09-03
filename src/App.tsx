@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { ActiveView, Category, DocumentItem, FilterOptions, Note, Priority, Task, UserProfile } from './types';
 import { Storage } from './utils/storage';
-import { applySmartRollover } from './utils/rollover';
 import { soundFx, fireCompletionConfetti } from './utils/audio';
 import { NotificationService, ActiveAlert } from './utils/notifications';
 import { formatDateToYYYYMMDD } from './utils/naturalInput';
@@ -188,16 +187,7 @@ export default function App() {
     }
   }, [currentProfile.theme]);
 
-  // 3. Smart Rollover on initialization & midnight check
-  useEffect(() => {
-    const { updatedTasks, rolledCount } = applySmartRollover(tasks);
-    if (rolledCount > 0) {
-      setTasks(updatedTasks);
-      Storage.saveTasks(updatedTasks);
-    }
-  }, []);
-
-  // 4. Periodic reminder & notification ticker
+  // 3. Periodic reminder & notification ticker
   useEffect(() => {
     const checkReminders = () => {
       const { alerts } = NotificationService.checkDueReminders(
