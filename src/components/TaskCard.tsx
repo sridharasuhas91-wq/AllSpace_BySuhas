@@ -12,12 +12,11 @@ import {
   Trash2,
   Copy,
   Edit3,
-  Flame,
-  AlertTriangle,
+  Flag,
   ChevronDown,
   ChevronUp,
 } from 'lucide-react';
-import { Category, Priority, SubTask, Task } from '../types';
+import { Category, Priority, Task } from '../types';
 import { getRolloverDisplayInfo } from '../utils/rollover';
 
 interface TaskCardProps {
@@ -58,20 +57,20 @@ export const TaskCard: React.FC<TaskCardProps> = ({
     switch (p) {
       case 'high':
         return (
-          <span className={`inline-flex items-center gap-1 rounded-md font-bold bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-400 border border-red-200 dark:border-red-800 ${compact ? 'px-1.5 py-0.2 text-[9px]' : 'px-1.5 py-0.5 text-[10px]'}`}>
-            <Flame className={`${compact ? 'w-2.5 h-2.5' : 'w-3 h-3'} text-red-500`} />
+          <span className={`inline-flex items-center gap-1 rounded-md font-bold bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-400 ${compact ? 'px-1.5 py-0.2 text-[9px]' : 'px-2 py-0.5 text-[10px]'}`}>
+            <Flag className={`${compact ? 'w-2.5 h-2.5' : 'w-3 h-3'} text-red-500`} />
             High
           </span>
         );
       case 'medium':
         return (
-          <span className={`inline-flex items-center gap-1 rounded-md font-bold bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400 border border-amber-200 dark:border-amber-800 ${compact ? 'px-1.5 py-0.2 text-[9px]' : 'px-1.5 py-0.5 text-[10px]'}`}>
+          <span className={`inline-flex items-center gap-1 rounded-md font-bold bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400 ${compact ? 'px-1.5 py-0.2 text-[9px]' : 'px-2 py-0.5 text-[10px]'}`}>
             Med
           </span>
         );
       case 'low':
         return (
-          <span className={`inline-flex items-center gap-1 rounded-md font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 border border-slate-200 dark:border-slate-700 ${compact ? 'px-1.5 py-0.2 text-[9px]' : 'px-1.5 py-0.5 text-[10px]'}`}>
+          <span className={`inline-flex items-center gap-1 rounded-md font-medium bg-[#F7F5FC] text-[#6E7187] dark:bg-slate-800 dark:text-slate-400 ${compact ? 'px-1.5 py-0.2 text-[9px]' : 'px-2 py-0.5 text-[10px]'}`}>
             Low
           </span>
         );
@@ -81,12 +80,12 @@ export const TaskCard: React.FC<TaskCardProps> = ({
   return (
     <div
       id={`task-card-${task.id}`}
-      className={`group relative rounded-2xl border transition-all duration-200 bg-white dark:bg-slate-900 ${
+      className={`group relative rounded-2xl border transition-all duration-200 bg-white dark:bg-[#1B1D2C] ${
         isCompleted
-          ? 'border-slate-200/70 dark:border-slate-800/70 opacity-75 bg-slate-50/50 dark:bg-slate-900/40'
+          ? 'border-[#ECE8F6] dark:border-slate-800/70 opacity-75 bg-[#FAF9FE] dark:bg-slate-900/40'
           : task.isRolledOver
-          ? 'border-red-200 dark:border-red-900/60 shadow-2xs hover:shadow-sm hover:border-red-400'
-          : 'border-slate-200 dark:border-slate-800 shadow-2xs hover:shadow-sm hover:border-[#3D75DE]/60'
+          ? 'border-amber-200 dark:border-amber-900/60 shadow-2xs hover:shadow-sm hover:border-amber-400'
+          : 'border-[#ECE8F6] dark:border-slate-800 shadow-2xs hover:shadow-sm hover:border-[#6D4AFF]/50'
       }`}
     >
       <div className={compact ? 'p-2.5 sm:p-3' : 'p-3.5 sm:p-4'}>
@@ -96,12 +95,12 @@ export const TaskCard: React.FC<TaskCardProps> = ({
             <button
               id={`btn-complete-task-${task.id}`}
               onClick={() => onToggleComplete(task)}
-              className={`rounded-lg border flex items-center justify-center transition-all ${
+              className={`rounded-lg border-2 flex items-center justify-center transition-all cursor-pointer ${
                 compact ? 'w-4 h-4' : 'w-5 h-5'
               } ${
                 isCompleted
-                  ? 'bg-emerald-500 border-emerald-500 text-white shadow-xs'
-                  : 'border-slate-300 dark:border-slate-600 hover:border-[#3D75DE] hover:bg-[#3D75DE]/5 dark:hover:border-blue-400'
+                  ? 'bg-[#6D4AFF] border-[#6D4AFF] text-white shadow-xs'
+                  : 'border-[#CFC9E8] dark:border-slate-600 hover:border-[#6D4AFF] hover:bg-[#EFEAFF]/50'
               }`}
               title={isCompleted ? 'Mark Pending' : 'Mark Complete'}
             >
@@ -128,7 +127,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({
               {/* Title */}
               <h3
                 className={`font-semibold leading-snug break-words ${
-                  compact ? 'text-xs text-slate-900 dark:text-slate-100' : 'text-sm sm:text-base text-slate-900 dark:text-slate-100'
+                  compact ? 'text-xs text-[#18183A] dark:text-slate-100' : 'text-sm sm:text-base text-[#18183A] dark:text-slate-100'
                 } ${isCompleted ? 'line-through text-slate-400 dark:text-slate-500' : ''}`}
               >
                 {task.title}
@@ -141,7 +140,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({
                 className={`text-xs mt-1 line-clamp-2 ${
                   isCompleted
                     ? 'text-slate-400 dark:text-slate-600'
-                    : 'text-slate-600 dark:text-slate-400'
+                    : 'text-[#6E7187] dark:text-slate-400'
                 }`}
               >
                 {task.description}
@@ -158,14 +157,14 @@ export const TaskCard: React.FC<TaskCardProps> = ({
                   isOverdue
                     ? 'bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-400 font-bold border border-red-200 dark:border-red-800'
                     : isToday
-                    ? 'bg-blue-50 text-[#3D75DE] dark:bg-blue-950/60 dark:text-blue-400 font-semibold border border-blue-200 dark:border-blue-800'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                    ? 'bg-[#EFEAFF] text-[#6D4AFF] dark:bg-[#6D4AFF]/20 dark:text-[#A592FF] font-semibold border border-[#E0D7FF] dark:border-[#6D4AFF]/30'
+                    : 'bg-[#F7F5FC] dark:bg-slate-800 text-[#6E7187] dark:text-slate-400'
                 }`}
               >
                 <Calendar className={compact ? 'w-2.5 h-2.5' : 'w-3 h-3'} />
                 {isToday ? 'Today' : task.dueDate}
                 {task.dueTime && (
-                  <span className="flex items-center gap-0.5 ml-1 border-l pl-1 border-slate-300 dark:border-slate-700">
+                  <span className="flex items-center gap-0.5 ml-1 border-l pl-1 border-[#DCD6F0] dark:border-slate-700">
                     <Clock className={compact ? 'w-2 h-2' : 'w-2.5 h-2.5'} />
                     {task.dueTime}
                   </span>
@@ -197,7 +196,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({
 
               {/* Recurring schedule badge */}
               {task.recurring && task.recurring.type !== 'none' && (
-                <span className={`inline-flex items-center gap-1 rounded-md font-medium bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 ${
+                <span className={`inline-flex items-center gap-1 rounded-md font-medium bg-[#EFEAFF] text-[#6D4AFF] dark:bg-[#6D4AFF]/20 dark:text-[#A592FF] border border-[#E0D7FF] dark:border-[#6D4AFF]/30 ${
                   compact ? 'px-1.5 py-0.2 text-[10px]' : 'px-2 py-0.5 text-[11px]'
                 }`}>
                   <Repeat className={compact ? 'w-2.5 h-2.5' : 'w-3 h-3'} />
@@ -216,7 +215,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({
               {/* Multiple Reminders Badge */}
               {task.reminders && task.reminders.length > 0 && (
                 <span
-                  className={`inline-flex items-center gap-1 rounded-md font-medium bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-400 border border-sky-200 dark:border-sky-800 ${
+                  className={`inline-flex items-center gap-1 rounded-md font-medium bg-[#EFEAFF] text-[#6D4AFF] dark:bg-[#6D4AFF]/20 dark:text-[#A592FF] border border-[#E0D7FF] dark:border-[#6D4AFF]/30 ${
                     compact ? 'px-1.5 py-0.2 text-[10px]' : 'px-2 py-0.5 text-[11px]'
                   }`}
                   title={task.reminders.map((r) => r.time).join(', ')}
@@ -229,25 +228,25 @@ export const TaskCard: React.FC<TaskCardProps> = ({
 
             {/* Subtasks Summary Bar / Toggle */}
             {totalSubtasksCount > 0 && (
-              <div className={`border-t border-slate-100 dark:border-slate-800 ${compact ? 'mt-2 pt-1.5' : 'mt-3 pt-2.5'}`}>
+              <div className={`border-t border-[#F0ECF9] dark:border-slate-800 ${compact ? 'mt-2 pt-1.5' : 'mt-3 pt-2.5'}`}>
                 <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
                     setShowSubtasks(!showSubtasks);
                   }}
-                  className={`flex items-center justify-between w-full text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 ${
+                  className={`flex items-center justify-between w-full text-[#6E7187] dark:text-slate-400 hover:text-[#18183A] dark:hover:text-slate-200 ${
                     compact ? 'text-[11px]' : 'text-xs'
                   }`}
                 >
                   <div className="flex items-center gap-1.5">
-                    <CheckSquare className={`${compact ? 'w-3 h-3' : 'w-3.5 h-3.5'} text-[#3D75DE]`} />
+                    <CheckSquare className={`${compact ? 'w-3 h-3' : 'w-3.5 h-3.5'} text-[#6D4AFF]`} />
                     <span className="font-semibold">
                       Subtasks ({completedSubtasksCount}/{totalSubtasksCount})
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <div className={`${compact ? 'w-12 h-1' : 'w-16 h-1.5'} bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden`}>
+                    <div className={`${compact ? 'w-12 h-1' : 'w-16 h-1.5'} bg-[#ECE8F6] dark:bg-slate-700 rounded-full overflow-hidden`}>
                       <div
                         className="h-full bg-emerald-500 rounded-full"
                         style={{
@@ -273,7 +272,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({
                           e.stopPropagation();
                           onToggleSubtask(task, st.id);
                         }}
-                        className={`flex items-center gap-1.5 py-0.5 px-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer ${
+                        className={`flex items-center gap-1.5 py-0.5 px-1 rounded-lg hover:bg-[#F7F5FC] dark:hover:bg-slate-800 cursor-pointer ${
                           compact ? 'text-[11px]' : 'text-xs'
                         }`}
                       >
@@ -286,7 +285,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({
                           className={`${
                             st.completed
                               ? 'line-through text-slate-400 dark:text-slate-500'
-                              : 'text-slate-700 dark:text-slate-300'
+                              : 'text-[#18183A] dark:text-slate-300'
                           }`}
                         >
                           {st.title}
@@ -306,7 +305,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({
                 e.stopPropagation();
                 setMenuOpen(!menuOpen);
               }}
-              className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className="p-1 rounded-lg text-slate-400 hover:text-[#18183A] dark:hover:text-slate-300 hover:bg-[#F7F5FC] dark:hover:bg-slate-800 transition-colors"
             >
               <MoreVertical className={compact ? 'w-3.5 h-3.5' : 'w-4 h-4'} />
             </button>
@@ -320,14 +319,14 @@ export const TaskCard: React.FC<TaskCardProps> = ({
                     setMenuOpen(false);
                   }}
                 />
-                <div className="absolute right-0 mt-1 w-36 rounded-xl bg-white dark:bg-slate-800 shadow-xl border border-slate-200 dark:border-slate-700 py-1 z-30 animate-in fade-in zoom-in-95 duration-100">
+                <div className="absolute right-0 mt-1 w-36 rounded-2xl bg-white dark:bg-[#1B1D2C] shadow-xl border border-[#ECE8F6] dark:border-slate-700 py-1 z-30 animate-in fade-in zoom-in-95 duration-100">
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
                       setMenuOpen(false);
                       onEditTask(task);
                     }}
-                    className="w-full text-left px-3 py-1.5 text-xs flex items-center gap-2 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
+                    className="w-full text-left px-3 py-1.5 text-xs flex items-center gap-2 text-[#18183A] dark:text-slate-300 hover:bg-[#F7F5FC] dark:hover:bg-slate-800"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                     Edit
@@ -338,12 +337,12 @@ export const TaskCard: React.FC<TaskCardProps> = ({
                       setMenuOpen(false);
                       onDuplicateTask(task);
                     }}
-                    className="w-full text-left px-3 py-1.5 text-xs flex items-center gap-2 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
+                    className="w-full text-left px-3 py-1.5 text-xs flex items-center gap-2 text-[#18183A] dark:text-slate-300 hover:bg-[#F7F5FC] dark:hover:bg-slate-800"
                   >
                     <Copy className="w-3.5 h-3.5" />
                     Duplicate
                   </button>
-                  <div className="border-t border-slate-100 dark:border-slate-700 my-1" />
+                  <div className="border-t border-[#F0ECF9] dark:border-slate-700 my-1" />
                   <button
                     onClick={(e) => {
                       e.stopPropagation();

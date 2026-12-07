@@ -7,9 +7,7 @@ import {
   CheckCircle,
   FolderOpen,
   Shield,
-  User,
   StickyNote,
-  LogOut,
   ChevronDown,
   Plus,
 } from 'lucide-react';
@@ -24,8 +22,6 @@ interface SidebarProps {
   selectedCategoryId: string;
   onSelectCategoryFilter: (categoryId: string) => void;
   onOpenQuickAdd?: () => void;
-  isOpenMobile: boolean;
-  onCloseMobile: () => void;
   onLogout?: () => void;
 }
 
@@ -36,14 +32,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
   categories,
   notes = [],
   selectedCategoryId,
-  isOpenMobile,
-  onCloseMobile,
-  onLogout,
 }) => {
   const todayStr = new Date().toISOString().split('T')[0];
+  // Categories dropdown closed by default per user instruction
   const [categoriesSubOpen, setCategoriesSubOpen] = useState(false);
 
-  // Badge calculations
   const todayPendingCount = tasks.filter(
     (t) => t.status === 'pending' && t.dueDate === todayStr
   ).length;
@@ -60,7 +53,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const handleNavClick = (view: ActiveView) => {
     onSelectView(view);
-    onCloseMobile();
   };
 
   const isViewActive = (view: ActiveView) => {
@@ -75,42 +67,36 @@ export const Sidebar: React.FC<SidebarProps> = ({
         selectedCategoryId === 'all'
       );
     }
-    if (view === 'account') {
-      return (
-        (activeView === 'account' ||
-          activeView === 'profile' ||
-          activeView === 'settings') &&
-        selectedCategoryId === 'all'
-      );
-    }
     return activeView === view && selectedCategoryId === 'all';
   };
 
+  const navItemClass = (active: boolean) =>
+    `w-full flex items-center justify-between px-3 py-2 rounded-2xl text-xs font-semibold transition-all cursor-pointer ${
+      active
+        ? 'bg-[#EFEAFF] text-[#6D4AFF] dark:bg-[#6D4AFF]/20 dark:text-[#A995FF]'
+        : 'text-[#6E7187] dark:text-slate-400 hover:bg-[#F7F5FC] dark:hover:bg-slate-800/60 hover:text-[#18183A] dark:hover:text-slate-200'
+    }`;
+
   const sidebarContent = (
-    <div className="flex flex-col h-full justify-between p-3.5 space-y-4">
-      {/* Top section: Structured Navigation */}
-      <div className="space-y-4">
+    <div className="flex flex-col h-full justify-between p-4 space-y-5">
+      <div className="space-y-5">
         {/* 1. HOME */}
         <div className="space-y-1">
-          <p className="px-2.5 text-[10px] font-semibold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
+          <p className="px-3 text-[10px] font-bold tracking-widest text-[#8D90A6] dark:text-slate-500 uppercase">
             Home
           </p>
           <button
             type="button"
             id="nav-item-dashboard"
             onClick={() => handleNavClick('dashboard')}
-            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
-              isViewActive('dashboard')
-                ? 'bg-[#007AFF]/10 text-[#007AFF] dark:text-[#0A84FF] font-semibold'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-200'
-            }`}
+            className={navItemClass(isViewActive('dashboard'))}
           >
             <div className="flex items-center gap-2.5 truncate">
               <LayoutDashboard
                 className={`w-4 h-4 shrink-0 ${
                   isViewActive('dashboard')
-                    ? 'text-[#007AFF] dark:text-[#0A84FF]'
-                    : 'text-slate-400 dark:text-slate-500'
+                    ? 'text-[#6D4AFF] dark:text-[#A995FF]'
+                    : 'text-[#8D90A6] dark:text-slate-500'
                 }`}
               />
               <span className="truncate">Dashboard</span>
@@ -120,140 +106,111 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {/* 2. TASKS */}
         <div className="space-y-1">
-          <p className="px-2.5 text-[10px] font-semibold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
+          <p className="px-3 text-[10px] font-bold tracking-widest text-[#8D90A6] dark:text-slate-500 uppercase">
             Tasks
           </p>
 
-          {/* Today */}
           <button
             type="button"
             id="nav-item-today"
             onClick={() => handleNavClick('today')}
-            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
-              isViewActive('today')
-                ? 'bg-[#007AFF]/10 text-[#007AFF] dark:text-[#0A84FF] font-semibold'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-200'
-            }`}
+            className={navItemClass(isViewActive('today'))}
           >
             <div className="flex items-center gap-2.5 truncate">
               <CalendarCheck
                 className={`w-4 h-4 shrink-0 ${
                   isViewActive('today')
-                    ? 'text-[#007AFF] dark:text-[#0A84FF]'
-                    : 'text-slate-400 dark:text-slate-500'
+                    ? 'text-[#6D4AFF] dark:text-[#A995FF]'
+                    : 'text-[#8D90A6] dark:text-slate-500'
                 }`}
               />
               <span className="truncate">Today</span>
             </div>
             {todayPendingCount > 0 && (
-              <span className="px-1.5 py-0.2 text-[10px] font-semibold rounded-full bg-[#007AFF] text-white">
+              <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-[#6D4AFF] text-white tabular-nums">
                 {todayPendingCount}
               </span>
             )}
           </button>
 
-          {/* Upcoming */}
           <button
             type="button"
             id="nav-item-upcoming"
             onClick={() => handleNavClick('upcoming')}
-            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
-              isViewActive('upcoming')
-                ? 'bg-[#007AFF]/10 text-[#007AFF] dark:text-[#0A84FF] font-semibold'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-200'
-            }`}
+            className={navItemClass(isViewActive('upcoming'))}
           >
             <div className="flex items-center gap-2.5 truncate">
               <Calendar
                 className={`w-4 h-4 shrink-0 ${
                   isViewActive('upcoming')
-                    ? 'text-[#007AFF] dark:text-[#0A84FF]'
-                    : 'text-slate-400 dark:text-slate-500'
+                    ? 'text-[#6D4AFF] dark:text-[#A995FF]'
+                    : 'text-[#8D90A6] dark:text-slate-500'
                 }`}
               />
               <span className="truncate">Upcoming</span>
             </div>
             {upcomingCount > 0 && (
-              <span className="px-1.5 py-0.2 text-[10px] font-medium rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+              <span className="px-1.5 py-0.5 text-[10px] font-semibold rounded-full bg-[#F3F0FF] dark:bg-slate-800 text-[#6D4AFF] dark:text-slate-300 tabular-nums">
                 {upcomingCount}
               </span>
             )}
           </button>
 
-          {/* Calendar (Direct link) */}
           <button
             type="button"
             id="nav-item-calendar"
             onClick={() => handleNavClick('calendar')}
-            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
-              isViewActive('calendar')
-                ? 'bg-[#007AFF]/10 text-[#007AFF] dark:text-[#0A84FF] font-semibold'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-200'
-            }`}
+            className={navItemClass(isViewActive('calendar'))}
           >
             <div className="flex items-center gap-2.5 truncate">
               <Calendar
                 className={`w-4 h-4 shrink-0 ${
                   isViewActive('calendar')
-                    ? 'text-[#007AFF] dark:text-[#0A84FF]'
-                    : 'text-slate-400 dark:text-slate-500'
+                    ? 'text-[#6D4AFF] dark:text-[#A995FF]'
+                    : 'text-[#8D90A6] dark:text-slate-500'
                 }`}
               />
-              <span className="truncate">Calendar</span>
+              <span className="truncate">Planner & Calendar</span>
             </div>
           </button>
 
-          {/* Rolled Over (Direct under Tasks) */}
           <button
             type="button"
             id="nav-item-rolled-over"
             onClick={() => handleNavClick('rolled_over')}
-            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
+            className={`w-full flex items-center justify-between px-3 py-2 rounded-2xl text-xs font-semibold transition-all cursor-pointer ${
               isViewActive('rolled_over')
-                ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 font-semibold'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-200'
+                ? 'bg-amber-500/12 text-amber-700 dark:text-amber-400'
+                : 'text-[#6E7187] dark:text-slate-400 hover:bg-[#F7F5FC] dark:hover:bg-slate-800/60 hover:text-[#18183A] dark:hover:text-slate-200'
             }`}
           >
             <div className="flex items-center gap-2.5 truncate">
-              <RotateCcw
-                className={`w-4 h-4 shrink-0 ${
-                  isViewActive('rolled_over')
-                    ? 'text-amber-600 dark:text-amber-400'
-                    : 'text-amber-500'
-                }`}
-              />
+              <RotateCcw className="w-4 h-4 shrink-0 text-amber-500" />
               <span className="truncate">Rolled Over</span>
             </div>
             {rolledOverCount > 0 && (
-              <span className="px-1.5 py-0.2 text-[10px] font-medium rounded-full bg-amber-100/80 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300">
+              <span className="px-1.5 py-0.5 text-[10px] font-semibold rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 tabular-nums">
                 {rolledOverCount}
               </span>
             )}
           </button>
 
-          {/* Completed (Direct under Tasks) */}
           <button
             type="button"
             id="nav-item-completed"
             onClick={() => handleNavClick('completed')}
-            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
+            className={`w-full flex items-center justify-between px-3 py-2 rounded-2xl text-xs font-semibold transition-all cursor-pointer ${
               isViewActive('completed')
-                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-200'
+                ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400'
+                : 'text-[#6E7187] dark:text-slate-400 hover:bg-[#F7F5FC] dark:hover:bg-slate-800/60 hover:text-[#18183A] dark:hover:text-slate-200'
             }`}
           >
             <div className="flex items-center gap-2.5 truncate">
-              <CheckCircle
-                className={`w-4 h-4 shrink-0 ${
-                  isViewActive('completed')
-                    ? 'text-emerald-600 dark:text-emerald-400'
-                    : 'text-emerald-500'
-                }`}
-              />
+              <CheckCircle className="w-4 h-4 shrink-0 text-emerald-500" />
               <span className="truncate">Completed</span>
             </div>
             {completedCount > 0 && (
-              <span className="px-1.5 py-0.2 text-[10px] font-medium rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
+              <span className="px-1.5 py-0.5 text-[10px] font-semibold rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400 tabular-nums">
                 {completedCount}
               </span>
             )}
@@ -262,55 +219,45 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {/* 3. PRODUCTIVITY */}
         <div className="space-y-1">
-          <p className="px-2.5 text-[10px] font-semibold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
-            Productivity
+          <p className="px-3 text-[10px] font-bold tracking-widest text-[#8D90A6] dark:text-slate-500 uppercase">
+            Workspace
           </p>
 
-          {/* Notes & Scratchpad */}
           <button
             type="button"
             id="nav-item-notes"
             onClick={() => handleNavClick('notes')}
-            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
-              isViewActive('notes')
-                ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 font-semibold'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-200'
-            }`}
+            className={navItemClass(isViewActive('notes'))}
           >
             <div className="flex items-center gap-2.5 truncate">
               <StickyNote
                 className={`w-4 h-4 shrink-0 ${
                   isViewActive('notes')
-                    ? 'text-amber-600 dark:text-amber-400'
-                    : 'text-slate-400 dark:text-slate-500'
+                    ? 'text-[#6D4AFF] dark:text-[#A995FF]'
+                    : 'text-[#8D90A6] dark:text-slate-500'
                 }`}
               />
               <span className="truncate">Notes & Scratchpad</span>
             </div>
             {notes.length > 0 && (
-              <span className="px-1.5 py-0.2 text-[10px] font-medium rounded-full bg-amber-100/80 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
+              <span className="px-1.5 py-0.5 text-[10px] font-semibold rounded-full bg-[#F3F0FF] dark:bg-slate-800 text-[#6D4AFF] dark:text-slate-300 tabular-nums">
                 {notes.length}
               </span>
             )}
           </button>
 
-          {/* Document Vault */}
           <button
             type="button"
             id="nav-item-vault"
             onClick={() => handleNavClick('vault')}
-            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
-              isViewActive('vault')
-                ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-semibold'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-200'
-            }`}
+            className={navItemClass(isViewActive('vault'))}
           >
             <div className="flex items-center gap-2.5 truncate">
               <Shield
                 className={`w-4 h-4 shrink-0 ${
                   isViewActive('vault')
-                    ? 'text-indigo-600 dark:text-indigo-400'
-                    : 'text-slate-400 dark:text-slate-500'
+                    ? 'text-[#6D4AFF] dark:text-[#A995FF]'
+                    : 'text-[#8D90A6] dark:text-slate-500'
                 }`}
               />
               <span className="truncate">Document Vault</span>
@@ -320,63 +267,64 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {/* 4. ORGANIZE */}
         <div className="space-y-1">
-          <p className="px-2.5 text-[10px] font-semibold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
+          <p className="px-3 text-[10px] font-bold tracking-widest text-[#8D90A6] dark:text-slate-500 uppercase">
             Organize
           </p>
 
-          {/* Categories Sub-Group */}
           <div>
             <button
               type="button"
               onClick={() => setCategoriesSubOpen(!categoriesSubOpen)}
-              className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-200 transition-all cursor-pointer"
+              className="w-full flex items-center justify-between px-3 py-2 rounded-2xl text-xs font-semibold text-[#6E7187] dark:text-slate-400 hover:bg-[#F7F5FC] dark:hover:bg-slate-800/60 hover:text-[#18183A] dark:hover:text-slate-200 transition-all cursor-pointer"
             >
               <div className="flex items-center gap-2.5 truncate">
-                <FolderOpen className="w-4 h-4 text-[#007AFF]" />
+                <FolderOpen className="w-4 h-4 text-[#6D4AFF] dark:text-[#A995FF]" />
                 <span className="truncate">Categories</span>
               </div>
               <ChevronDown
-                className={`w-3 h-3 text-slate-400 transition-transform duration-150 ${
+                className={`w-3.5 h-3.5 text-[#8D90A6] transition-transform duration-150 ${
                   categoriesSubOpen ? '' : '-rotate-90'
                 }`}
               />
             </button>
 
             {categoriesSubOpen && (
-              <div className="pl-2 space-y-0.5 mt-0.5 border-l border-slate-200 dark:border-slate-800 ml-3">
+              <div className="pl-2 space-y-0.5 mt-1 border-l border-[#ECE8F6] dark:border-slate-800 ml-4">
                 <button
                   type="button"
                   onClick={() => handleNavClick('categories_all')}
-                  className={`w-full flex items-center justify-between px-2 py-1 rounded-lg text-[11px] font-medium transition-all cursor-pointer ${
+                  className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-[11px] font-semibold transition-all cursor-pointer ${
                     activeView === 'categories_all' || activeView === 'categories'
-                      ? 'bg-[#007AFF]/10 text-[#007AFF] dark:text-[#0A84FF] font-semibold'
-                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                      ? 'bg-[#EFEAFF] text-[#6D4AFF] dark:bg-[#6D4AFF]/20 dark:text-[#A995FF]'
+                      : 'text-[#6E7187] dark:text-slate-400 hover:text-[#18183A] dark:hover:text-slate-200'
                   }`}
                 >
                   <span>All Categories</span>
-                  <span className="text-[10px] text-slate-400 font-medium">{categories.length}</span>
+                  <span className="text-[10px] text-[#8D90A6] font-medium tabular-nums">
+                    {categories.length}
+                  </span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => handleNavClick('categories_create')}
-                  className={`w-full flex items-center justify-between px-2 py-1 rounded-lg text-[11px] font-medium transition-all cursor-pointer ${
+                  className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-[11px] font-semibold transition-all cursor-pointer ${
                     activeView === 'categories_create'
-                      ? 'bg-[#007AFF]/10 text-[#007AFF] dark:text-[#0A84FF] font-semibold'
-                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                      ? 'bg-[#EFEAFF] text-[#6D4AFF] dark:bg-[#6D4AFF]/20 dark:text-[#A995FF]'
+                      : 'text-[#6E7187] dark:text-slate-400 hover:text-[#18183A] dark:hover:text-slate-200'
                   }`}
                 >
                   <span>Create Category</span>
-                  <Plus className="w-3 h-3 text-slate-400" />
+                  <Plus className="w-3 h-3 text-[#8D90A6]" />
                 </button>
 
                 <button
                   type="button"
                   onClick={() => handleNavClick('categories_manage')}
-                  className={`w-full flex items-center justify-between px-2 py-1 rounded-lg text-[11px] font-medium transition-all cursor-pointer ${
+                  className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-[11px] font-semibold transition-all cursor-pointer ${
                     activeView === 'categories_manage'
-                      ? 'bg-[#007AFF]/10 text-[#007AFF] dark:text-[#0A84FF] font-semibold'
-                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                      ? 'bg-[#EFEAFF] text-[#6D4AFF] dark:bg-[#6D4AFF]/20 dark:text-[#A995FF]'
+                      : 'text-[#6E7187] dark:text-slate-400 hover:text-[#18183A] dark:hover:text-slate-200'
                   }`}
                 >
                   <span>Manage Categories</span>
@@ -387,15 +335,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
       </div>
 
-      {/* Creator Credit Footer */}
-      <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80">
-        <div className="px-2 py-1 text-[11px] text-slate-400 dark:text-slate-500 text-center font-medium">
+      {/* Creator Credit Footer (No Account section in sidebar per user instruction) */}
+      <div className="pt-3 border-t border-[#F1EEF9] dark:border-slate-800/80">
+        <div className="px-2 py-1 text-[11px] text-[#8D90A6] dark:text-slate-500 text-center font-medium">
           Created by{' '}
           <a
             href="https://www.linkedin.com/in/suhas-sridhara/"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-slate-600 dark:text-slate-400 font-medium hover:text-[#007AFF] dark:hover:text-[#0A84FF] transition-colors"
+            className="text-[#18183A] dark:text-slate-400 font-semibold hover:text-[#6D4AFF] dark:hover:text-[#A995FF] transition-colors"
           >
             Suhas Sridhara
           </a>
@@ -405,38 +353,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   );
 
   return (
-    <>
-      {/* Desktop Floating iOS Sidebar Panel */}
-      <aside className="hidden md:flex w-60 shrink-0 rounded-2xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 shadow-xs h-[calc(100vh-5.5rem)] sticky top-20 flex-col overflow-hidden">
-        <div className="h-full overflow-y-auto no-scrollbar">
-          {sidebarContent}
-        </div>
-      </aside>
-
-      {/* Mobile Drawer Overlay */}
-      {isOpenMobile && (
-        <div className="fixed inset-0 z-50 md:hidden">
-          <div
-            className="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity"
-            onClick={onCloseMobile}
-          />
-          <div className="fixed inset-y-0 left-0 max-w-xs w-full bg-white dark:bg-slate-900 shadow-2xl z-50 overflow-y-auto flex flex-col">
-            <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-              <span className="font-semibold text-sm text-slate-900 dark:text-white">
-                Menu
-              </span>
-              <button
-                type="button"
-                onClick={onCloseMobile}
-                className="text-xs text-slate-500 p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg cursor-pointer"
-              >
-                Close
-              </button>
-            </div>
-            {sidebarContent}
-          </div>
-        </div>
-      )}
-    </>
+    <aside className="hidden md:flex w-60 shrink-0 rounded-3xl bg-white/95 dark:bg-[#1B1D2C]/95 backdrop-blur-md border border-[#ECE8F6] dark:border-slate-800/80 allspace-card h-[calc(100vh-6rem)] sticky top-20 flex-col overflow-hidden">
+      <div className="h-full overflow-y-auto no-scrollbar">{sidebarContent}</div>
+    </aside>
   );
 };

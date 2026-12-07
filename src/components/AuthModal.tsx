@@ -8,16 +8,12 @@ import {
 } from 'firebase/auth';
 import { auth, googleProvider } from '../lib/firebase';
 import {
-  Cloud,
   Mail,
   Lock,
-  Phone,
   LogOut,
   CheckCircle2,
   AlertCircle,
-  Sparkles,
-  Smartphone,
-  ShieldCheck,
+  X,
 } from 'lucide-react';
 import { UserProfile } from '../types';
 
@@ -36,11 +32,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   currentProfile,
   onLoginSuccess,
 }) => {
-  const [authMode, setAuthMode] = useState<'email' | 'phone_demo'>('email');
   const [isRegister, setIsRegister] = useState(false);
   const [email, setEmail] = useState(currentProfile?.email || '');
   const [password, setPassword] = useState('');
-  const [phoneInput, setPhoneInput] = useState(currentProfile?.phone || '');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -80,7 +74,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       console.error('Auth error:', err);
       if (err.code === 'auth/operation-not-allowed') {
         setErrorMsg(
-          'Email/Password provider is not active or needs a few moments to propagate in Firebase. Please try clicking "Continue with Google" above to sign in immediately.'
+          'Email/Password provider is not active. Try clicking "Continue with Google" above to sign in immediately.'
         );
       } else if (err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password') {
         setErrorMsg('Invalid email or password. If you do not have an account yet, click "Create one" below.');
@@ -147,45 +141,45 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="fixed inset-0 bg-black/60 backdrop-blur-xs" onClick={onClose} />
+      <div className="fixed inset-0 bg-[#18183A]/50 backdrop-blur-xs" onClick={onClose} />
 
-      <div className="relative w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-2xl z-10 animate-in zoom-in-95">
+      <div className="relative w-full max-w-md bg-white dark:bg-[#1B1D2C] border border-[#ECE8F6] dark:border-slate-800 rounded-3xl p-6 shadow-2xl z-10 animate-in zoom-in-95">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2.5">
             <img
               src="/logo.svg"
               alt="AllSpace Logo"
-              className="w-8 h-8 rounded-xl object-contain shadow-2xs shrink-0"
+              className="w-9 h-9 rounded-xl object-contain shadow-2xs shrink-0"
             />
             <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              <h3 className="text-base font-bold text-[#18183A] dark:text-white">
                 AllSpace Cloud Sync
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#6E7187] dark:text-slate-400">
                 {currentUser ? 'Active Cloud Account' : 'Sign in to sync your tasks across devices'}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-semibold cursor-pointer"
+            className="p-1.5 rounded-xl text-[#8D90A6] hover:text-[#18183A] dark:hover:text-slate-200 hover:bg-[#F7F5FC] dark:hover:bg-slate-800 cursor-pointer"
           >
-            ✕
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {currentUser ? (
           <div className="space-y-4 py-2">
-            <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/50">
+            <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/50">
               <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300 font-bold text-xs">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                 <span>Connected & Syncing</span>
               </div>
-              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1.5">
                 User: {currentUser.email || currentUser.phoneNumber || currentUser.displayName || currentUser.uid}
               </p>
-              <p className="text-[11px] text-slate-500 mt-0.5">
-                All your tasks, vault items, and custom categories automatically sync in real-time between Netlify, phone, and desktop.
+              <p className="text-[11px] text-slate-500 mt-1">
+                All your tasks, vault items, and custom categories automatically sync in real-time across phone and desktop.
               </p>
             </div>
 
@@ -193,14 +187,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300"
+                className="px-4 py-2 rounded-xl bg-[#F7F5FC] hover:bg-[#EFEAFF] dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold text-[#18183A] dark:text-slate-300 cursor-pointer"
               >
                 Close
               </button>
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 dark:bg-red-950/50 text-red-600 dark:text-red-300 text-xs font-bold transition-colors"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 dark:bg-red-950/50 text-red-600 dark:text-red-300 text-xs font-bold transition-colors cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 Sign Out
@@ -210,78 +204,64 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         ) : (
           <div className="space-y-4">
             {errorMsg && (
-              <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-red-700 dark:text-red-300 text-xs flex items-center gap-2">
+              <div className="p-3 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-red-700 dark:text-red-300 text-xs flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0 text-red-500" />
                 <span>{errorMsg}</span>
               </div>
             )}
 
             {successMsg && (
-              <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-2">
+              <div className="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
                 <span>{successMsg}</span>
               </div>
             )}
 
-            {/* Quick Google Sign In */}
             <button
               type="button"
               onClick={handleGoogleSignIn}
               disabled={loading}
-              className="w-full py-2.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center justify-center gap-2 transition-all shadow-xs"
+              className="w-full py-2.5 px-4 rounded-2xl border border-[#DFDAEF] dark:border-slate-700 hover:bg-[#F7F5FC] dark:hover:bg-slate-800 text-xs font-bold text-[#18183A] dark:text-slate-200 flex items-center justify-center gap-2 transition-all shadow-2xs cursor-pointer"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24">
-                <path
-                  fill="#4285F4"
-                  d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                />
-                <path
-                  fill="#34A853"
-                  d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                />
-                <path
-                  fill="#FBBC05"
-                  d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
-                />
-                <path
-                  fill="#EA4335"
-                  d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
-                />
+                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
+                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
               </svg>
               <span>Continue with Google</span>
             </button>
 
             <div className="flex items-center gap-2 my-2">
-              <div className="h-px bg-slate-200 dark:bg-slate-800 flex-1" />
-              <span className="text-[10px] uppercase text-slate-400 font-bold tracking-wider">or email login</span>
-              <div className="h-px bg-slate-200 dark:bg-slate-800 flex-1" />
+              <div className="h-px bg-[#ECE8F6] dark:bg-slate-800 flex-1" />
+              <span className="text-[10px] uppercase text-[#8D90A6] font-bold tracking-wider">or email login</span>
+              <div className="h-px bg-[#ECE8F6] dark:bg-slate-800 flex-1" />
             </div>
 
-            {/* Email / Password Form */}
             <form onSubmit={handleEmailAuth} className="space-y-3">
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                <label className="block text-[11px] font-bold text-[#6E7187] dark:text-slate-400 mb-1">
                   Email Address
                 </label>
                 <div className="relative">
-                  <Mail className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <Mail className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8D90A6]" />
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="w-full pl-9 pr-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-2xl text-xs bg-[#F7F5FC] dark:bg-slate-800 border border-[#DFDAEF] dark:border-slate-700 text-[#18183A] dark:text-white placeholder-[#8D90A6] focus:outline-none focus:border-[#6D4AFF]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                <label className="block text-[11px] font-bold text-[#6E7187] dark:text-slate-400 mb-1">
                   Password
                 </label>
                 <div className="relative">
-                  <Lock className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <Lock className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8D90A6]" />
                   <input
                     type="password"
                     required
@@ -289,7 +269,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
                     minLength={6}
-                    className="w-full pl-9 pr-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-2xl text-xs bg-[#F7F5FC] dark:bg-slate-800 border border-[#DFDAEF] dark:border-slate-700 text-[#18183A] dark:text-white placeholder-[#8D90A6] focus:outline-none focus:border-[#6D4AFF]"
                   />
                 </div>
               </div>
@@ -297,7 +277,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-black dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-xs font-bold uppercase transition-all shadow-xs"
+                className="w-full py-2.5 rounded-2xl bg-[#6D4AFF] hover:bg-[#5B3CE8] text-white text-xs font-bold transition-all shadow-sm shadow-[#6D4AFF]/25 cursor-pointer"
               >
                 {loading ? 'Syncing...' : isRegister ? 'Create Account & Sync' : 'Sign In & Sync'}
               </button>
@@ -306,7 +286,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsRegister(!isRegister)}
-                  className="text-xs text-[#00A86B] dark:text-emerald-400 hover:underline font-semibold"
+                  className="text-xs text-[#6D4AFF] dark:text-[#A995FF] hover:underline font-semibold cursor-pointer"
                 >
                   {isRegister
                     ? 'Already have an account? Sign In'

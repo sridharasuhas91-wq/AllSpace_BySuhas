@@ -10,12 +10,14 @@ import {
   CheckSquare,
   Plus,
   Trash2,
-  Sparkles,
   RotateCcw,
-  AlignLeft,
+  Mic,
+  SlidersHorizontal,
+  ChevronDown,
+  CheckCircle2,
 } from 'lucide-react';
 import { Category, Priority, RecurringConfig, SubTask, Task, TaskReminder } from '../types';
-import { formatDateToYYYYMMDD, parseNaturalTaskInput } from '../utils/naturalInput';
+import { formatDateToYYYYMMDD } from '../utils/naturalInput';
 import { getRolloverDisplayInfo } from '../utils/rollover';
 
 interface TaskModalProps {
@@ -26,6 +28,7 @@ interface TaskModalProps {
   categories: Category[];
   userId: string;
   onSaveTask: (taskData: Omit<Task, 'id' | 'createdAt'>, taskId?: string) => void;
+  onOpenVoiceInput?: () => void;
 }
 
 export const TaskModal: React.FC<TaskModalProps> = ({
@@ -36,6 +39,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
   categories,
   userId,
   onSaveTask,
+  onOpenVoiceInput,
 }) => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -47,7 +51,8 @@ export const TaskModal: React.FC<TaskModalProps> = ({
   const [newSubtaskTitle, setNewSubtaskTitle] = useState('');
   const [reminders, setReminders] = useState<TaskReminder[]>([]);
   const [newReminderTime, setNewReminderTime] = useState('09:00');
-  
+  const [customizeOpen, setCustomizeOpen] = useState(false);
+
   // Recurring state
   const [recurringType, setRecurringType] = useState<string>('none');
   const [intervalHours, setIntervalHours] = useState<number>(1);
@@ -66,6 +71,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
       setCategoryId(taskToEdit.categoryId || categories[0]?.id || 'cat-work');
       setSubtasks(taskToEdit.subtasks || []);
       setReminders(taskToEdit.reminders || []);
+      setCustomizeOpen(true);
 
       if (taskToEdit.recurring) {
         setRecurringType(taskToEdit.recurring.type);
@@ -84,6 +90,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
       setCategoryId(draftTask.categoryId || categories[0]?.id || 'cat-work');
       setSubtasks(draftTask.subtasks || []);
       setReminders(draftTask.reminders || []);
+      setCustomizeOpen(!!draftTask.description || !!draftTask.dueTime);
 
       if (draftTask.recurring) {
         setRecurringType(draftTask.recurring.type);
@@ -94,7 +101,6 @@ export const TaskModal: React.FC<TaskModalProps> = ({
         setRecurringType('none');
       }
     } else {
-      // Default blank task
       setTitle('');
       setDescription('');
       setDueDate(formatDateToYYYYMMDD(new Date()));
@@ -104,6 +110,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
       setSubtasks([]);
       setReminders([{ id: `rem-${Date.now()}`, time: '11:45', type: 'specific_time' }]);
       setRecurringType('none');
+      setCustomizeOpen(false);
     }
   }, [isOpen, taskToEdit, draftTask, categories]);
 
@@ -183,40 +190,50 @@ export const TaskModal: React.FC<TaskModalProps> = ({
     if (recurring) taskPayload.recurring = recurring;
 
     onSaveTask(taskPayload, taskToEdit?.id);
-
     onClose();
   };
 
   const rolloverInfo = taskToEdit ? getRolloverDisplayInfo(taskToEdit) : null;
+  const todayStr = formatDateToYYYYMMDD(new Date());
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto bg-black/50 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="relative w-full max-w-lg rounded-3xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col max-h-[90vh]">
-        {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/40">
-          <div className="flex items-center gap-2">
-            <h2 className="text-base font-bold text-slate-900 dark:text-white">
-              {taskToEdit ? 'Edit Task' : 'Create New Task'}
-            </h2>
-            {rolloverInfo && (
-              <span className="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-red-500 text-white">
-                Rolled Over
-              </span>
-            )}
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 overflow-y-auto bg-[#18183A]/45 backdrop-blur-xs animate-in fade-in duration-150">
+      <div className="relative w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#1B1D2C] shadow-2xl border border-[#ECE8F6] dark:border-slate-800 overflow-hidden flex flex-col max-h-[92vh]">
+        {/* Mobile Sheet Drag Bar */}
+        <div className="sm:hidden flex justify-center pt-2.5 pb-1">
+          <span className="w-10 h-1 rounded-full bg-[#DED9EE] dark:bg-slate-700" />
+        </div>
+
+        {/* Header matching Screenshot 3 */}
+        <div className="px-5 sm:px-6 pt-3 sm:pt-5 pb-2 flex items-start justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2">
+              <h2 className="text-lg font-extrabold text-[#18183A] dark:text-white tracking-tight">
+                {taskToEdit ? 'Edit task' : 'What needs to be done?'}
+              </h2>
+              {rolloverInfo && (
+                <span className="px-2 py-0.5 rounded-lg text-[10px] font-extrabold uppercase bg-red-500 text-white">
+                  Rolled Over
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-[#6E7187] dark:text-slate-400 mt-0.5">
+              Just type and add. You can also use voice or quick tags.
+            </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-slate-700 transition-colors"
+            className="p-1.5 rounded-xl text-[#8D90A6] hover:text-[#18183A] dark:hover:text-slate-200 hover:bg-[#F7F5FC] dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Scrollable Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-5 flex-1">
-          {/* Rolled over alert if applicable */}
+        <form onSubmit={handleSubmit} className="px-5 sm:px-6 pb-5 pt-2 overflow-y-auto space-y-4 flex-1">
           {rolloverInfo && (
-            <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 flex items-center gap-2.5 text-xs text-red-700 dark:text-red-300">
+            <div className="p-3 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 flex items-center gap-2.5 text-xs text-red-700 dark:text-red-300">
               <RotateCcw className="w-4 h-4 text-red-500 shrink-0" />
               <div>
                 <p className="font-bold">Smart Rollover Preserved</p>
@@ -225,77 +242,77 @@ export const TaskModal: React.FC<TaskModalProps> = ({
             </div>
           )}
 
-          {/* Title input */}
-          <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-              Task Title <span className="text-red-500">*</span>
-            </label>
+          {/* Rounded Input + Circular Voice AI Mic Button matching Screenshot 3 */}
+          <div className="flex items-center gap-2 p-2 pl-4 rounded-2xl bg-white dark:bg-slate-800/80 border border-[#DFDAEF] dark:border-slate-700 focus-within:border-[#6D4AFF] focus-within:ring-2 focus-within:ring-[#6D4AFF]/20 transition-all">
             <input
               type="text"
               required
+              autoFocus
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Design review presentation"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-[#3D75DE]/40 focus:border-[#3D75DE] text-sm font-medium"
+              placeholder="Finish project proposal"
+              className="flex-1 bg-transparent text-sm font-semibold text-[#18183A] dark:text-white placeholder-[#8D90A6] focus:outline-none min-w-0"
             />
+            {onOpenVoiceInput && (
+              <button
+                type="button"
+                onClick={onOpenVoiceInput}
+                title="Create with AI voice"
+                className="w-10 h-10 rounded-full bg-[#6D4AFF] hover:bg-[#5B3CE8] text-white flex items-center justify-center shrink-0 shadow-md shadow-[#6D4AFF]/30 active:scale-95 transition-all cursor-pointer"
+              >
+                <Mic className="w-4 h-4" />
+              </button>
+            )}
           </div>
 
-          {/* Description input */}
-          <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-              Description / Notes
+          {/* 3 Compact Pill Selectors: Date | Priority | Category matching Screenshot 3 */}
+          <div className="grid grid-cols-3 gap-2">
+            {/* Date */}
+            <label className="relative flex items-center gap-1.5 px-2.5 py-2.5 rounded-2xl border border-[#DFDAEF] dark:border-slate-700 bg-white dark:bg-slate-800/60 hover:border-[#6D4AFF]/50 cursor-pointer transition-colors min-w-0">
+              <Calendar className="w-3.5 h-3.5 text-[#6D4AFF] dark:text-[#A995FF] shrink-0" />
+              <span className="text-xs font-semibold text-[#18183A] dark:text-white truncate tabular-nums">
+                {dueDate === todayStr ? 'Today' : dueDate.slice(5)}
+              </span>
+              <input
+                type="date"
+                value={dueDate}
+                onChange={(e) => setDueDate(e.target.value)}
+                className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                aria-label="Due Date"
+              />
             </label>
-            <textarea
-              rows={2}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Add key notes, links or objectives..."
-              className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-[#3D75DE]/40 focus:border-[#3D75DE] text-xs resize-none"
-            />
-          </div>
 
-          {/* Date & Time Row */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-                Due Date
-              </label>
-              <div className="relative">
-                <input
-                  type="date"
-                  value={dueDate}
-                  onChange={(e) => setDueDate(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-[#3D75DE]/40 text-xs font-medium"
-                />
-              </div>
+            {/* Priority */}
+            <div className="relative flex items-center gap-1.5 px-2.5 py-2.5 rounded-2xl border border-[#DFDAEF] dark:border-slate-700 bg-white dark:bg-slate-800/60 hover:border-[#6D4AFF]/50 transition-colors min-w-0">
+              <Flag
+                className={`w-3.5 h-3.5 shrink-0 ${
+                  priority === 'high'
+                    ? 'text-red-500'
+                    : priority === 'medium'
+                    ? 'text-[#6D4AFF] dark:text-[#A995FF]'
+                    : 'text-[#8D90A6]'
+                }`}
+              />
+              <select
+                value={priority}
+                onChange={(e) => setPriority(e.target.value as Priority)}
+                aria-label="Priority"
+                className="flex-1 bg-transparent text-xs font-semibold text-[#18183A] dark:text-white focus:outline-none capitalize cursor-pointer min-w-0"
+              >
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
             </div>
 
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-                Due Time (Optional)
-              </label>
-              <div className="relative">
-                <input
-                  type="time"
-                  value={dueTime}
-                  onChange={(e) => setDueTime(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-[#3D75DE]/40 text-xs font-medium"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Category & Priority Row */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {/* Category */}
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-                Category
-              </label>
+            <div className="relative flex items-center gap-1.5 px-2.5 py-2.5 rounded-2xl border border-[#DFDAEF] dark:border-slate-700 bg-white dark:bg-slate-800/60 hover:border-[#6D4AFF]/50 transition-colors min-w-0">
+              <Tag className="w-3.5 h-3.5 text-[#6D4AFF] dark:text-[#A995FF] shrink-0" />
               <select
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-[#3D75DE]/40 text-xs font-medium"
+                aria-label="Category"
+                className="flex-1 bg-transparent text-xs font-semibold text-[#18183A] dark:text-white focus:outline-none cursor-pointer min-w-0 truncate"
               >
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -304,243 +321,233 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                 ))}
               </select>
             </div>
-
-            {/* Priority */}
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-                Priority
-              </label>
-              <div className="grid grid-cols-3 gap-1.5">
-                {(['low', 'medium', 'high'] as Priority[]).map((p) => (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => setPriority(p)}
-                    className={`py-2 px-2 rounded-xl text-xs font-bold capitalize transition-all border ${
-                      priority === p
-                        ? p === 'high'
-                          ? 'bg-red-500 text-white border-red-500 shadow-xs shadow-red-500/30'
-                          : p === 'medium'
-                          ? 'bg-amber-500 text-white border-amber-500 shadow-xs shadow-amber-500/30'
-                          : 'bg-slate-700 text-white border-slate-700'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700'
-                    }`}
-                  >
-                    {p}
-                  </button>
-                ))}
-              </div>
-            </div>
           </div>
 
-          {/* Recurring Schedule */}
-          <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-3">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                <Repeat className="w-3.5 h-3.5 text-[#3D75DE]" />
-                Recurring Interval
-              </label>
-              <span className="text-[11px] text-slate-400">Repeats automatically</span>
-            </div>
-
-            <select
-              value={recurringType}
-              onChange={(e) => setRecurringType(e.target.value)}
-              className="w-full px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 text-xs font-medium"
+          {/* Collapsible "Customize task" Accordion matching Screenshot 3 */}
+          <div className="rounded-2xl border border-[#DFDAEF] dark:border-slate-700/80 bg-[#FAF9FE] dark:bg-slate-800/40 overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setCustomizeOpen(!customizeOpen)}
+              className="w-full px-4 py-3 flex items-center justify-between text-xs font-bold text-[#18183A] dark:text-white hover:bg-[#F3F0FF]/70 dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
             >
-              <option value="none">Does not repeat (One-time)</option>
-              <option value="daily">Every day (Daily)</option>
-              <option value="weekdays">Every weekday (Mon-Fri)</option>
-              <option value="weekly">Every week</option>
-              <option value="monthly">Every month</option>
-              <option value="hourly_window">Hourly interval window (e.g. 9 AM–6 PM)</option>
-            </select>
+              <div className="flex items-center gap-2.5">
+                <SlidersHorizontal className="w-4 h-4 text-[#6D4AFF] dark:text-[#A995FF]" />
+                <span>Customize task</span>
+              </div>
+              <ChevronDown
+                className={`w-4 h-4 text-[#6D4AFF] dark:text-[#A995FF] transition-transform duration-150 ${
+                  customizeOpen ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
 
-            {/* If Hourly Window selected */}
-            {recurringType === 'hourly_window' && (
-              <div className="pt-2 border-t border-slate-200 dark:border-slate-700 space-y-2 text-xs animate-in fade-in">
-                <div className="flex items-center gap-2">
-                  <span className="text-slate-600 dark:text-slate-400">Repeat every</span>
-                  <input
-                    type="number"
-                    min={1}
-                    max={12}
-                    value={intervalHours}
-                    onChange={(e) => setIntervalHours(parseInt(e.target.value, 10) || 1)}
-                    className="w-16 px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-center font-bold"
+            {customizeOpen && (
+              <div className="p-4 pt-2 border-t border-[#ECE8F6] dark:border-slate-700/70 space-y-4 animate-in fade-in duration-150">
+                {/* Description */}
+                <div>
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#6E7187] dark:text-slate-400 mb-1">
+                    Description / Notes
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Add key notes, links or objectives..."
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 text-[#18183A] dark:text-white border border-[#DFDAEF] dark:border-slate-700 focus:outline-none focus:border-[#6D4AFF] text-xs resize-none"
                   />
-                  <span className="text-slate-600 dark:text-slate-400">hour(s) between:</span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2">
+                {/* Due Time & Recurring */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <span className="text-[11px] text-slate-400 block">Start Time</span>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#6E7187] dark:text-slate-400 mb-1">
+                      Due Time (Optional)
+                    </label>
                     <input
                       type="time"
-                      value={windowStart}
-                      onChange={(e) => setWindowStart(e.target.value)}
-                      className="w-full px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-medium"
+                      value={dueTime}
+                      onChange={(e) => setDueTime(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 text-[#18183A] dark:text-white border border-[#DFDAEF] dark:border-slate-700 text-xs font-medium"
                     />
                   </div>
+
                   <div>
-                    <span className="text-[11px] text-slate-400 block">End Time</span>
-                    <input
-                      type="time"
-                      value={windowEnd}
-                      onChange={(e) => setWindowEnd(e.target.value)}
-                      className="w-full px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-medium"
-                    />
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#6E7187] dark:text-slate-400 mb-1 flex items-center gap-1">
+                      <Repeat className="w-3 h-3 text-[#6D4AFF]" />
+                      Repeat
+                    </label>
+                    <select
+                      value={recurringType}
+                      onChange={(e) => setRecurringType(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 text-[#18183A] dark:text-white border border-[#DFDAEF] dark:border-slate-700 text-xs font-medium"
+                    >
+                      <option value="none">Does not repeat</option>
+                      <option value="daily">Every day</option>
+                      <option value="weekdays">Weekdays (Mon-Fri)</option>
+                      <option value="weekly">Every week</option>
+                      <option value="monthly">Every month</option>
+                      <option value="hourly_window">Hourly window</option>
+                    </select>
                   </div>
                 </div>
-              </div>
-            )}
-          </div>
 
-          {/* Multiple Reminders in a Day */}
-          <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-3">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                <Bell className="w-3.5 h-3.5 text-[#3D75DE]" />
-                Daily Reminders ({reminders.length})
-              </label>
-              <span className="text-[11px] text-slate-400">Multiple alerts per day</span>
-            </div>
-
-            {/* List of active reminders */}
-            {reminders.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {reminders.map((rem) => (
-                  <span
-                    key={rem.id}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-[#3D75DE] dark:text-blue-400"
-                  >
-                    <Clock className="w-3 h-3" />
-                    {rem.time}
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveReminder(rem.id)}
-                      className="hover:text-red-500 ml-1"
-                    >
-                      &times;
-                    </button>
-                  </span>
-                ))}
-              </div>
-            )}
-
-            {/* Add new reminder input */}
-            <div className="flex items-center gap-2">
-              <input
-                type="time"
-                value={newReminderTime}
-                onChange={(e) => setNewReminderTime(e.target.value)}
-                className="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-800 dark:text-white"
-              />
-              <button
-                type="button"
-                onClick={handleAddReminder}
-                className="px-3 py-1.5 rounded-xl bg-[#3D75DE] hover:bg-[#3264c2] text-white text-xs font-semibold flex items-center gap-1 shadow-xs"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                Add Reminder
-              </button>
-            </div>
-          </div>
-
-          {/* Subtasks / Checklist */}
-          <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-3">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                <CheckSquare className="w-3.5 h-3.5 text-[#3D75DE]" />
-                Subtasks / Checklist ({subtasks.length})
-              </label>
-            </div>
-
-            {/* Subtasks list */}
-            {subtasks.length > 0 && (
-              <div className="space-y-1.5">
-                {subtasks.map((st) => (
-                  <div
-                    key={st.id}
-                    className="flex items-center justify-between gap-2 p-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs"
-                  >
-                    <div
-                      onClick={() => handleToggleSubtask(st.id)}
-                      className="flex items-center gap-2 flex-1 cursor-pointer"
-                    >
+                {recurringType === 'hourly_window' && (
+                  <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-[#ECE8F6] dark:border-slate-700 space-y-2 text-xs">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[#6E7187]">Repeat every</span>
                       <input
-                        type="checkbox"
-                        checked={st.completed}
-                        onChange={() => {}}
-                        className="rounded text-[#3D75DE]"
+                        type="number"
+                        min={1}
+                        max={12}
+                        value={intervalHours}
+                        onChange={(e) => setIntervalHours(parseInt(e.target.value, 10) || 1)}
+                        className="w-16 px-2 py-1 rounded-lg bg-[#F7F5FC] dark:bg-slate-800 border border-[#DFDAEF] dark:border-slate-700 text-center font-bold"
                       />
-                      <span
-                        className={
-                          st.completed
-                            ? 'line-through text-slate-400 dark:text-slate-500'
-                            : 'text-slate-800 dark:text-slate-200'
-                        }
-                      >
-                        {st.title}
-                      </span>
+                      <span className="text-[#6E7187]">hour(s) between:</span>
                     </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <input
+                        type="time"
+                        value={windowStart}
+                        onChange={(e) => setWindowStart(e.target.value)}
+                        className="w-full px-2 py-1 rounded-lg bg-[#F7F5FC] dark:bg-slate-800 border border-[#DFDAEF] dark:border-slate-700 font-medium"
+                      />
+                      <input
+                        type="time"
+                        value={windowEnd}
+                        onChange={(e) => setWindowEnd(e.target.value)}
+                        className="w-full px-2 py-1 rounded-lg bg-[#F7F5FC] dark:bg-slate-800 border border-[#DFDAEF] dark:border-slate-700 font-medium"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {/* Daily Reminders */}
+                <div className="space-y-2">
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-[#6E7187] dark:text-slate-400 flex items-center gap-1.5">
+                    <Bell className="w-3 h-3 text-[#6D4AFF]" />
+                    Daily Reminders ({reminders.length})
+                  </label>
+                  {reminders.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {reminders.map((rem) => (
+                        <span
+                          key={rem.id}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white dark:bg-slate-900 border border-[#DFDAEF] dark:border-slate-700 text-xs font-bold text-[#6D4AFF] dark:text-[#A995FF] tabular-nums"
+                        >
+                          <Clock className="w-3 h-3" />
+                          {rem.time}
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveReminder(rem.id)}
+                            className="hover:text-red-500 ml-0.5 cursor-pointer"
+                          >
+                            &times;
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="time"
+                      value={newReminderTime}
+                      onChange={(e) => setNewReminderTime(e.target.value)}
+                      className="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-[#DFDAEF] dark:border-slate-700 text-xs font-medium text-[#18183A] dark:text-white"
+                    />
                     <button
                       type="button"
-                      onClick={() => handleRemoveSubtask(st.id)}
-                      className="text-slate-400 hover:text-red-500 p-1"
+                      onClick={handleAddReminder}
+                      className="px-3 py-1.5 rounded-xl bg-[#EFEAFF] hover:bg-[#E4DCFF] dark:bg-[#6D4AFF]/25 text-[#6D4AFF] dark:text-[#A995FF] text-xs font-bold flex items-center gap-1 cursor-pointer"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Plus className="w-3.5 h-3.5" />
+                      Add Reminder
                     </button>
                   </div>
-                ))}
+                </div>
+
+                {/* Subtasks */}
+                <div className="space-y-2">
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-[#6E7187] dark:text-slate-400 flex items-center gap-1.5">
+                    <CheckSquare className="w-3 h-3 text-[#6D4AFF]" />
+                    Subtasks ({subtasks.length})
+                  </label>
+                  {subtasks.length > 0 && (
+                    <div className="space-y-1.5">
+                      {subtasks.map((st) => (
+                        <div
+                          key={st.id}
+                          className="flex items-center justify-between gap-2 p-2 rounded-xl bg-white dark:bg-slate-900 border border-[#DFDAEF] dark:border-slate-700 text-xs"
+                        >
+                          <div
+                            onClick={() => handleToggleSubtask(st.id)}
+                            className="flex items-center gap-2 flex-1 cursor-pointer"
+                          >
+                            <input
+                              type="checkbox"
+                              checked={st.completed}
+                              onChange={() => {}}
+                              className="rounded accent-[#6D4AFF]"
+                            />
+                            <span
+                              className={
+                                st.completed
+                                  ? 'line-through text-slate-400'
+                                  : 'text-[#18183A] dark:text-slate-200'
+                              }
+                            >
+                              {st.title}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveSubtask(st.id)}
+                            className="text-slate-400 hover:text-red-500 p-1 cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={newSubtaskTitle}
+                      onChange={(e) => setNewSubtaskTitle(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleAddSubtask();
+                        }
+                      }}
+                      placeholder="Add a step or subtask..."
+                      className="flex-1 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-[#DFDAEF] dark:border-slate-700 text-xs placeholder-[#8D90A6] text-[#18183A] dark:text-white"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleAddSubtask()}
+                      disabled={!newSubtaskTitle.trim()}
+                      className="px-3 py-1.5 rounded-xl bg-[#EFEAFF] dark:bg-slate-700 text-[#6D4AFF] dark:text-slate-200 disabled:opacity-40 text-xs font-bold cursor-pointer"
+                    >
+                      Add
+                    </button>
+                  </div>
+                </div>
               </div>
             )}
-
-            {/* Add new subtask input */}
-            <div className="flex items-center gap-2">
-              <input
-                type="text"
-                value={newSubtaskTitle}
-                onChange={(e) => setNewSubtaskTitle(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    handleAddSubtask();
-                  }
-                }}
-                placeholder="Add a step or subtask..."
-                className="flex-1 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs placeholder-slate-400 text-slate-800 dark:text-white"
-              />
-              <button
-                type="button"
-                onClick={() => handleAddSubtask()}
-                disabled={!newSubtaskTitle.trim()}
-                className="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 disabled:opacity-50 text-xs font-semibold text-slate-700 dark:text-slate-200"
-              >
-                Add
-              </button>
-            </div>
           </div>
-        </form>
 
-        {/* Footer Actions */}
-        <div className="px-6 py-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 flex items-center justify-end gap-3">
+          {/* Full-Width Electric Violet CTA matching Screenshot 3 */}
           <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-700 transition-colors"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={handleSubmit}
+            type="submit"
             disabled={!title.trim()}
-            className="px-5 py-2 rounded-xl bg-[#3D75DE] hover:bg-[#3264c2] disabled:opacity-50 text-white text-xs sm:text-sm font-bold shadow-sm shadow-[#3D75DE]/30 active:scale-95 transition-all"
+            className="w-full py-3.5 rounded-2xl bg-[#6D4AFF] hover:bg-[#5B3CE8] disabled:opacity-50 text-white text-sm font-bold shadow-md shadow-[#6D4AFF]/30 active:scale-99 transition-all flex items-center justify-center gap-2 cursor-pointer"
           >
-            {taskToEdit ? 'Save Changes' : 'Create Task'}
+            <CheckCircle2 className="w-4 h-4" />
+            <span>{taskToEdit ? 'Save Changes' : 'Add Task'}</span>
           </button>
-        </div>
+        </form>
       </div>
     </div>
   );

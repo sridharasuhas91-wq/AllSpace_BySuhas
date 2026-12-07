@@ -175,13 +175,13 @@ export const TaskListView: React.FC<TaskListViewProps> = ({
       title: 'Today',
       subtitle: 'Tasks scheduled for today',
       icon: Clock,
-      color: 'text-[#3D75DE]',
+      color: 'text-[#6D4AFF]',
     },
     upcoming: {
       title: 'Upcoming',
       subtitle: 'Tasks scheduled for tomorrow and future dates',
       icon: Calendar,
-      color: 'text-indigo-500',
+      color: 'text-[#6D4AFF]',
     },
     overdue: {
       title: 'Overdue Tasks',
@@ -207,31 +207,27 @@ export const TaskListView: React.FC<TaskListViewProps> = ({
     title: 'Tasks',
     subtitle: 'Manage and prioritize your tasks',
     icon: Clock,
-    color: 'text-[#3D75DE]',
+    color: 'text-[#6D4AFF]',
   };
 
   const HeaderIcon = currentViewInfo.icon;
 
-  const categoryMap = useMemo(() => {
-    return new Map(categories.map((c) => [c.id, c]));
-  }, [categories]);
-
   return (
     <div className="space-y-4 animate-in fade-in duration-150">
       {/* View Header */}
-      <div className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <div className={`w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/60 flex items-center justify-center font-bold ${currentViewInfo.color}`}>
-            <HeaderIcon className="w-4 h-4" />
+      <div className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-[#1B1D2C] border border-[#ECE8F6] dark:border-slate-800 allspace-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className={`w-10 h-10 rounded-2xl bg-[#EFEAFF] dark:bg-[#6D4AFF]/20 flex items-center justify-center font-bold ${currentViewInfo.color}`}>
+            <HeaderIcon className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <h1 className="text-base sm:text-lg font-extrabold text-[#18183A] dark:text-white flex items-center gap-2">
               <span>{currentViewInfo.title}</span>
-              <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+              <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-[#EFEAFF] dark:bg-[#6D4AFF]/20 text-[#6D4AFF] dark:text-[#A995FF] tabular-nums">
                 {filteredTasks.length}
               </span>
             </h1>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-[#6E7187] dark:text-slate-400">
               {currentViewInfo.subtitle}
             </p>
           </div>
@@ -242,7 +238,7 @@ export const TaskListView: React.FC<TaskListViewProps> = ({
           <select
             value={filterOptions.priority}
             onChange={(e) => onUpdateFilter({ priority: e.target.value as any })}
-            className="text-xs font-bold py-1.5 px-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-1 focus:ring-[#3D75DE] cursor-pointer"
+            className="text-xs font-bold py-2 px-3 rounded-2xl bg-[#F7F5FC] dark:bg-slate-800 text-[#18183A] dark:text-slate-300 border border-[#DFDAEF] dark:border-slate-700 focus:outline-none focus:border-[#6D4AFF] cursor-pointer"
           >
             <option value="all">Priority: All</option>
             <option value="high">High Priority</option>
@@ -253,7 +249,7 @@ export const TaskListView: React.FC<TaskListViewProps> = ({
           <select
             value={filterOptions.sortBy}
             onChange={(e) => onUpdateFilter({ sortBy: e.target.value as any })}
-            className="text-xs font-bold py-1.5 px-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-1 focus:ring-[#3D75DE] cursor-pointer"
+            className="text-xs font-bold py-2 px-3 rounded-2xl bg-[#F7F5FC] dark:bg-slate-800 text-[#18183A] dark:text-slate-300 border border-[#DFDAEF] dark:border-slate-700 focus:outline-none focus:border-[#6D4AFF] cursor-pointer"
           >
             <option value="dueDate">Sort: Due Date</option>
             <option value="priority">Sort: Priority</option>
@@ -264,7 +260,7 @@ export const TaskListView: React.FC<TaskListViewProps> = ({
           <button
             type="button"
             onClick={onOpenQuickAdd}
-            className="flex items-center gap-1.5 py-1.5 px-3 rounded-xl bg-[#3D75DE] hover:bg-blue-600 text-white font-bold text-xs shadow-xs cursor-pointer active:scale-95 transition-all"
+            className="flex items-center gap-1.5 py-2 px-3.5 rounded-2xl bg-[#6D4AFF] hover:bg-[#5B3CE8] text-white font-bold text-xs shadow-xs cursor-pointer active:scale-95 transition-all"
           >
             <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
             <span>Add Task</span>
@@ -274,15 +270,15 @@ export const TaskListView: React.FC<TaskListViewProps> = ({
 
       {/* Task List / Grouped Sections */}
       {groupedSections.length === 0 ? (
-        <div className="p-8 sm:p-12 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs text-center space-y-3">
-          <div className="w-10 h-10 mx-auto rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400">
-            <Inbox className="w-5 h-5" />
+        <div className="p-8 sm:p-12 rounded-3xl bg-white dark:bg-[#1B1D2C] border border-[#ECE8F6] dark:border-slate-800 allspace-card text-center space-y-3">
+          <div className="w-12 h-12 mx-auto rounded-2xl bg-[#EFEAFF] dark:bg-[#6D4AFF]/20 flex items-center justify-center text-[#6D4AFF]">
+            <Inbox className="w-6 h-6" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200">
+            <h3 className="text-sm font-extrabold text-[#18183A] dark:text-slate-200">
               No tasks found
             </h3>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-[#6E7187] dark:text-slate-400 mt-0.5">
               {activeView === 'completed'
                 ? 'Completed tasks will appear here.'
                 : activeView === 'overdue' || activeView === 'rolled_over'
@@ -295,7 +291,7 @@ export const TaskListView: React.FC<TaskListViewProps> = ({
             <button
               type="button"
               onClick={onOpenQuickAdd}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#3D75DE] text-white text-xs font-bold shadow-xs hover:bg-blue-600 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-[#6D4AFF] text-white text-xs font-bold shadow-xs hover:bg-[#5B3CE8] transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Create Task</span>
@@ -307,20 +303,20 @@ export const TaskListView: React.FC<TaskListViewProps> = ({
           {groupedSections.map((section) => (
             <div
               key={section.id}
-              className="p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs space-y-2.5"
+              className="rounded-3xl bg-white dark:bg-[#1B1D2C] border border-[#ECE8F6] dark:border-slate-800 allspace-card overflow-hidden"
             >
-              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
+              <div className="px-4 sm:px-5 py-3 flex items-center justify-between border-b border-[#F1EEF9] dark:border-slate-800">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#6E7187] dark:text-slate-300">
                     {section.title}
                   </h3>
-                  <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EFEAFF] dark:bg-[#6D4AFF]/20 text-[#6D4AFF] dark:text-[#A995FF] tabular-nums">
                     {section.tasks.length}
                   </span>
                 </div>
               </div>
 
-              <div className="space-y-1.5">
+              <div className="divide-y divide-[#F1EEF9] dark:divide-slate-800/60">
                 {section.tasks.map((task) => (
                   <TactileTaskRow
                     key={task.id}

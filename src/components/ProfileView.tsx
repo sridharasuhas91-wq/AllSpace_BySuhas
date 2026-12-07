@@ -71,7 +71,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             const { latitude, longitude } = position.coords;
             let addressFound = false;
 
-            // 1. Try server reverse geocode proxy
             try {
               const res = await fetch(`/api/location/geocode?lat=${latitude}&lng=${longitude}`);
               if (res.ok) {
@@ -85,7 +84,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               console.warn('Server reverse geocode error:', err);
             }
 
-            // 2. Client-side reverse geocode fallback
             if (!addressFound) {
               try {
                 const osmRes = await fetch(
@@ -104,7 +102,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               }
             }
 
-            // 3. Fallback coordinates format
             if (!addressFound) {
               applyAddress(`Location (${latitude.toFixed(4)}°N, ${longitude.toFixed(4)}°E), Bengaluru, Karnataka, India`);
             }
@@ -125,7 +122,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         },
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
       );
-    } catch (e: any) {
+    } catch {
       setLocationStatusMessage('Please allow location permission in browser to detect GPS coordinates.');
       if (target === 'home') setIsFetchingHomeLocation(false);
       else setIsFetchingOfficeLocation(false);
@@ -163,19 +160,18 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
   return (
     <div className="space-y-4 animate-in fade-in duration-200">
-      {/* Standalone Header (only shown if NOT embedded in Account) */}
       {!isEmbeddedInAccount && (
-        <div className="p-4 rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#007AFF]/10 text-[#007AFF] flex items-center justify-center font-bold">
-              <User className="w-4 h-4" />
+        <div className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-[#1B1D2C] border border-[#ECE8F6] dark:border-slate-800 allspace-card flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-[#EFEAFF] dark:bg-[#6D4AFF]/20 text-[#6D4AFF] flex items-center justify-center">
+              <User className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+              <h2 className="text-base font-extrabold text-[#18183A] dark:text-white">
                 User Profile
               </h2>
-              <p className="text-[11px] text-slate-400">
-                Personal identity details, contact information, and primary addresses.
+              <p className="text-xs text-[#6E7187] dark:text-slate-400">
+                Personal identity details, contact information, and addresses.
               </p>
             </div>
           </div>
@@ -183,43 +179,42 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       )}
 
       {isSavedBanner && (
-        <div className="px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center gap-1.5 animate-in fade-in">
-          <Check className="w-3.5 h-3.5 text-emerald-600" />
+        <div className="px-4 py-2.5 rounded-2xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-2 animate-in fade-in">
+          <Check className="w-4 h-4 text-emerald-600" />
           Profile changes saved successfully
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        {/* Main Form (2 cols) */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        {/* Main Form */}
         <div className="lg:col-span-2">
           <form
             onSubmit={handleSaveProfile}
-            className="p-4 sm:p-5 rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4"
+            className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#1B1D2C] border border-[#ECE8F6] dark:border-slate-800 allspace-card space-y-4"
           >
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800/80 pb-2.5">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            <div className="flex items-center justify-between border-b border-[#F1EEF9] dark:border-slate-800 pb-3">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#8D90A6] dark:text-slate-400">
                 Personal Information
               </span>
               <button
                 type="submit"
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#007AFF] hover:bg-[#0066d6] text-white text-xs font-semibold shadow-2xs active:scale-95 transition-all cursor-pointer"
+                className="flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-[#6D4AFF] hover:bg-[#5B3CE8] text-white text-xs font-bold shadow-xs active:scale-95 transition-all cursor-pointer"
               >
                 <Save className="w-3.5 h-3.5" />
                 Save Profile
               </button>
             </div>
 
-            {/* Profile Avatar & Name Header */}
             <div className="flex items-center gap-4">
               <div className="relative group shrink-0">
-                <div className="w-14 h-14 rounded-2xl bg-[#007AFF] text-white font-bold text-lg flex items-center justify-center shadow-xs overflow-hidden">
+                <div className="w-14 h-14 rounded-2xl bg-[#EFEAFF] dark:bg-[#6D4AFF]/25 text-[#6D4AFF] dark:text-[#A995FF] font-extrabold text-lg flex items-center justify-center overflow-hidden">
                   {avatarUrl ? (
                     <img src={avatarUrl} alt={name} className="w-full h-full object-cover" />
                   ) : (
                     name.charAt(0).toUpperCase() || 'U'
                   )}
                 </div>
-                <label className="absolute inset-0 bg-black/40 rounded-2xl opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center text-white text-[9px] font-semibold cursor-pointer transition-opacity">
+                <label className="absolute inset-0 bg-[#18183A]/50 rounded-2xl opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center text-white text-[9px] font-bold cursor-pointer transition-opacity">
                   <Camera className="w-3.5 h-3.5 mb-0.5" />
                   Edit
                   <input
@@ -232,7 +227,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               </div>
 
               <div className="flex-1 min-w-0 space-y-1">
-                <label className="block text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                <label className="block text-[11px] font-bold text-[#6E7187] dark:text-slate-400">
                   Full Name
                 </label>
                 <input
@@ -240,16 +235,15 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-[#007AFF]"
+                  className="w-full px-3.5 py-2 rounded-2xl bg-[#F7F5FC] dark:bg-slate-800 text-xs font-semibold border border-[#DFDAEF] dark:border-slate-700 text-[#18183A] dark:text-white focus:outline-none focus:border-[#6D4AFF]"
                 />
               </div>
             </div>
 
-            {/* Email & Phone */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1 flex items-center gap-1">
-                  <Mail className="w-3 h-3 text-slate-400" />
+                <label className="block text-[11px] font-bold text-[#6E7187] dark:text-slate-400 mb-1 flex items-center gap-1">
+                  <Mail className="w-3 h-3 text-[#8D90A6]" />
                   Email Address
                 </label>
                 <input
@@ -257,13 +251,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@example.com"
-                  className="w-full px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-[#007AFF]"
+                  className="w-full px-3.5 py-2 rounded-2xl bg-[#F7F5FC] dark:bg-slate-800 text-xs font-medium border border-[#DFDAEF] dark:border-slate-700 text-[#18183A] dark:text-white focus:outline-none focus:border-[#6D4AFF]"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1 flex items-center gap-1">
-                  <Phone className="w-3 h-3 text-slate-400" />
+                <label className="block text-[11px] font-bold text-[#6E7187] dark:text-slate-400 mb-1 flex items-center gap-1">
+                  <Phone className="w-3 h-3 text-[#8D90A6]" />
                   Phone Number
                 </label>
                 <input
@@ -271,32 +265,29 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+91 98450 12345"
-                  className="w-full px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-[#007AFF]"
+                  className="w-full px-3.5 py-2 rounded-2xl bg-[#F7F5FC] dark:bg-slate-800 text-xs font-medium border border-[#DFDAEF] dark:border-slate-700 text-[#18183A] dark:text-white focus:outline-none focus:border-[#6D4AFF]"
                 />
               </div>
             </div>
 
-            {/* Location Feedback */}
             {locationStatusMessage && (
-              <div className="p-2.5 rounded-xl bg-blue-500/10 text-xs text-[#007AFF] dark:text-[#0A84FF] flex items-center gap-2 animate-in fade-in">
+              <div className="p-2.5 rounded-2xl bg-[#EFEAFF] dark:bg-[#6D4AFF]/20 text-xs text-[#6D4AFF] dark:text-[#A995FF] flex items-center gap-2 animate-in fade-in">
                 <MapPin className="w-3.5 h-3.5 shrink-0" />
                 <span>{locationStatusMessage}</span>
               </div>
             )}
 
-            {/* Residential Address */}
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-[11px] font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                  <Home className="w-3 h-3 text-slate-400" />
+                <label className="text-[11px] font-bold text-[#6E7187] dark:text-slate-400 flex items-center gap-1">
+                  <Home className="w-3 h-3 text-[#8D90A6]" />
                   Residential Address (Home)
                 </label>
                 <button
                   type="button"
                   onClick={() => handleFetchCurrentGoogleLocation('home')}
                   disabled={isFetchingHomeLocation}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-medium bg-blue-500/10 text-[#007AFF] dark:text-[#0A84FF] hover:bg-blue-500/20 active:scale-95 transition-all disabled:opacity-50 cursor-pointer"
-                  title="Detect GPS location"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[10px] font-bold bg-[#EFEAFF] dark:bg-[#6D4AFF]/20 text-[#6D4AFF] dark:text-[#A995FF] hover:bg-[#E4DCFF] active:scale-95 transition-all disabled:opacity-50 cursor-pointer"
                 >
                   {isFetchingHomeLocation ? (
                     <>
@@ -316,23 +307,21 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 value={residentialAddress}
                 onChange={(e) => setResidentialAddress(e.target.value)}
                 placeholder="House / Apartment, Street, City, State, PIN code"
-                className="w-full px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white resize-none focus:outline-none focus:ring-1 focus:ring-[#007AFF]"
+                className="w-full px-3.5 py-2 rounded-2xl bg-[#F7F5FC] dark:bg-slate-800 text-xs font-medium border border-[#DFDAEF] dark:border-slate-700 text-[#18183A] dark:text-white resize-none focus:outline-none focus:border-[#6D4AFF]"
               />
             </div>
 
-            {/* Office Address */}
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-[11px] font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                  <Building className="w-3 h-3 text-slate-400" />
+                <label className="text-[11px] font-bold text-[#6E7187] dark:text-slate-400 flex items-center gap-1">
+                  <Building className="w-3 h-3 text-[#8D90A6]" />
                   Office Address
                 </label>
                 <button
                   type="button"
                   onClick={() => handleFetchCurrentGoogleLocation('office')}
                   disabled={isFetchingOfficeLocation}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-medium bg-blue-500/10 text-[#007AFF] dark:text-[#0A84FF] hover:bg-blue-500/20 active:scale-95 transition-all disabled:opacity-50 cursor-pointer"
-                  title="Detect GPS location"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[10px] font-bold bg-[#EFEAFF] dark:bg-[#6D4AFF]/20 text-[#6D4AFF] dark:text-[#A995FF] hover:bg-[#E4DCFF] active:scale-95 transition-all disabled:opacity-50 cursor-pointer"
                 >
                   {isFetchingOfficeLocation ? (
                     <>
@@ -352,16 +341,16 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 value={officeAddress}
                 onChange={(e) => setOfficeAddress(e.target.value)}
                 placeholder="Building / Floor, Tech Park, City, PIN code"
-                className="w-full px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white resize-none focus:outline-none focus:ring-1 focus:ring-[#007AFF]"
+                className="w-full px-3.5 py-2 rounded-2xl bg-[#F7F5FC] dark:bg-slate-800 text-xs font-medium border border-[#DFDAEF] dark:border-slate-700 text-[#18183A] dark:text-white resize-none focus:outline-none focus:border-[#6D4AFF]"
               />
             </div>
           </form>
         </div>
 
-        {/* Profile Card & Document Vault Summary (1 col) */}
+        {/* Profile Preview & Document Vault Card */}
         <div className="space-y-4">
-          <div className="p-4 sm:p-5 rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 shadow-xs text-center space-y-3">
-            <div className="w-14 h-14 mx-auto rounded-2xl bg-[#007AFF] text-white font-bold text-lg flex items-center justify-center shadow-xs overflow-hidden">
+          <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1D2C] border border-[#ECE8F6] dark:border-slate-800 allspace-card text-center space-y-3">
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-[#EFEAFF] dark:bg-[#6D4AFF]/25 text-[#6D4AFF] dark:text-[#A995FF] font-extrabold text-lg flex items-center justify-center overflow-hidden">
               {avatarUrl ? (
                 <img src={avatarUrl} alt={name} className="w-full h-full object-cover" />
               ) : (
@@ -370,50 +359,49 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             </div>
 
             <div>
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+              <h3 className="text-sm font-extrabold text-[#18183A] dark:text-white">
                 {name || 'User Profile'}
               </h3>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-[#6E7187] dark:text-slate-400 mt-0.5">
                 {email || 'No email set'}
               </p>
               {phone && (
-                <p className="text-[11px] text-slate-400 mt-0.5">
+                <p className="text-xs text-[#6E7187] dark:text-slate-400 mt-0.5 tabular-nums">
                   {phone}
                 </p>
               )}
             </div>
 
-            <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80">
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+            <div className="pt-2 border-t border-[#F1EEF9] dark:border-slate-800">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
                 <Check className="w-3 h-3 text-emerald-600" />
                 Active Profile
               </span>
             </div>
           </div>
 
-          {/* Connected Vault Quick Card */}
-          <div className="p-4 rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-2.5">
+          <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1D2C] border border-[#ECE8F6] dark:border-slate-800 allspace-card space-y-2.5">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                <Shield className="w-3.5 h-3.5 text-indigo-500" />
+              <h3 className="text-xs font-extrabold text-[#18183A] dark:text-white flex items-center gap-1.5">
+                <Shield className="w-4 h-4 text-[#6D4AFF]" />
                 <span>Document Vault</span>
               </h3>
-              <span className="text-[10px] font-semibold px-2 py-0.2 rounded-full bg-indigo-500/10 text-indigo-700 dark:text-indigo-300">
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EFEAFF] text-[#6D4AFF] dark:bg-[#6D4AFF]/20 dark:text-[#A995FF] tabular-nums">
                 {docsCount} Stored
               </span>
             </div>
 
-            <p className="text-[11px] text-slate-400">
-              Identity proof documents (Aadhaar, Passport, PAN, Driving License) stored safely with auto-masking.
+            <p className="text-[11px] text-[#6E7187] dark:text-slate-400 leading-relaxed">
+              Identity proof documents stored safely with one-click masking.
             </p>
 
             {onNavigateToVault && (
               <button
                 type="button"
                 onClick={onNavigateToVault}
-                className="w-full mt-1 py-1.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                className="w-full mt-1 py-2 px-3 rounded-2xl bg-[#EFEAFF] dark:bg-[#6D4AFF]/20 hover:bg-[#E4DCFF] text-xs font-bold text-[#6D4AFF] dark:text-[#A995FF] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
-                <FileText className="w-3.5 h-3.5 text-[#007AFF]" />
+                <FileText className="w-3.5 h-3.5" />
                 <span>Open Document Vault</span>
               </button>
             )}

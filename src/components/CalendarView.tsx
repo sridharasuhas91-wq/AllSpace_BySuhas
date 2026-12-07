@@ -4,15 +4,9 @@ import {
   ChevronRight,
   Calendar as CalendarIcon,
   Plus,
-  RotateCcw,
-  CheckCircle2,
-  Clock,
-  Flame,
-  LayoutGrid,
-  CalendarDays,
-  CalendarRange,
-  Columns,
-  List,
+  Search,
+  CalendarCheck,
+  X,
 } from 'lucide-react';
 import { Category, Task, CalendarViewMode } from '../types';
 import { formatDateToYYYYMMDD } from '../utils/naturalInput';
@@ -51,8 +45,10 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
 
   const [viewMode, setViewMode] = useState<CalendarViewMode>(initialMode);
   const [currentYear, setCurrentYear] = useState(today.getFullYear());
-  const [currentMonth, setCurrentMonth] = useState(today.getMonth()); // 0-indexed
+  const [currentMonth, setCurrentMonth] = useState(today.getMonth());
   const [selectedDate, setSelectedDate] = useState<string>(todayStr);
+  const [showSearch, setShowSearch] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     if (initialMode) {
@@ -122,10 +118,11 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     setSelectedDate(formatDateToYYYYMMDD(now));
   };
 
-  // Build calendar matrix (days) for Month view
+  // Monday-first Calendar Matrix matching Screenshot 4 (M T W T F S S)
   const calendarDays = useMemo(() => {
     const firstDayOfMonth = new Date(currentYear, currentMonth, 1);
-    const startingDayOfWeek = firstDayOfMonth.getDay(); // 0 = Sunday
+    // Convert JS getDay() (0=Sun..6=Sat) to Monday-first offset (0=Mon..6=Sun)
+    const startingOffset = (firstDayOfMonth.getDay() + 6) % 7;
 
     const daysInCurrentMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
     const daysInPrevMonth = new Date(currentYear, currentMonth, 0).getDate();
@@ -135,24 +132,25 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
       dayNumber: number;
       isCurrentMonth: boolean;
       isToday: boolean;
+      isSunday: boolean;
     }[] = [];
 
-    // Previous month padding
-    for (let i = startingDayOfWeek - 1; i >= 0; i--) {
+    for (let i = startingOffset - 1; i >= 0; i--) {
       const d = daysInPrevMonth - i;
       const prevMonth = currentMonth === 0 ? 11 : currentMonth - 1;
       const prevYear = currentMonth === 0 ? currentYear - 1 : currentYear;
       const mStr = String(prevMonth + 1).padStart(2, '0');
       const dStr = String(d).padStart(2, '0');
+      const dateStr = `${prevYear}-${mStr}-${dStr}`;
       days.push({
-        dateStr: `${prevYear}-${mStr}-${dStr}`,
+        dateStr,
         dayNumber: d,
         isCurrentMonth: false,
         isToday: false,
+        isSunday: days.length % 7 === 6,
       });
     }
 
-    // Current month days
     for (let d = 1; d <= daysInCurrentMonth; d++) {
       const mStr = String(currentMonth + 1).padStart(2, '0');
       const dStr = String(d).padStart(2, '0');
@@ -162,10 +160,10 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
         dayNumber: d,
         isCurrentMonth: true,
         isToday: dateStr === todayStr,
+        isSunday: days.length % 7 === 6,
       });
     }
 
-    // Next month padding to complete 35 or 42 grid slots
     const totalSlots = days.length > 35 ? 42 : 35;
     const remaining = totalSlots - days.length;
     for (let d = 1; d <= remaining; d++) {
@@ -178,17 +176,17 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
         dayNumber: d,
         isCurrentMonth: false,
         isToday: false,
+        isSunday: days.length % 7 === 6,
       });
     }
 
     return days;
   }, [currentYear, currentMonth, todayStr]);
 
-  // Week days for Week view (7 days starting from Monday of selectedDate)
   const weekDays = useMemo(() => {
     const curr = new Date(selectedDate + 'T00:00:00');
-    const dayOfWeek = curr.getDay(); // 0 is Sun, 1 is Mon
-    const diff = curr.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1); // adjust when day is sunday
+    const dayOfWeek = curr.getDay();
+    const diff = curr.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1);
     const monday = new Date(curr.setDate(diff));
 
     const list: { dateStr: string; dayName: string; dayNumber: number; isToday: boolean }[] = [];
@@ -206,24 +204,31 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     return list;
   }, [selectedDate, todayStr]);
 
-  // Map pending tasks by date
   const tasksByDate = useMemo(() => {
     const map = new Map<string, Task[]>();
-    tasks.filter((t) => t.status === 'pending').forEach((task) => {
-      const list = map.get(task.dueDate) || [];
-      list.push(task);
-      map.set(task.dueDate, list);
-    });
+    const q = searchQuery.trim().toLowerCase();
+    tasks
+      .filter((t) => t.status === 'pending')
+      .filter((t) => !q || t.title.toLowerCase().includes(q) || t.description?.toLowerCase().includes(q))
+      .forEach((task) => {
+        const list = map.get(task.dueDate) || [];
+        list.push(task);
+        map.set(task.dueDate, list);
+      });
     return map;
-  }, [tasks]);
+  }, [tasks, searchQuery]);
 
   const selectedDateTasks = tasksByDate.get(selectedDate) || [];
   const categoryMap = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
 
+  const selectedDateObj = useMemo(() => new Date(selectedDate + 'T00:00:00'), [selectedDate]);
+  const selectedDayNum = selectedDateObj.getDate();
+  const selectedWeekday = selectedDateObj.toLocaleDateString('en-US', { weekday: 'long' });
+  const selectedShortMonth = selectedDateObj.toLocaleDateString('en-US', { month: 'short' });
+
   const formattedSelectedDate = useMemo(() => {
     try {
-      const d = new Date(selectedDate + 'T00:00:00');
-      return d.toLocaleDateString('en-US', {
+      return selectedDateObj.toLocaleDateString('en-US', {
         weekday: 'long',
         month: 'short',
         day: 'numeric',
@@ -232,178 +237,201 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     } catch {
       return selectedDate;
     }
-  }, [selectedDate]);
+  }, [selectedDateObj, selectedDate]);
 
   return (
-    <div className="space-y-4 animate-in fade-in duration-200">
-      {/* Calendar Header with Segments: Day | Week | Month | Timeline */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 sm:p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#3D75DE] flex items-center justify-center font-bold">
-            <CalendarIcon className="w-4 h-4" />
-          </div>
-          <div>
-            <h2 className="text-base font-bold text-slate-900 dark:text-white">
-              {viewMode === 'month' && `${monthNames[currentMonth]} ${currentYear}`}
-              {viewMode === 'week' && `Week of ${weekDays[0]?.dateStr} to ${weekDays[6]?.dateStr}`}
+    <div className="space-y-5 animate-in fade-in duration-200">
+      {/* Top Bar matching Screenshot 4 + Desktop Mode Switcher */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1">
+        <div className="flex items-center justify-between sm:justify-start gap-3">
+          <div className="flex items-center gap-2">
+            <h2 className="text-xl sm:text-2xl font-extrabold text-[#18183A] dark:text-white tracking-tight">
+              {viewMode === 'month' && `${monthNames[currentMonth]}`}
+              {viewMode === 'week' && `Week of ${weekDays[0]?.dayNumber} ${monthNames[currentMonth]}`}
               {(viewMode === 'day' || viewMode === 'timeline') && formattedSelectedDate}
             </h2>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              Interactive schedule, time-blocking, and rollover planner
-            </p>
+            {viewMode === 'month' && (
+              <span className="text-sm font-semibold text-[#8D90A6] tabular-nums">
+                {currentYear}
+              </span>
+            )}
+          </div>
+
+          {/* Mobile right-side quick Search + [Today] square badge matching Screenshot 4 */}
+          <div className="flex sm:hidden items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowSearch((prev) => !prev)}
+              className="w-9 h-9 rounded-xl bg-white dark:bg-[#1B1D2C] border border-[#ECE8F6] dark:border-slate-800 flex items-center justify-center text-[#18183A] dark:text-white cursor-pointer"
+              aria-label="Search schedule"
+            >
+              <Search className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={handleJumpToday}
+              className="w-8 h-8 rounded-xl border-2 border-[#18183A] dark:border-slate-300 text-[#18183A] dark:text-white text-xs font-extrabold flex items-center justify-center tabular-nums cursor-pointer"
+              title="Jump to Today"
+            >
+              {today.getDate()}
+            </button>
           </div>
         </div>
 
-        {/* Mode Switcher + Prev / Next Controls */}
-        <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap self-start sm:self-auto">
-          {/* Segmented View Mode Switcher */}
-          <div className="flex items-center p-0.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-            <button
-              type="button"
-              onClick={() => setViewMode('day')}
-              className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                viewMode === 'day'
-                  ? 'bg-white dark:bg-slate-700 text-[#3D75DE] dark:text-blue-400 shadow-2xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-              }`}
-            >
-              Day
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('week')}
-              className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                viewMode === 'week'
-                  ? 'bg-white dark:bg-slate-700 text-[#3D75DE] dark:text-blue-400 shadow-2xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-              }`}
-            >
-              Week
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('month')}
-              className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                viewMode === 'month'
-                  ? 'bg-white dark:bg-slate-700 text-[#3D75DE] dark:text-blue-400 shadow-2xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-              }`}
-            >
-              Month
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('timeline')}
-              className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                viewMode === 'timeline'
-                  ? 'bg-white dark:bg-slate-700 text-[#3D75DE] dark:text-blue-400 shadow-2xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-              }`}
-            >
-              Timeline
-            </button>
+        {/* Mode Switcher + Prev / Next + Desktop Search & Today */}
+        <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+          <div className="flex items-center p-1 rounded-2xl bg-white dark:bg-[#1B1D2C] border border-[#ECE8F6] dark:border-slate-800 allspace-card">
+            {(['day', 'week', 'month', 'timeline'] as CalendarViewMode[]).map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => setViewMode(mode)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold capitalize transition-all cursor-pointer ${
+                  viewMode === mode
+                    ? 'bg-[#EFEAFF] dark:bg-[#6D4AFF]/25 text-[#6D4AFF] dark:text-[#A995FF]'
+                    : 'text-[#6E7187] dark:text-slate-400 hover:text-[#18183A] dark:hover:text-slate-200'
+                }`}
+              >
+                {mode}
+              </button>
+            ))}
           </div>
 
           <button
             type="button"
-            onClick={handleJumpToday}
-            className="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+            onClick={() => setShowSearch((prev) => !prev)}
+            className={`hidden sm:flex w-9 h-9 rounded-2xl border items-center justify-center transition-colors cursor-pointer ${
+              showSearch
+                ? 'bg-[#EFEAFF] border-[#6D4AFF]/30 text-[#6D4AFF]'
+                : 'bg-white dark:bg-[#1B1D2C] border-[#ECE8F6] dark:border-slate-800 text-[#18183A] dark:text-white'
+            }`}
+            title="Filter calendar tasks"
           >
-            Today
+            <Search className="w-4 h-4" />
           </button>
-          <div className="flex items-center rounded-xl bg-slate-100 dark:bg-slate-800 p-0.5 border border-slate-200 dark:border-slate-700">
+
+          <button
+            type="button"
+            onClick={handleJumpToday}
+            className="hidden sm:flex w-8 h-8 rounded-xl border-2 border-[#18183A] dark:border-slate-300 text-[#18183A] dark:text-white text-xs font-extrabold items-center justify-center tabular-nums hover:bg-[#EFEAFF] hover:border-[#6D4AFF] hover:text-[#6D4AFF] transition-colors cursor-pointer"
+            title="Jump to Today"
+          >
+            {today.getDate()}
+          </button>
+
+          <div className="flex items-center rounded-2xl bg-white dark:bg-[#1B1D2C] p-0.5 border border-[#ECE8F6] dark:border-slate-800">
             <button
               type="button"
               onClick={handlePrev}
-              className="p-1 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
+              className="p-1.5 rounded-xl hover:bg-[#F7F5FC] dark:hover:bg-slate-800 text-[#18183A] dark:text-slate-300 transition-colors cursor-pointer"
               title="Previous"
             >
-              <ChevronLeft className="w-3.5 h-3.5" />
+              <ChevronLeft className="w-4 h-4" />
             </button>
             <button
               type="button"
               onClick={handleNext}
-              className="p-1 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
+              className="p-1.5 rounded-xl hover:bg-[#F7F5FC] dark:hover:bg-slate-800 text-[#18183A] dark:text-slate-300 transition-colors cursor-pointer"
               title="Next"
             >
-              <ChevronRight className="w-3.5 h-3.5" />
+              <ChevronRight className="w-4 h-4" />
             </button>
           </div>
         </div>
       </div>
 
-      {/* Mode 1: Month View */}
+      {/* Expandable Search Bar */}
+      {showSearch && (
+        <div className="relative animate-in fade-in duration-150">
+          <Search className="w-4 h-4 text-[#8D90A6] absolute left-4 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            autoFocus
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Filter tasks on calendar..."
+            className="w-full pl-10 pr-10 py-2.5 rounded-2xl bg-white dark:bg-[#1B1D2C] border border-[#DFDAEF] dark:border-slate-800 text-xs text-[#18183A] dark:text-white placeholder-[#8D90A6] focus:outline-none focus:border-[#6D4AFF]"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8D90A6] hover:text-[#18183A] cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Mode 1: Month View matching Screenshot 4 */}
       {viewMode === 'month' && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 animate-in fade-in">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start animate-in fade-in">
           {/* Monthly Calendar Grid */}
-          <div className="lg:col-span-2 p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs">
-            {/* Day of week headers */}
-            <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1.5">
-              <div>Sun</div>
-              <div>Mon</div>
-              <div>Tue</div>
-              <div>Wed</div>
-              <div>Thu</div>
-              <div>Fri</div>
-              <div>Sat</div>
+          <div className="lg:col-span-8 p-3 sm:p-5 rounded-3xl bg-white/85 dark:bg-[#1B1D2C]/90 border border-[#ECE8F6] dark:border-slate-800 allspace-card">
+            {/* M T W T F S S Header with Sunday in coral red */}
+            <div className="grid grid-cols-7 gap-1.5 text-center text-xs font-bold text-[#6E7187] dark:text-slate-400 mb-2">
+              <div>M</div>
+              <div>T</div>
+              <div>W</div>
+              <div>T</div>
+              <div>F</div>
+              <div>S</div>
+              <div className="text-rose-500">S</div>
             </div>
 
-            {/* Matrix of Days */}
-            <div className="grid grid-cols-7 gap-1">
+            <div className="grid grid-cols-7 gap-1.5">
               {calendarDays.map((day, idx) => {
                 const dayTasks = tasksByDate.get(day.dateStr) || [];
                 const isSelected = selectedDate === day.dateStr;
-                const hasRolledOver = dayTasks.some((t) => t.isRolledOver);
 
                 return (
                   <button
                     key={`${day.dateStr}-${idx}`}
                     type="button"
                     onClick={() => setSelectedDate(day.dateStr)}
-                    className={`min-h-[56px] sm:min-h-[64px] p-1.5 rounded-xl text-left border flex flex-col justify-between transition-all cursor-pointer ${
+                    className={`min-h-[58px] sm:min-h-[74px] p-1.5 sm:p-2 rounded-2xl text-left border flex flex-col justify-between transition-all cursor-pointer ${
                       isSelected
-                        ? 'border-[#3D75DE] bg-blue-50/50 dark:bg-blue-950/40 ring-1 ring-[#3D75DE] shadow-xs'
-                        : day.isToday
-                        ? 'border-blue-300 dark:border-blue-700 bg-white dark:bg-slate-800/80 font-bold'
+                        ? 'border-2 border-[#6D4AFF] bg-[#EFEAFF]/45 dark:bg-[#6D4AFF]/15 shadow-xs'
                         : day.isCurrentMonth
-                        ? 'border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700'
-                        : 'border-transparent bg-slate-50/40 dark:bg-slate-900/30 opacity-40 hover:opacity-80'
+                        ? 'border-[#F1EEF9] dark:border-slate-800 bg-white dark:bg-slate-900/70 hover:border-[#D5CCF7] dark:hover:border-slate-700'
+                        : 'border-transparent bg-[#F7F5FC]/60 dark:bg-slate-900/30 opacity-45 hover:opacity-80'
                     }`}
                   >
                     <div className="flex items-center justify-between w-full">
                       <span
-                        className={`text-[11px] font-bold ${
+                        className={`text-xs font-bold tabular-nums ${
                           day.isToday
-                            ? 'w-5 h-5 rounded-full bg-[#3D75DE] text-white flex items-center justify-center text-[10px]'
-                            : day.isCurrentMonth
-                            ? 'text-slate-800 dark:text-slate-200'
-                            : 'text-slate-400'
+                            ? 'px-2 py-0.5 rounded-lg bg-[#6D4AFF] text-white text-[11px]'
+                            : !day.isCurrentMonth
+                            ? day.isSunday
+                              ? 'text-rose-400'
+                              : 'text-[#8D90A6]'
+                            : day.isSunday
+                            ? 'text-rose-500'
+                            : 'text-[#18183A] dark:text-slate-200'
                         }`}
                       >
                         {day.dayNumber}
                       </span>
-
-                      {hasRolledOver && (
-                        <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-ping" />
-                      )}
                     </div>
 
-                    {/* Task Pills on Day Cell */}
+                    {/* Task bars/dots */}
                     <div className="space-y-0.5 mt-1 w-full">
                       {dayTasks.slice(0, 2).map((t) => {
                         const cat = categoryMap.get(t.categoryId);
                         return (
                           <div
                             key={t.id}
-                            className="text-[9px] px-1 py-0.2 rounded truncate font-medium text-white shadow-2xs"
-                            style={{ backgroundColor: cat?.color || '#3D75DE' }}
+                            className="text-[9px] px-1.5 py-0.5 rounded-md truncate font-semibold text-white"
+                            style={{ backgroundColor: cat?.color || '#6D4AFF' }}
                           >
                             {t.title}
                           </div>
                         );
                       })}
                       {dayTasks.length > 2 && (
-                        <div className="text-[8px] font-bold text-slate-400 pl-0.5">
+                        <div className="text-[9px] font-bold text-[#6E7187] pl-0.5 tabular-nums">
                           +{dayTasks.length - 2} more
                         </div>
                       )}
@@ -414,43 +442,34 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             </div>
           </div>
 
-          {/* Selected Date Tasks Panel */}
-          <div className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col h-full justify-between">
+          {/* Selected Date Agenda Panel matching Screenshot 4 */}
+          <div className="lg:col-span-4 p-4 sm:p-5 rounded-3xl bg-white dark:bg-[#1B1D2C] border border-[#ECE8F6] dark:border-slate-800 allspace-card flex flex-col justify-between min-h-[260px]">
             <div>
-              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5 mb-3">
-                <div>
-                  <h3 className="text-xs font-bold text-slate-900 dark:text-white">
-                    {formattedSelectedDate}
-                  </h3>
-                  <p className="text-[10px] text-slate-400">
-                    {selectedDateTasks.length}{' '}
-                    {selectedDateTasks.length === 1 ? 'task scheduled' : 'tasks scheduled'}
-                  </p>
+              <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#F1EEF9] dark:border-slate-800">
+                <div className="flex items-baseline gap-2.5">
+                  <span className="text-2xl font-extrabold text-[#18183A] dark:text-white tabular-nums">
+                    {selectedDayNum}
+                  </span>
+                  <span className="text-sm font-medium text-[#6E7187] dark:text-slate-400">
+                    {selectedWeekday}
+                  </span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => onOpenQuickAddForDate(selectedDate)}
-                  className="p-1 rounded-lg bg-[#3D75DE] text-white hover:bg-blue-600 transition-colors shadow-2xs cursor-pointer"
-                  title="Add Task for Date"
-                >
-                  <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-                </button>
+                <span className="text-xs font-semibold text-[#8D90A6] tabular-nums">
+                  {selectedDateTasks.length} {selectedDateTasks.length === 1 ? 'task' : 'tasks'}
+                </span>
               </div>
 
               {selectedDateTasks.length === 0 ? (
-                <div className="py-8 text-center space-y-2">
-                  <Clock className="w-6 h-6 text-slate-300 mx-auto" />
-                  <p className="text-xs text-slate-400">No tasks due on this date.</p>
-                  <button
-                    type="button"
-                    onClick={() => onOpenQuickAddForDate(selectedDate)}
-                    className="text-xs font-bold text-[#3D75DE] hover:underline cursor-pointer"
-                  >
-                    + Schedule a Task
-                  </button>
+                <div className="py-10 text-center space-y-2.5">
+                  <div className="w-11 h-11 rounded-2xl bg-[#F3F0FF] dark:bg-slate-800 text-[#8D90A6] flex items-center justify-center mx-auto">
+                    <CalendarCheck className="w-5 h-5" />
+                  </div>
+                  <p className="text-xs font-medium text-[#6E7187] dark:text-slate-400">
+                    Tap to add a task to this day.
+                  </p>
                 </div>
               ) : (
-                <div className="space-y-2 max-h-[420px] overflow-y-auto pr-1">
+                <div className="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
                   {selectedDateTasks.map((task) => (
                     <TaskCard
                       key={task.id}
@@ -467,13 +486,16 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
               )}
             </div>
 
+            {/* Floating Pill CTA matching Screenshot 4 ("Add on 7 Dec  +") */}
             <button
               type="button"
               onClick={() => onOpenQuickAddForDate(selectedDate)}
-              className="mt-3 w-full py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              className="mt-4 w-full py-3.5 px-5 rounded-full bg-[#FAF9FE] dark:bg-slate-800/80 hover:bg-[#EFEAFF] dark:hover:bg-[#6D4AFF]/20 border border-[#ECE8F6] dark:border-slate-700 text-sm font-bold text-[#18183A] dark:text-white flex items-center justify-between transition-all shadow-sm cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Add Task for {selectedDate}</span>
+              <span>
+                Add on {selectedDayNum} {selectedShortMonth}
+              </span>
+              <Plus className="w-5 h-5 text-[#6D4AFF] dark:text-[#A995FF] stroke-[2.5]" />
             </button>
           </div>
         </div>
@@ -481,33 +503,31 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
 
       {/* Mode 2: Week View */}
       {viewMode === 'week' && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2.5 animate-in fade-in">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 animate-in fade-in">
           {weekDays.map((day) => {
             const dayTasks = tasksByDate.get(day.dateStr) || [];
-            const isSelected = selectedDate === day.dateStr;
 
             return (
               <div
                 key={day.dateStr}
-                className={`p-2.5 rounded-2xl border flex flex-col justify-between min-h-[360px] transition-all ${
+                className={`p-3 rounded-3xl border flex flex-col justify-between min-h-[340px] transition-all allspace-card ${
                   day.isToday
-                    ? 'bg-blue-50/40 dark:bg-blue-950/20 border-blue-300 dark:border-blue-800 ring-1 ring-blue-400/30'
-                    : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
+                    ? 'bg-[#FAF8FF] dark:bg-[#6D4AFF]/10 border-[#6D4AFF]/50 ring-1 ring-[#6D4AFF]/25'
+                    : 'bg-white dark:bg-[#1B1D2C] border-[#ECE8F6] dark:border-slate-800'
                 }`}
               >
                 <div>
-                  {/* Header of Column */}
-                  <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2 mb-2">
+                  <div className="flex items-center justify-between border-b border-[#F1EEF9] dark:border-slate-800 pb-2 mb-2.5">
                     <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#8D90A6]">
                         {day.dayName}
                       </span>
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center gap-1 mt-0.5">
                         <span
-                          className={`text-sm font-bold ${
+                          className={`text-sm font-extrabold tabular-nums ${
                             day.isToday
-                              ? 'text-[#3D75DE] dark:text-blue-400 font-extrabold'
-                              : 'text-slate-800 dark:text-slate-200'
+                              ? 'px-2 py-0.5 rounded-lg bg-[#6D4AFF] text-white text-xs'
+                              : 'text-[#18183A] dark:text-slate-200'
                           }`}
                         >
                           {day.dayNumber}
@@ -518,17 +538,16 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onOpenQuickAddForDate(day.dateStr)}
-                      className="p-1 rounded-md text-slate-400 hover:text-[#3D75DE] hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                      className="p-1.5 rounded-xl text-[#6D4AFF] hover:bg-[#EFEAFF] dark:hover:bg-slate-800 transition-colors cursor-pointer"
                       title="Add task for this day"
                     >
                       <Plus className="w-3.5 h-3.5" />
                     </button>
                   </div>
 
-                  {/* Task list for this day */}
                   <div className="space-y-1.5 max-h-[380px] overflow-y-auto">
                     {dayTasks.length === 0 ? (
-                      <p className="text-[10px] text-slate-400 py-4 text-center">No tasks</p>
+                      <p className="text-[11px] text-[#8D90A6] py-4 text-center">No tasks</p>
                     ) : (
                       dayTasks.map((t) => {
                         const cat = categoryMap.get(t.categoryId);
@@ -536,20 +555,20 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                           <div
                             key={t.id}
                             onClick={() => onEditTask(t)}
-                            className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-100 dark:border-slate-800 hover:border-[#3D75DE] transition-all cursor-pointer space-y-1 shadow-2xs"
+                            className="p-2.5 rounded-2xl bg-[#F7F5FC] dark:bg-slate-800/80 border border-[#ECE8F6] dark:border-slate-800 hover:border-[#6D4AFF] transition-all cursor-pointer space-y-1"
                           >
                             <div className="flex items-center justify-between gap-1">
                               <span
                                 className="w-2 h-2 rounded-full shrink-0"
-                                style={{ backgroundColor: cat?.color || '#3D75DE' }}
+                                style={{ backgroundColor: cat?.color || '#6D4AFF' }}
                               />
                               {t.dueTime && (
-                                <span className="text-[9px] font-semibold text-slate-500">
+                                <span className="text-[9px] font-semibold text-[#6E7187] tabular-nums">
                                   {t.dueTime}
                                 </span>
                               )}
                             </div>
-                            <p className="text-[11px] font-semibold text-slate-800 dark:text-slate-200 line-clamp-2">
+                            <p className="text-[11px] font-semibold text-[#18183A] dark:text-slate-200 line-clamp-2">
                               {t.title}
                             </p>
                           </div>
@@ -562,7 +581,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onOpenQuickAddForDate(day.dateStr)}
-                  className="mt-2 w-full py-1 rounded-lg text-[10px] font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-center cursor-pointer"
+                  className="mt-2 w-full py-1.5 rounded-xl text-[11px] font-bold text-[#6D4AFF] hover:bg-[#EFEAFF] dark:hover:bg-slate-800 transition-colors text-center cursor-pointer"
                 >
                   + Add
                 </button>
@@ -574,13 +593,13 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
 
       {/* Mode 3: Day View */}
       {viewMode === 'day' && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs space-y-4 animate-in fade-in">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div className="p-4 sm:p-6 rounded-3xl bg-white dark:bg-[#1B1D2C] border border-[#ECE8F6] dark:border-slate-800 allspace-card space-y-4 animate-in fade-in">
+          <div className="flex items-center justify-between border-b border-[#F1EEF9] dark:border-slate-800 pb-3">
             <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+              <h3 className="text-sm font-extrabold text-[#18183A] dark:text-white">
                 Scheduled Tasks for {formattedSelectedDate}
               </h3>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-[#6E7187] dark:text-slate-400">
                 {selectedDateTasks.length} {selectedDateTasks.length === 1 ? 'task' : 'tasks'} planned
               </p>
             </div>
@@ -588,7 +607,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             <button
               type="button"
               onClick={() => onOpenQuickAddForDate(selectedDate)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#3D75DE] text-white text-xs font-bold shadow-xs hover:bg-blue-600 transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-[#6D4AFF] hover:bg-[#5B3CE8] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add Task</span>
@@ -596,13 +615,15 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
           </div>
 
           {selectedDateTasks.length === 0 ? (
-            <div className="py-12 text-center space-y-2">
-              <CalendarIcon className="w-8 h-8 text-slate-300 mx-auto" />
-              <p className="text-xs font-semibold text-slate-500">No tasks due on this day</p>
+            <div className="py-12 text-center space-y-2.5">
+              <div className="w-12 h-12 rounded-2xl bg-[#EFEAFF] dark:bg-[#6D4AFF]/20 text-[#6D4AFF] flex items-center justify-center mx-auto">
+                <CalendarIcon className="w-6 h-6" />
+              </div>
+              <p className="text-xs font-semibold text-[#6E7187]">No tasks due on this day</p>
               <button
                 type="button"
                 onClick={() => onOpenQuickAddForDate(selectedDate)}
-                className="text-xs font-bold text-[#3D75DE] hover:underline cursor-pointer"
+                className="text-xs font-bold text-[#6D4AFF] hover:underline cursor-pointer"
               >
                 + Schedule a task now
               </button>
@@ -626,7 +647,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
         </div>
       )}
 
-      {/* Mode 4: Timeline View (Time-blocking Hourly Planner) */}
+      {/* Mode 4: Timeline View */}
       {viewMode === 'timeline' && (
         <TimeBlockingPlanner
           tasks={tasks}
@@ -634,7 +655,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
           onToggleComplete={onToggleComplete}
           onEditTask={onEditTask}
           onDeleteTask={onDeleteTask}
-          onQuickAddForHour={(dStr, tStr) => onOpenQuickAddForDate(dStr)}
+          onQuickAddForHour={(dStr) => onOpenQuickAddForDate(dStr)}
           onOpenShareModal={onOpenShareModal}
           onUpdateTaskTime={onUpdateTaskTime}
         />

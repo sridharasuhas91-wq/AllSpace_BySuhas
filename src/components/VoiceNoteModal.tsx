@@ -54,7 +54,7 @@ export const VoiceNoteModal: React.FC<VoiceNoteModalProps> = ({
   const [copied, setCopied] = useState(false);
 
   // Recognition ref
-  const recognitionRef迷 = useRef<any>(null);
+  const recognitionRef = useRef<any>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const timerIntervalRef = useRef<any>(null);
@@ -74,16 +74,16 @@ export const VoiceNoteModal: React.FC<VoiceNoteModalProps> = ({
     }
   }, [isOpen]);
 
-  const cleanupRecording不易 = () => {
+  const cleanupRecording = () => {
     if (timerIntervalRef.current) {
       clearInterval(timerIntervalRef.current);
       timerIntervalRef.current = null;
     }
-    if (recognitionRef迷.current) {
+    if (recognitionRef.current) {
       try {
-        recognitionRef迷.current.stop();
+        recognitionRef.current.stop();
       } catch {}
-      recognitionRef迷.current = null;
+      recognitionRef.current = null;
     }
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
       mediaRecorderRef.current.stop();
@@ -95,8 +95,6 @@ export const VoiceNoteModal: React.FC<VoiceNoteModalProps> = ({
     setIsRecording(false);
     setRecordingSeconds(0);
   };
-
-  const cleanupRecording = cleanupRecording不易;
 
   const startRecording = async () => {
     setErrorMessage('');
@@ -134,7 +132,7 @@ export const VoiceNoteModal: React.FC<VoiceNoteModalProps> = ({
         };
 
         recognition.start();
-        recognitionRef迷.current = recognition;
+        recognitionRef.current = recognition;
         speechApiStarted = true;
       } catch (err) {
         console.warn('Could not start webkitSpeechRecognition:', err);
@@ -144,8 +142,8 @@ export const VoiceNoteModal: React.FC<VoiceNoteModalProps> = ({
     // 2. Also start MediaRecorder for reliable audio capture & server AI fallback
     try {
       if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-        const stream进 = await navigator.mediaDevices.getUserMedia({ audio: true });
-        streamRef.current = stream进;
+        const audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        streamRef.current = audioStream;
         audioChunksRef.current = [];
 
         let mimeType = 'audio/webm';
@@ -155,7 +153,7 @@ export const VoiceNoteModal: React.FC<VoiceNoteModalProps> = ({
         }
 
         const options = mimeType ? { mimeType } : undefined;
-        const mediaRecorder = new MediaRecorder(stream进, options);
+        const mediaRecorder = new MediaRecorder(audioStream, options);
         mediaRecorderRef.current = mediaRecorder;
 
         mediaRecorder.ondataavailable = (ev) => {
@@ -192,9 +190,9 @@ export const VoiceNoteModal: React.FC<VoiceNoteModalProps> = ({
   };
 
   const stopRecording = () => {
-    if (recognitionRef迷.current) {
+    if (recognitionRef.current) {
       try {
-        recognitionRef迷.current.stop();
+        recognitionRef.current.stop();
       } catch {}
     }
     if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
@@ -288,10 +286,10 @@ export const VoiceNoteModal: React.FC<VoiceNoteModalProps> = ({
       return;
     }
 
-    const finalTitle萃 = title.trim() || content.slice(0, 35) || 'Quick Voice Note';
+    const finalTitle = title.trim() || content.slice(0, 35) || 'Quick Voice Note';
     const newNote: Note = {
       id: `note-${Date.now()}`,
-      title: finalTitle萃,
+      title: finalTitle,
       content: content.trim(),
       color: selectedColor,
       pinned: false,
@@ -319,25 +317,25 @@ export const VoiceNoteModal: React.FC<VoiceNoteModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="w-full sm:max-w-lg bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200">
+      <div className="w-full sm:max-w-lg bg-white dark:bg-[#1B1D2C] rounded-t-3xl sm:rounded-3xl border border-[#ECE8F6] dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[#F0ECF9] dark:border-slate-800 bg-[#FAF9FE] dark:bg-[#1B1D2C]">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#EFEAFF] text-[#6D4AFF] dark:bg-[#6D4AFF]/20 dark:text-[#A592FF] flex items-center justify-center">
               <Mic className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <h3 className="text-sm font-bold text-[#18183A] dark:text-white flex items-center gap-2">
                 Quick Voice Note
                 {isRecording && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-500 text-white animate-pulse">
-                    <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-500 text-white animate-pulse tabular-nums">
+                    <span className="w-1.5 h-1.5 rounded-full bg-white" />
                     REC {recordingSeconds}s
                   </span>
                 )}
               </h3>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-[#8E92A8]">
                 {isRecording ? 'Listening live... speak naturally' : 'Voice transcribed to instant scratchpad'}
               </p>
             </div>
@@ -345,7 +343,7 @@ export const VoiceNoteModal: React.FC<VoiceNoteModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-xl hover:bg-[#F7F5FC] dark:hover:bg-slate-800"
           >
             <X className="w-4 h-4" />
           </button>
@@ -353,31 +351,31 @@ export const VoiceNoteModal: React.FC<VoiceNoteModalProps> = ({
 
         {/* Modal Body */}
         <div className="p-5 space-y-4 overflow-y-auto flex-1">
-          {/* Live Mic Animation Card */}
+          {/* Live Mic Card */}
           <div className={`p-4 rounded-2xl border transition-all ${
             isRecording
               ? 'bg-red-50/60 dark:bg-red-950/20 border-red-200 dark:border-red-900/50'
-              : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700'
+              : 'bg-[#F7F5FC] dark:bg-slate-800/50 border-[#ECE8F6] dark:border-slate-700'
           }`}>
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={isRecording ? stopRecording : startRecording}
-                  className={`w-12 h-12 rounded-2xl flex items-center justify-center font-bold text-white shadow-md active:scale-95 transition-all ${
+                  className={`w-12 h-12 rounded-2xl flex items-center justify-center font-bold text-white shadow-md active:scale-95 transition-all cursor-pointer ${
                     isRecording
                       ? 'bg-red-500 hover:bg-red-600 animate-pulse'
-                      : 'bg-[#3D75DE] hover:bg-[#3264c2]'
+                      : 'bg-[#6D4AFF] hover:bg-[#5B3CE8]'
                   }`}
                   title={isRecording ? 'Stop Recording' : 'Start Recording'}
                 >
                   {isRecording ? <Square className="w-5 h-5 fill-current" /> : <Mic className="w-5 h-5" />}
                 </button>
                 <div>
-                  <p className="text-xs font-bold text-slate-900 dark:text-white">
+                  <p className="text-xs font-bold text-[#18183A] dark:text-white">
                     {isRecording ? 'Tap to Stop & Finalize' : 'Tap to Start Dictating'}
                   </p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <p className="text-[11px] text-[#6E7187] dark:text-slate-400">
                     {isRecording ? `Recording audio (${recordingSeconds}s)...` : 'Audio transcribed in real-time'}
                   </p>
                 </div>
@@ -394,9 +392,9 @@ export const VoiceNoteModal: React.FC<VoiceNoteModalProps> = ({
             </div>
 
             {isTranscribing && (
-              <div className="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700/60 flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#3D75DE]" />
-                <span>Refining audio transcription with Gemini AI...</span>
+              <div className="mt-2.5 pt-2.5 border-t border-[#ECE8F6] dark:border-slate-700/60 flex items-center gap-2 text-xs text-[#6E7187] dark:text-slate-300">
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#6D4AFF]" />
+                <span>Refining audio transcription...</span>
               </div>
             )}
           </div>
@@ -409,7 +407,7 @@ export const VoiceNoteModal: React.FC<VoiceNoteModalProps> = ({
 
           {/* Title Field */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-xs font-bold text-[#18183A] dark:text-slate-300 mb-1">
               Note Title
             </label>
             <input
@@ -417,21 +415,21 @@ export const VoiceNoteModal: React.FC<VoiceNoteModalProps> = ({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Discuss Q3 Architecture or Quick memo"
-              className="w-full px-3.5 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#3D75DE]/30 focus:border-[#3D75DE]"
+              className="w-full px-3.5 py-2.5 text-xs rounded-2xl bg-[#F7F5FC] dark:bg-slate-800/80 border border-[#ECE8F6] dark:border-slate-700 text-[#18183A] dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#6D4AFF]/30 focus:border-[#6D4AFF]"
             />
           </div>
 
           {/* Content Field */}
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+              <label className="text-xs font-bold text-[#18183A] dark:text-slate-300">
                 Voice Note Content
               </label>
               <button
                 type="button"
                 onClick={handleCopyText}
                 disabled={!content}
-                className="text-[11px] font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 flex items-center gap-1 disabled:opacity-40"
+                className="text-[11px] font-medium text-[#6E7187] hover:text-[#18183A] dark:hover:text-slate-200 flex items-center gap-1 disabled:opacity-40"
               >
                 {copied ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
                 {copied ? 'Copied' : 'Copy'}
@@ -442,13 +440,13 @@ export const VoiceNoteModal: React.FC<VoiceNoteModalProps> = ({
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="Your spoken words will appear here in real-time as you talk..."
-              className="w-full p-3.5 text-xs rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#3D75DE]/30 focus:border-[#3D75DE] leading-relaxed resize-none"
+              className="w-full p-3.5 text-xs rounded-2xl bg-[#F7F5FC] dark:bg-slate-800/80 border border-[#ECE8F6] dark:border-slate-700 text-[#18183A] dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#6D4AFF]/30 focus:border-[#6D4AFF] leading-relaxed resize-none"
             />
           </div>
 
           {/* Tag Selector */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+            <label className="block text-xs font-bold text-[#18183A] dark:text-slate-300 mb-1.5">
               Tags
             </label>
             <div className="flex flex-wrap items-center gap-1.5 mb-2">
@@ -460,10 +458,10 @@ export const VoiceNoteModal: React.FC<VoiceNoteModalProps> = ({
                     key={tag}
                     type="button"
                     onClick={() => toggleTag(clean)}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all ${
+                    className={`px-2.5 py-1 rounded-xl text-[11px] font-medium transition-all cursor-pointer ${
                       isSelected
-                        ? 'bg-[#3D75DE] text-white font-semibold shadow-2xs'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                        ? 'bg-[#6D4AFF] text-white font-semibold shadow-2xs'
+                        : 'bg-[#F7F5FC] dark:bg-slate-800 text-[#6E7187] dark:text-slate-300 hover:bg-[#EFEAFF] dark:hover:bg-slate-700'
                     }`}
                   >
                     {tag}
@@ -477,12 +475,12 @@ export const VoiceNoteModal: React.FC<VoiceNoteModalProps> = ({
                 value={customTagInput}
                 onChange={(e) => setCustomTagInput(e.target.value)}
                 placeholder="Add custom tag (e.g. Brainstorm)"
-                className="flex-1 px-3 py-1.5 text-xs rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400"
+                className="flex-1 px-3 py-1.5 text-xs rounded-xl bg-[#F7F5FC] dark:bg-slate-800 border border-[#ECE8F6] dark:border-slate-700 text-[#18183A] dark:text-white placeholder-slate-400"
               />
               <button
                 type="submit"
                 disabled={!customTagInput.trim()}
-                className="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-300 dark:hover:bg-slate-600 disabled:opacity-40"
+                className="px-3 py-1.5 rounded-xl bg-[#EFEAFF] dark:bg-slate-700 text-[#6D4AFF] dark:text-slate-200 text-xs font-semibold hover:bg-[#E2DAFF] dark:hover:bg-slate-600 disabled:opacity-40"
               >
                 + Add
               </button>
@@ -491,7 +489,7 @@ export const VoiceNoteModal: React.FC<VoiceNoteModalProps> = ({
 
           {/* Color Selector */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+            <label className="block text-xs font-bold text-[#18183A] dark:text-slate-300 mb-1.5">
               Card Color Accent
             </label>
             <div className="flex items-center gap-2">
@@ -500,9 +498,9 @@ export const VoiceNoteModal: React.FC<VoiceNoteModalProps> = ({
                   key={c.key}
                   type="button"
                   onClick={() => setSelectedColor(c.key)}
-                  className={`w-6 h-6 rounded-full border-2 transition-all ${c.bg} ${
+                  className={`w-6 h-6 rounded-full border-2 transition-all cursor-pointer ${c.bg} ${
                     selectedColor === c.key
-                      ? 'ring-2 ring-[#3D75DE] ring-offset-2 scale-110'
+                      ? 'ring-2 ring-[#6D4AFF] ring-offset-2 scale-110'
                       : 'opacity-70 hover:opacity-100'
                   }`}
                   title={c.label}
@@ -513,11 +511,11 @@ export const VoiceNoteModal: React.FC<VoiceNoteModalProps> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="px-5 py-3.5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex flex-col sm:flex-row items-center justify-between gap-2.5">
+        <div className="px-5 py-3.5 border-t border-[#F0ECF9] dark:border-slate-800 bg-[#FAF9FE] dark:bg-[#1B1D2C] flex flex-col sm:flex-row items-center justify-between gap-2.5">
           <button
             type="button"
             onClick={onClose}
-            className="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+            className="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-medium text-[#6E7187] hover:text-[#18183A] dark:text-slate-400 dark:hover:text-slate-200"
           >
             Cancel
           </button>
@@ -528,7 +526,7 @@ export const VoiceNoteModal: React.FC<VoiceNoteModalProps> = ({
                 type="button"
                 onClick={handleSaveAndConvert}
                 disabled={!content.trim() && !title.trim()}
-                className="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all disabled:opacity-40"
+                className="flex-1 sm:flex-initial px-3.5 py-2 rounded-2xl bg-[#EFEAFF] dark:bg-slate-800 hover:bg-[#E2DAFF] dark:hover:bg-slate-700 text-[#6D4AFF] dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all disabled:opacity-40 cursor-pointer"
               >
                 <span>Save & Make Task</span>
                 <ArrowRight className="w-3 h-3" />
@@ -539,7 +537,7 @@ export const VoiceNoteModal: React.FC<VoiceNoteModalProps> = ({
               type="button"
               onClick={handleSave}
               disabled={!content.trim() && !title.trim()}
-              className="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-[#3D75DE] hover:bg-[#3264c2] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-2xs active:scale-95 transition-all disabled:opacity-40"
+              className="flex-1 sm:flex-initial px-4 py-2 rounded-2xl bg-[#6D4AFF] hover:bg-[#5B3CE8] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-2xs active:scale-95 transition-all disabled:opacity-40 cursor-pointer"
             >
               <Check className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>Save Note</span>

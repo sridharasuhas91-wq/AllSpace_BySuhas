@@ -6,16 +6,6 @@ import {
   Trash2,
   Tag,
   Check,
-  Briefcase,
-  User,
-  Flame,
-  Heart,
-  CreditCard,
-  BookOpen,
-  ShoppingBag,
-  Code,
-  Zap,
-  Layers,
   Settings,
 } from 'lucide-react';
 import { Category, Task, CategoriesViewMode } from '../types';
@@ -43,7 +33,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
   const [editingCategoryId, setEditingCategoryId] = useState<string | null>(null);
 
   const [name, setName] = useState('');
-  const [color, setColor] = useState('#3D75DE');
+  const [color, setColor] = useState('#6D4AFF');
   const [icon, setIcon] = useState('Briefcase');
   const [createdBanner, setCreatedBanner] = useState(false);
 
@@ -54,11 +44,11 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
   }, [initialMode]);
 
   const presetColors = [
-    '#3D75DE', // Primary Brand Blue
+    '#6D4AFF', // Primary Electric Indigo
     '#10B981', // Emerald
     '#EF4444', // Red
     '#F59E0B', // Amber
-    '#8B5CF6', // Purple
+    '#3B82F6', // Blue
     '#EC4899', // Pink
     '#06B6D4', // Cyan
     '#64748B', // Slate
@@ -100,37 +90,37 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
 
   return (
     <div className="space-y-4 animate-in fade-in duration-200">
-      {/* Header with Sub-tabs: All Categories | Create Category | Manage Categories */}
-      <div className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#3D75DE] flex items-center justify-center font-bold">
-            <FolderOpen className="w-4 h-4" />
+      {/* Header with Sub-tabs */}
+      <div className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-[#1B1D2C] border border-[#ECE8F6] dark:border-slate-800 allspace-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-[#EFEAFF] dark:bg-[#6D4AFF]/20 text-[#6D4AFF] flex items-center justify-center font-bold shrink-0">
+            <FolderOpen className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <h2 className="text-base sm:text-lg font-extrabold text-[#18183A] dark:text-white flex items-center gap-2">
               <span>Categories</span>
-              <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-[#3D75DE]/10 text-[#3D75DE] dark:bg-[#3D75DE]/20 dark:text-blue-400">
+              <span className="text-[11px] px-2.5 py-0.5 rounded-full font-bold bg-[#EFEAFF] text-[#6D4AFF] dark:bg-[#6D4AFF]/20 dark:text-[#A592FF] tabular-nums">
                 {categories.length}
               </span>
             </h2>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-[#6E7187] dark:text-slate-400">
               Organize your tasks, goals, and streams with custom colored tags.
             </p>
           </div>
         </div>
 
         {/* 3 Sub-View Navigation Tabs */}
-        <div className="flex items-center p-0.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 self-start sm:self-auto">
+        <div className="flex items-center p-1 rounded-2xl bg-[#F7F5FC] dark:bg-slate-800 border border-[#ECE8F6] dark:border-slate-700 self-start sm:self-auto">
           <button
             type="button"
             onClick={() => {
               setActiveTab('all');
               setEditingCategoryId(null);
             }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeTab === 'all'
-                ? 'bg-white dark:bg-slate-700 text-[#3D75DE] dark:text-blue-400 shadow-2xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                ? 'bg-white dark:bg-[#1B1D2C] text-[#6D4AFF] dark:text-[#A592FF] shadow-2xs'
+                : 'text-[#6E7187] dark:text-slate-400 hover:text-[#18183A] dark:hover:text-slate-200'
             }`}
           >
             All Categories
@@ -142,10 +132,10 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
               setEditingCategoryId(null);
               setName('');
             }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
               activeTab === 'create'
-                ? 'bg-white dark:bg-slate-700 text-[#3D75DE] dark:text-blue-400 shadow-2xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                ? 'bg-white dark:bg-[#1B1D2C] text-[#6D4AFF] dark:text-[#A592FF] shadow-2xs'
+                : 'text-[#6E7187] dark:text-slate-400 hover:text-[#18183A] dark:hover:text-slate-200'
             }`}
           >
             <Plus className="w-3 h-3 stroke-[2.5]" />
@@ -154,10 +144,10 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('manage')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
               activeTab === 'manage'
-                ? 'bg-white dark:bg-slate-700 text-[#3D75DE] dark:text-blue-400 shadow-2xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                ? 'bg-white dark:bg-[#1B1D2C] text-[#6D4AFF] dark:text-[#A592FF] shadow-2xs'
+                : 'text-[#6E7187] dark:text-slate-400 hover:text-[#18183A] dark:hover:text-slate-200'
             }`}
           >
             <Settings className="w-3 h-3" />
@@ -167,7 +157,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
       </div>
 
       {createdBanner && (
-        <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-2 animate-in zoom-in-95">
+        <div className="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-2 animate-in zoom-in-95">
           <Check className="w-3.5 h-3.5" />
           <span>Category saved successfully!</span>
         </div>
@@ -177,19 +167,19 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
       {activeTab === 'create' && (
         <form
           onSubmit={handleSave}
-          className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs space-y-4 animate-in fade-in"
+          className="p-5 rounded-3xl bg-white dark:bg-[#1B1D2C] border border-[#ECE8F6] dark:border-slate-800 allspace-card space-y-4 animate-in fade-in"
         >
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-              <Plus className="w-3.5 h-3.5 text-[#3D75DE]" />
+          <div className="flex items-center justify-between border-b border-[#F0ECF9] dark:border-slate-800 pb-2.5">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#18183A] dark:text-slate-200 flex items-center gap-1.5">
+              <Plus className="w-3.5 h-3.5 text-[#6D4AFF]" />
               <span>Create New Category</span>
             </h3>
-            <span className="text-[10px] text-slate-400">Custom label and color</span>
+            <span className="text-[11px] text-[#8E92A8]">Custom label and color</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-xs font-semibold text-[#6E7187] dark:text-slate-300 mb-1.5">
                 Category Name <span className="text-red-500">*</span>
               </label>
               <input
@@ -199,12 +189,12 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Side Hustle, Personal Finance, Study"
-                className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#3D75DE]"
+                className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F7F5FC] dark:bg-slate-800 text-[#18183A] dark:text-white border border-[#ECE8F6] dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#6D4AFF]/30 focus:border-[#6D4AFF]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-xs font-semibold text-[#6E7187] dark:text-slate-300 mb-1.5">
                 Accent Color
               </label>
               <div className="flex items-center gap-2 flex-wrap">
@@ -224,10 +214,10 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
           </div>
 
           {/* Live Preview of Badge */}
-          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 flex items-center justify-between">
+          <div className="p-3.5 rounded-2xl bg-[#F7F5FC] dark:bg-slate-800/60 border border-[#ECE8F6] dark:border-slate-800 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="text-[11px] text-slate-500 font-medium">Badge Preview:</span>
-              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold text-white shadow-2xs" style={{ backgroundColor: color }}>
+              <span className="text-[11px] text-[#6E7187] font-medium">Badge Preview:</span>
+              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-bold text-white shadow-2xs" style={{ backgroundColor: color }}>
                 <Tag className="w-3 h-3" />
                 <span>{name.trim() || 'New Category'}</span>
               </div>
@@ -236,7 +226,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
             <button
               type="submit"
               disabled={!name.trim()}
-              className="px-4 py-1.5 rounded-xl bg-[#3D75DE] hover:bg-blue-600 disabled:opacity-50 text-white text-xs font-bold shadow-xs active:scale-95 transition-all cursor-pointer"
+              className="px-4 py-2 rounded-2xl bg-[#6D4AFF] hover:bg-[#5B3CE8] disabled:opacity-50 text-white text-xs font-bold shadow-xs active:scale-95 transition-all cursor-pointer"
             >
               Save Category
             </button>
@@ -246,23 +236,23 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
 
       {/* Mode 2: Manage Categories Tab */}
       {activeTab === 'manage' && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs space-y-4 animate-in fade-in">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-              <Settings className="w-3.5 h-3.5 text-[#3D75DE]" />
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1D2C] border border-[#ECE8F6] dark:border-slate-800 allspace-card space-y-4 animate-in fade-in">
+          <div className="flex items-center justify-between border-b border-[#F0ECF9] dark:border-slate-800 pb-2.5">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#18183A] dark:text-slate-200 flex items-center gap-1.5">
+              <Settings className="w-3.5 h-3.5 text-[#6D4AFF]" />
               <span>Manage & Edit Categories</span>
             </h3>
-            <span className="text-[10px] text-slate-400">Rename, change colors, or remove</span>
+            <span className="text-[11px] text-[#8E92A8]">Rename, change colors, or remove</span>
           </div>
 
           {editingCategoryId && (
-            <form onSubmit={handleSave} className="p-3.5 rounded-xl bg-blue-50/60 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 space-y-3">
+            <form onSubmit={handleSave} className="p-4 rounded-2xl bg-[#EFEAFF]/70 dark:bg-[#6D4AFF]/15 border border-[#E0D7FF] dark:border-[#6D4AFF]/30 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-blue-900 dark:text-blue-200">Editing Category</span>
+                <span className="text-xs font-bold text-[#6D4AFF] dark:text-[#A592FF]">Editing Category</span>
                 <button
                   type="button"
                   onClick={() => setEditingCategoryId(null)}
-                  className="text-[11px] text-slate-500 hover:text-slate-700"
+                  className="text-[11px] text-[#6E7187] hover:text-[#18183A]"
                 >
                   Cancel
                 </button>
@@ -273,7 +263,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#3D75DE]"
+                  className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 text-[#18183A] dark:text-white border border-[#ECE8F6] dark:border-slate-700 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#6D4AFF]"
                 />
                 <div className="flex items-center gap-2">
                   {presetColors.map((c) => (
@@ -289,7 +279,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                   ))}
                   <button
                     type="submit"
-                    className="ml-auto px-3 py-1.5 rounded-lg bg-[#3D75DE] text-white text-xs font-bold cursor-pointer"
+                    className="ml-auto px-3.5 py-1.5 rounded-xl bg-[#6D4AFF] hover:bg-[#5B3CE8] text-white text-xs font-bold cursor-pointer"
                   >
                     Save
                   </button>
@@ -298,20 +288,20 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
             </form>
           )}
 
-          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+          <div className="divide-y divide-[#F0ECF9] dark:divide-slate-800">
             {categories.map((cat) => {
               const catTasks = tasks.filter((t) => t.categoryId === cat.id);
               return (
-                <div key={cat.id} className="py-2.5 flex items-center justify-between gap-3">
+                <div key={cat.id} className="py-3 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span
                       className="w-3.5 h-3.5 rounded-full shrink-0"
                       style={{ backgroundColor: cat.color }}
                     />
-                    <span className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">
+                    <span className="text-xs font-bold text-[#18183A] dark:text-slate-200 truncate">
                       {cat.name}
                     </span>
-                    <span className="text-[10px] text-slate-400">
+                    <span className="text-[11px] text-[#8E92A8] tabular-nums">
                       ({catTasks.length} {catTasks.length === 1 ? 'task' : 'tasks'})
                     </span>
                   </div>
@@ -320,7 +310,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                     <button
                       type="button"
                       onClick={() => handleStartEdit(cat)}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-[#3D75DE] hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                      className="p-1.5 rounded-xl text-slate-400 hover:text-[#6D4AFF] hover:bg-[#EFEAFF] dark:hover:bg-slate-800 transition-colors cursor-pointer"
                       title="Edit Category"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
@@ -329,7 +319,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                       <button
                         type="button"
                         onClick={() => onDeleteCategory(cat.id)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors cursor-pointer"
+                        className="p-1.5 rounded-xl text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors cursor-pointer"
                         title="Delete Category"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -354,22 +344,22 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
             return (
               <div
                 key={cat.id}
-                className="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs hover:border-[#3D75DE]/40 transition-all flex flex-col justify-between"
+                className="p-4 rounded-3xl bg-white dark:bg-[#1B1D2C] border border-[#ECE8F6] dark:border-slate-800 allspace-card hover:border-[#6D4AFF]/40 transition-all flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 min-w-0">
+                    <div className="flex items-center gap-2.5 min-w-0">
                       <div
-                        className="w-6 h-6 rounded-lg flex items-center justify-center text-white font-bold shrink-0 shadow-2xs"
+                        className="w-8 h-8 rounded-xl flex items-center justify-center text-white font-bold shrink-0 shadow-2xs"
                         style={{ backgroundColor: cat.color }}
                       >
-                        <Tag className="w-3 h-3" />
+                        <Tag className="w-3.5 h-3.5" />
                       </div>
                       <div className="min-w-0">
-                        <h3 className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                        <h3 className="text-xs font-bold text-[#18183A] dark:text-white truncate">
                           {cat.name}
                         </h3>
-                        <p className="text-[10px] text-slate-400">
+                        <p className="text-[10px] text-[#8E92A8] tabular-nums">
                           {catTasks.length} {catTasks.length === 1 ? 'task' : 'tasks'}
                         </p>
                       </div>
@@ -378,20 +368,20 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                     <div className="flex items-center gap-0.5 shrink-0">
                       <button
                         onClick={() => handleStartEdit(cat)}
-                        className="p-1 rounded-md text-slate-400 hover:text-[#3D75DE] hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-[#6D4AFF] hover:bg-[#EFEAFF] dark:hover:bg-slate-800 transition-colors cursor-pointer"
                         title="Edit Category"
                       >
-                        <Edit2 className="w-3 h-3" />
+                        <Edit2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </div>
 
                   {/* Progress Mini Bar */}
-                  <div className="mt-2.5 flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400 mb-1">
+                  <div className="mt-3 flex items-center justify-between text-[10px] text-[#6E7187] dark:text-slate-400 mb-1 tabular-nums">
                     <span>{pendingCount} pending</span>
                     <span>{completedCount} done</span>
                   </div>
-                  <div className="h-1 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div className="h-1.5 w-full bg-[#F0ECF9] dark:bg-slate-800 rounded-full overflow-hidden">
                     <div
                       className="h-full rounded-full transition-all duration-300"
                       style={{
@@ -404,7 +394,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
 
                 <button
                   onClick={() => onFilterByCategory(cat.id)}
-                  className="mt-2.5 w-full py-1 rounded-lg bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-[10px] font-bold text-slate-700 dark:text-slate-300 text-center transition-colors cursor-pointer"
+                  className="mt-3 w-full py-1.5 rounded-xl bg-[#F7F5FC] dark:bg-slate-800 hover:bg-[#EFEAFF] dark:hover:bg-slate-700 text-[11px] font-bold text-[#6D4AFF] dark:text-slate-300 text-center transition-colors cursor-pointer"
                 >
                   View Tasks &rarr;
                 </button>

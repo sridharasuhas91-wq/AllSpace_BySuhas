@@ -1,18 +1,11 @@
 import React, { useState } from 'react';
 import {
   Check,
-  RotateCcw,
   Trash2,
   Edit3,
-  Calendar,
-  Clock,
-  Flame,
-  MoreHorizontal,
   Copy,
-  ChevronDown,
-  ChevronUp,
 } from 'lucide-react';
-import { Category, Priority, Task } from '../types';
+import { Category, Task } from '../types';
 
 interface TactileTaskRowProps {
   task: Task;
@@ -34,42 +27,31 @@ export const TactileTaskRow: React.FC<TactileTaskRowProps> = ({
   onToggleSubtask,
 }) => {
   const [showSubtasks, setShowSubtasks] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
 
   const isCompleted = task.status === 'completed';
-  const categoryName = category?.name || 'GENERAL';
+  const categoryName = category?.name || 'General';
 
-  // Format time or status tag on the right (e.g., "09:00", "13:30", "DONE", "19:00")
   const timeOrStatusTag = React.useMemo(() => {
-    if (isCompleted) {
-      return 'DONE';
-    }
-    if (task.dueTime) {
-      return task.dueTime;
-    }
-    if (task.isRolledOver) {
-      return 'ROLLED';
-    }
+    if (isCompleted) return 'DONE';
+    if (task.dueTime) return task.dueTime;
+    if (task.isRolledOver) return 'ROLLED';
     const todayStr = new Date().toISOString().split('T')[0];
-    if (task.dueDate === todayStr) {
-      return 'TODAY';
-    }
+    if (task.dueDate === todayStr) return 'TODAY';
     return task.dueDate ? task.dueDate.slice(5) : '--:--';
   }, [isCompleted, task.dueTime, task.isRolledOver, task.dueDate]);
 
-  const priorityLabel = task.priority ? `PRIORITY ${task.priority.toUpperCase()}` : 'PRIORITY MED';
+  const priorityLabel = task.priority ? `${task.priority.toUpperCase()}` : 'MEDIUM';
 
   return (
     <div
       id={`task-row-${task.id}`}
-      className={`group relative border-b border-slate-100 dark:border-slate-800/80 transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/40 ${
-        isCompleted ? 'opacity-60 bg-slate-50/40 dark:bg-slate-900/30' : ''
+      className={`group relative transition-colors hover:bg-[#FAF8FF] dark:hover:bg-slate-800/40 ${
+        isCompleted ? 'opacity-60 bg-[#FAF9FE] dark:bg-slate-900/30' : ''
       }`}
     >
-      <div className="py-3.5 px-3 sm:px-4 flex items-center justify-between gap-3">
-        {/* Left: Custom Square Checkbox + Title + Subtitle */}
+      <div className="py-3.5 px-4 sm:px-5 flex items-center justify-between gap-3">
+        {/* Left: Checkbox + Title + Quiet Inline Metadata */}
         <div className="flex items-center gap-3.5 min-w-0 flex-1">
-          {/* Custom Square Checkbox matching screenshot */}
           <button
             type="button"
             id={`btn-complete-row-${task.id}`}
@@ -77,46 +59,42 @@ export const TactileTaskRow: React.FC<TactileTaskRowProps> = ({
               e.stopPropagation();
               onToggleComplete(task);
             }}
-            className={`w-4 h-4 rounded-[3px] border flex items-center justify-center shrink-0 transition-all ${
+            className={`w-5 h-5 rounded-lg border-2 flex items-center justify-center shrink-0 transition-all cursor-pointer ${
               isCompleted
-                ? 'bg-emerald-600 border-emerald-600 text-white'
-                : 'border-slate-300 dark:border-slate-600 group-hover:border-emerald-500 hover:border-emerald-600 bg-white dark:bg-slate-900'
+                ? 'bg-[#6D4AFF] border-[#6D4AFF] text-white'
+                : 'border-[#CFC9E8] dark:border-slate-600 group-hover:border-[#6D4AFF] bg-white dark:bg-slate-900'
             }`}
             title={isCompleted ? 'Mark Pending' : 'Mark Complete'}
           >
             {isCompleted && <Check className="w-3 h-3 stroke-[3]" />}
-            {!isCompleted && (
-              <span className="w-1.5 h-1.5 rounded-[1px] bg-emerald-500 opacity-0 group-hover:opacity-100 transition-opacity" />
-            )}
           </button>
 
-          {/* Title & Metadata */}
           <div
             className="min-w-0 flex-1 cursor-pointer select-none"
             onClick={() => onEditTask(task)}
           >
             <div className="flex items-center gap-2">
               <h4
-                className={`text-sm font-semibold tracking-tight truncate ${
+                className={`text-sm font-bold tracking-tight truncate ${
                   isCompleted
-                    ? 'line-through text-slate-400 dark:text-slate-500'
-                    : 'text-slate-900 dark:text-white'
+                    ? 'line-through text-[#8D90A6] dark:text-slate-500'
+                    : 'text-[#18183A] dark:text-white'
                 }`}
               >
                 {task.title}
               </h4>
 
               {task.isRolledOver && !isCompleted && (
-                <span className="px-1.5 py-0.2 text-[9px] font-bold uppercase rounded bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-400 shrink-0">
+                <span className="px-1.5 py-0.5 text-[9px] font-extrabold uppercase rounded-md bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400 shrink-0">
                   Rolled
                 </span>
               )}
             </div>
 
-            <div className="flex items-center gap-2 mt-0.5 text-[10px] text-slate-400 dark:text-slate-500 uppercase tracking-wider font-semibold">
+            <div className="flex items-center gap-1.5 mt-0.5 text-[11px] text-[#6E7187] dark:text-slate-400 font-medium">
               <span>{categoryName}</span>
               <span>·</span>
-              <span>{priorityLabel}</span>
+              <span className="text-[10px] font-bold tracking-wide">{priorityLabel}</span>
               {task.subtasks?.length > 0 && (
                 <>
                   <span>·</span>
@@ -126,9 +104,9 @@ export const TactileTaskRow: React.FC<TactileTaskRowProps> = ({
                       e.stopPropagation();
                       setShowSubtasks((prev) => !prev);
                     }}
-                    className="hover:text-slate-700 dark:hover:text-slate-300"
+                    className="hover:text-[#6D4AFF] dark:hover:text-[#A995FF] font-semibold tabular-nums cursor-pointer"
                   >
-                    {task.subtasks.filter((s) => s.completed).length}/{task.subtasks.length} SUBTASKS
+                    {task.subtasks.filter((s) => s.completed).length}/{task.subtasks.length} steps
                   </button>
                 </>
               )}
@@ -136,14 +114,13 @@ export const TactileTaskRow: React.FC<TactileTaskRowProps> = ({
           </div>
         </div>
 
-        {/* Right: Time / Status Tag + Hover Action Buttons */}
+        {/* Right: Time / Status + Hover Actions */}
         <div className="flex items-center gap-2 shrink-0">
-          {/* Quick Hover Actions */}
           <div className="hidden group-hover:flex items-center gap-1">
             <button
               type="button"
               onClick={() => onEditTask(task)}
-              className="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors"
+              className="p-1.5 rounded-lg text-[#8D90A6] hover:text-[#6D4AFF] hover:bg-[#EFEAFF] dark:hover:bg-slate-800 transition-colors cursor-pointer"
               title="Edit Task"
             >
               <Edit3 className="w-3.5 h-3.5" />
@@ -152,7 +129,7 @@ export const TactileTaskRow: React.FC<TactileTaskRowProps> = ({
               <button
                 type="button"
                 onClick={() => onDuplicateTask(task)}
-                className="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors"
+                className="p-1.5 rounded-lg text-[#8D90A6] hover:text-[#6D4AFF] hover:bg-[#EFEAFF] dark:hover:bg-slate-800 transition-colors cursor-pointer"
                 title="Duplicate Task"
               >
                 <Copy className="w-3.5 h-3.5" />
@@ -162,7 +139,7 @@ export const TactileTaskRow: React.FC<TactileTaskRowProps> = ({
               <button
                 type="button"
                 onClick={() => onDeleteTask(task.id)}
-                className="p-1 rounded text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
+                className="p-1.5 rounded-lg text-[#8D90A6] hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors cursor-pointer"
                 title="Delete Task"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -170,14 +147,13 @@ export const TactileTaskRow: React.FC<TactileTaskRowProps> = ({
             )}
           </div>
 
-          {/* Time or Status Pill matching screenshot */}
           <span
-            className={`text-xs tabular-nums font-semibold px-2 py-0.5 rounded ${
+            className={`text-xs tabular-nums font-bold px-2.5 py-1 rounded-xl ${
               isCompleted
                 ? 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40'
                 : task.isRolledOver
-                ? 'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40'
-                : 'text-slate-500 dark:text-slate-400'
+                ? 'text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40'
+                : 'text-[#6D4AFF] dark:text-[#A995FF] bg-[#EFEAFF]/80 dark:bg-[#6D4AFF]/15'
             }`}
           >
             {timeOrStatusTag}
@@ -185,25 +161,25 @@ export const TactileTaskRow: React.FC<TactileTaskRowProps> = ({
         </div>
       </div>
 
-      {/* Expandable Subtasks Checklist if any */}
+      {/* Expandable Subtasks Checklist */}
       {showSubtasks && task.subtasks?.length > 0 && (
-        <div className="pb-3 px-10 space-y-1.5 animate-in fade-in duration-100">
+        <div className="pb-3 px-12 space-y-1.5 animate-in fade-in duration-100">
           {task.subtasks.map((st) => (
             <div
               key={st.id}
               onClick={() => onToggleSubtask?.(task, st.id)}
-              className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 cursor-pointer select-none py-0.5 hover:text-slate-900 dark:hover:text-white"
+              className="flex items-center gap-2 text-xs text-[#6E7187] dark:text-slate-400 cursor-pointer select-none py-0.5 hover:text-[#18183A] dark:hover:text-white"
             >
               <div
-                className={`w-3.5 h-3.5 rounded-[2px] border flex items-center justify-center ${
+                className={`w-3.5 h-3.5 rounded border flex items-center justify-center ${
                   st.completed
-                    ? 'bg-emerald-600 border-emerald-600 text-white'
-                    : 'border-slate-300 dark:border-slate-600'
+                    ? 'bg-[#6D4AFF] border-[#6D4AFF] text-white'
+                    : 'border-[#CFC9E8] dark:border-slate-600'
                 }`}
               >
                 {st.completed && <Check className="w-2.5 h-2.5 stroke-[3]" />}
               </div>
-              <span className={st.completed ? 'line-through text-slate-400' : ''}>
+              <span className={st.completed ? 'line-through text-[#8D90A6]' : ''}>
                 {st.title}
               </span>
             </div>

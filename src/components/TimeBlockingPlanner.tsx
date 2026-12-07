@@ -7,19 +7,15 @@ import {
   Plus,
   CheckCircle2,
   Circle,
-  Flame,
+  Flag,
   Briefcase,
   User,
   Heart,
   CreditCard,
   BookOpen,
-  Folder,
-  ArrowRight,
-  Sparkles,
   Zap,
   Coffee,
   Share2,
-  Printer,
   Check,
   CalendarCheck,
 } from 'lucide-react';
@@ -41,7 +37,7 @@ interface TimeBlockingPlannerProps {
 const CATEGORY_ICONS: Record<string, React.ReactNode> = {
   Briefcase: <Briefcase className="w-3.5 h-3.5" />,
   User: <User className="w-3.5 h-3.5" />,
-  Flame: <Flame className="w-3.5 h-3.5" />,
+  Flag: <Flag className="w-3.5 h-3.5" />,
   Heart: <Heart className="w-3.5 h-3.5" />,
   CreditCard: <CreditCard className="w-3.5 h-3.5" />,
   BookOpen: <BookOpen className="w-3.5 h-3.5" />,
@@ -167,28 +163,28 @@ export const TimeBlockingPlanner: React.FC<TimeBlockingPlannerProps> = ({
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* Top Header & Day Navigation Toolbar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#ECE8F6] dark:border-slate-800">
         <div>
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-[#3D75DE]/10 text-[#3D75DE] flex items-center justify-center">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-2xl bg-[#EFEAFF] dark:bg-[#6D4AFF]/20 text-[#6D4AFF] flex items-center justify-center">
               <Clock className="w-4 h-4" />
             </div>
-            <h1 className="text-xl font-bold text-slate-900 dark:text-white">
+            <h1 className="text-xl font-extrabold text-[#18183A] dark:text-white">
               Time-Blocking Day Planner
             </h1>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs text-[#6E7187] dark:text-slate-400 mt-1">
             Visual hourly timeline to plan focused work sessions and eliminate multitasking.
           </p>
         </div>
 
         {/* Date Selector & Share Actions */}
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-1 shadow-2xs">
+          <div className="flex items-center bg-white dark:bg-[#1B1D2C] border border-[#ECE8F6] dark:border-slate-800 rounded-2xl p-1 shadow-2xs">
             <button
               type="button"
               onClick={handlePrevDay}
-              className="p-1.5 text-slate-500 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="p-1.5 text-slate-500 hover:text-[#18183A] dark:hover:text-white rounded-xl hover:bg-[#F7F5FC] dark:hover:bg-slate-800"
               title="Previous Day"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -196,10 +192,10 @@ export const TimeBlockingPlanner: React.FC<TimeBlockingPlannerProps> = ({
             <button
               type="button"
               onClick={handleToday}
-              className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all ${
+              className={`px-3 py-1 text-xs font-bold rounded-xl transition-all cursor-pointer ${
                 isToday
-                  ? 'bg-[#3D75DE] text-white shadow-2xs'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  ? 'bg-[#6D4AFF] text-white shadow-2xs'
+                  : 'text-[#6E7187] dark:text-slate-300 hover:bg-[#F7F5FC] dark:hover:bg-slate-800'
               }`}
             >
               Today
@@ -207,7 +203,7 @@ export const TimeBlockingPlanner: React.FC<TimeBlockingPlannerProps> = ({
             <button
               type="button"
               onClick={handleNextDay}
-              className="p-1.5 text-slate-500 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="p-1.5 text-slate-500 hover:text-[#18183A] dark:hover:text-white rounded-xl hover:bg-[#F7F5FC] dark:hover:bg-slate-800"
               title="Next Day"
             >
               <ChevronRight className="w-4 h-4" />
@@ -218,17 +214,17 @@ export const TimeBlockingPlanner: React.FC<TimeBlockingPlannerProps> = ({
             type="date"
             value={selectedDate}
             onChange={(e) => setSelectedDate(e.target.value)}
-            className="px-3 py-1.5 text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-700 dark:text-slate-200 shadow-2xs"
+            className="px-3 py-1.5 text-xs font-medium bg-white dark:bg-[#1B1D2C] border border-[#ECE8F6] dark:border-slate-800 rounded-2xl text-[#18183A] dark:text-slate-200 shadow-2xs"
           />
 
           {onOpenShareModal && (
             <button
               type="button"
               onClick={() => onOpenShareModal(selectedDate, dateTasks)}
-              className="px-3 py-1.5 text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-xl shadow-2xs flex items-center gap-1.5 transition-all"
+              className="px-3 py-1.5 text-xs font-semibold bg-white dark:bg-[#1B1D2C] border border-[#ECE8F6] dark:border-slate-800 hover:bg-[#F7F5FC] dark:hover:bg-slate-800 text-[#18183A] dark:text-slate-200 rounded-2xl shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer"
               title="Share or Print Timeline"
             >
-              <Share2 className="w-3.5 h-3.5" />
+              <Share2 className="w-3.5 h-3.5 text-[#6D4AFF]" />
               <span>Export / Print</span>
             </button>
           )}
@@ -236,19 +232,19 @@ export const TimeBlockingPlanner: React.FC<TimeBlockingPlannerProps> = ({
       </div>
 
       {/* Day Overview Banner */}
-      <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-[#1B1D2C] border border-[#ECE8F6] dark:border-slate-800 allspace-card flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#3D75DE] to-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-xs">
+          <div className="w-11 h-11 rounded-2xl bg-[#6D4AFF] text-white flex items-center justify-center font-bold text-lg shadow-xs tabular-nums">
             {new Date(selectedDate + 'T00:00:00').getDate()}
           </div>
           <div>
-            <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+            <h2 className="text-sm font-bold text-[#18183A] dark:text-white">
               {formattedDateTitle}
             </h2>
-            <div className="flex items-center gap-2 mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+            <div className="flex items-center gap-2 mt-0.5 text-xs text-[#6E7187] dark:text-slate-400 tabular-nums">
               <span>{totalCount} tasks total</span>
               <span>•</span>
-              <span className="text-[#3D75DE] font-semibold">{scheduledCount} time-blocked</span>
+              <span className="text-[#6D4AFF] font-semibold">{scheduledCount} time-blocked</span>
               <span>•</span>
               <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{completedCount} completed</span>
             </div>
@@ -258,11 +254,11 @@ export const TimeBlockingPlanner: React.FC<TimeBlockingPlannerProps> = ({
         {/* Progress Bar & Rate */}
         <div className="flex items-center gap-3 md:w-64">
           <div className="flex-1">
-            <div className="flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">
+            <div className="flex items-center justify-between text-[11px] font-medium text-[#6E7187] dark:text-slate-400 mb-1">
               <span>Day Completion</span>
-              <span className="font-bold text-slate-900 dark:text-white">{progressPercent}%</span>
+              <span className="font-bold text-[#18183A] dark:text-white tabular-nums">{progressPercent}%</span>
             </div>
-            <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div className="w-full h-2 rounded-full bg-[#F0ECF9] dark:bg-slate-800 overflow-hidden">
               <div
                 className="h-full bg-emerald-500 rounded-full transition-all duration-500"
                 style={{ width: `${progressPercent}%` }}
@@ -276,12 +272,12 @@ export const TimeBlockingPlanner: React.FC<TimeBlockingPlannerProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Hourly Timeline (Columns 1-8) */}
         <div className="lg:col-span-8 space-y-3">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs overflow-hidden p-4 sm:p-5">
-            <div className="flex items-center justify-between pb-3 mb-2 border-b border-slate-100 dark:border-slate-800">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+          <div className="bg-white dark:bg-[#1B1D2C] rounded-3xl border border-[#ECE8F6] dark:border-slate-800 allspace-card overflow-hidden p-4 sm:p-5">
+            <div className="flex items-center justify-between pb-3 mb-2 border-b border-[#F0ECF9] dark:border-slate-800">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#8E92A8]">
                 Timeline Slots (06:00 – 23:00)
               </span>
-              <span className="text-[11px] text-slate-400">
+              <span className="text-[11px] text-[#8E92A8]">
                 Click any slot to schedule a task
               </span>
             </div>
@@ -296,12 +292,12 @@ export const TimeBlockingPlanner: React.FC<TimeBlockingPlannerProps> = ({
                 return (
                   <div
                     key={hour}
-                    className={`relative rounded-xl transition-all border p-2.5 sm:p-3 flex flex-col sm:flex-row sm:items-start gap-2.5 ${
+                    className={`relative rounded-2xl transition-all border p-2.5 sm:p-3 flex flex-col sm:flex-row sm:items-start gap-2.5 ${
                       isCurrent
-                        ? 'bg-blue-50/40 dark:bg-blue-950/20 border-[#3D75DE]/40 ring-1 ring-[#3D75DE]/30'
+                        ? 'bg-[#EFEAFF]/50 dark:bg-[#6D4AFF]/15 border-[#6D4AFF]/40 ring-1 ring-[#6D4AFF]/25'
                         : isPast
-                        ? 'bg-slate-50/30 dark:bg-slate-900/40 border-slate-100 dark:border-slate-800/80 opacity-80'
-                        : 'bg-white dark:bg-slate-900/80 border-slate-100 dark:border-slate-800/80 hover:border-slate-200 dark:hover:border-slate-700'
+                        ? 'bg-[#FAF9FE] dark:bg-slate-900/40 border-[#F0ECF9] dark:border-slate-800/80 opacity-80'
+                        : 'bg-white dark:bg-[#1B1D2C]/80 border-[#ECE8F6] dark:border-slate-800/80 hover:border-[#CFC9E8] dark:hover:border-slate-700'
                     }`}
                   >
                     {/* Current Minute Line Indicator inside active hour */}
@@ -322,16 +318,16 @@ export const TimeBlockingPlanner: React.FC<TimeBlockingPlannerProps> = ({
 
                     {/* Time Label Column */}
                     <div className="sm:w-20 shrink-0 flex items-center sm:flex-col sm:items-start justify-between sm:justify-start">
-                      <span className={`text-xs font-bold ${
+                      <span className={`text-xs font-bold tabular-nums ${
                         isCurrent
-                          ? 'text-[#3D75DE]'
+                          ? 'text-[#6D4AFF]'
                           : isPast
                           ? 'text-slate-400'
-                          : 'text-slate-700 dark:text-slate-300'
+                          : 'text-[#18183A] dark:text-slate-300'
                       }`}>
                         {formatHourLabel(hour)}
                       </span>
-                      <span className="text-[10px] text-slate-400">
+                      <span className="text-[10px] text-[#8E92A8]">
                         60m block
                       </span>
                     </div>
@@ -350,8 +346,8 @@ export const TimeBlockingPlanner: React.FC<TimeBlockingPlannerProps> = ({
                               key={task.id}
                               className={`p-2.5 rounded-xl border transition-all flex items-center justify-between gap-3 ${
                                 isDone
-                                  ? 'bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800 opacity-60'
-                                  : 'bg-white dark:bg-slate-800 border-slate-200/90 dark:border-slate-700 shadow-2xs hover:shadow-xs'
+                                  ? 'bg-[#FAF9FE] dark:bg-slate-800/40 border-[#ECE8F6] dark:border-slate-800 opacity-60'
+                                  : 'bg-white dark:bg-slate-800 border-[#ECE8F6] dark:border-slate-700 shadow-2xs hover:shadow-xs'
                               }`}
                             >
                               <div className="flex items-center gap-2.5 min-w-0">
@@ -370,10 +366,10 @@ export const TimeBlockingPlanner: React.FC<TimeBlockingPlannerProps> = ({
                                 <div className="min-w-0">
                                   <p
                                     onClick={() => onEditTask(task)}
-                                    className={`text-xs font-semibold cursor-pointer truncate hover:text-[#3D75DE] transition-colors ${
+                                    className={`text-xs font-semibold cursor-pointer truncate hover:text-[#6D4AFF] transition-colors ${
                                       isDone
                                         ? 'line-through text-slate-400 dark:text-slate-500'
-                                        : 'text-slate-900 dark:text-white'
+                                        : 'text-[#18183A] dark:text-white'
                                     }`}
                                   >
                                     {task.title}
@@ -390,13 +386,13 @@ export const TimeBlockingPlanner: React.FC<TimeBlockingPlannerProps> = ({
                                         {category.name}
                                       </span>
                                     )}
-                                    {task.priority === 'urgent' && (
+                                    {task.priority === 'high' && (
                                       <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-red-100 dark:bg-red-950/60 text-red-600 dark:text-red-400">
-                                        Urgent
+                                        High
                                       </span>
                                     )}
                                     {subtaskTotal > 0 && (
-                                      <span className="text-[10px] text-slate-400">
+                                      <span className="text-[10px] text-[#8E92A8]">
                                         {subtaskDone}/{subtaskTotal} subtasks
                                       </span>
                                     )}
@@ -407,7 +403,7 @@ export const TimeBlockingPlanner: React.FC<TimeBlockingPlannerProps> = ({
                               <button
                                 type="button"
                                 onClick={() => onEditTask(task)}
-                                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-medium"
+                                className="p-1 rounded-lg text-slate-400 hover:text-[#6D4AFF] dark:hover:text-slate-200 text-xs font-medium"
                               >
                                 Edit
                               </button>
@@ -415,15 +411,15 @@ export const TimeBlockingPlanner: React.FC<TimeBlockingPlannerProps> = ({
                           );
                         })
                       ) : (
-                        <div className="flex items-center justify-between py-1 px-2 rounded-lg bg-slate-50/50 dark:bg-slate-800/20 border border-dashed border-slate-200 dark:border-slate-800">
-                          <div className="flex items-center gap-1.5 text-xs text-slate-400">
-                            <Coffee className="w-3.5 h-3.5 text-slate-400" />
+                        <div className="flex items-center justify-between py-1.5 px-2.5 rounded-xl bg-[#FAF9FE] dark:bg-slate-800/20 border border-dashed border-[#ECE8F6] dark:border-slate-800">
+                          <div className="flex items-center gap-1.5 text-xs text-[#8E92A8]">
+                            <Coffee className="w-3.5 h-3.5 text-[#8E92A8]" />
                             <span>Free Time Window</span>
                           </div>
                           <button
                             type="button"
                             onClick={() => onQuickAddForHour(selectedDate, timeString)}
-                            className="text-[11px] font-semibold text-[#3D75DE] hover:text-[#3264c2] flex items-center gap-1 transition-colors"
+                            className="text-[11px] font-semibold text-[#6D4AFF] hover:text-[#5B3CE8] flex items-center gap-1 transition-colors cursor-pointer"
                           >
                             <Plus className="w-3 h-3" />
                             <span>Add Task</span>
@@ -440,28 +436,28 @@ export const TimeBlockingPlanner: React.FC<TimeBlockingPlannerProps> = ({
 
         {/* Right Drawer: Unscheduled Today Tasks (Columns 9-12) */}
         <div className="lg:col-span-4 space-y-4">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs p-4 sm:p-5">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+          <div className="bg-white dark:bg-[#1B1D2C] rounded-3xl border border-[#ECE8F6] dark:border-slate-800 allspace-card p-5">
+            <div className="flex items-center justify-between pb-3 border-b border-[#F0ECF9] dark:border-slate-800">
               <div className="flex items-center gap-2">
-                <CalendarCheck className="w-4 h-4 text-[#3D75DE]" />
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+                <CalendarCheck className="w-4 h-4 text-[#6D4AFF]" />
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#18183A] dark:text-white">
                   Unscheduled ({unscheduledTasks.length})
                 </h3>
               </div>
-              <span className="text-[11px] text-slate-400">
+              <span className="text-[11px] text-[#8E92A8]">
                 Today's backlog
               </span>
             </div>
 
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-2.5 mb-3 leading-relaxed">
+            <p className="text-xs text-[#6E7187] dark:text-slate-400 mt-2.5 mb-3 leading-relaxed">
               Assign these tasks to a specific hour block in your timeline to commit your focus.
             </p>
 
             <div className="space-y-2 max-h-[480px] overflow-y-auto pr-1">
               {unscheduledTasks.length === 0 ? (
-                <div className="p-6 text-center rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-800 text-xs text-slate-400 space-y-1">
+                <div className="p-6 text-center rounded-2xl bg-[#F7F5FC] dark:bg-slate-800/40 border border-[#ECE8F6] dark:border-slate-800 text-xs text-[#8E92A8] space-y-1">
                   <Check className="w-5 h-5 mx-auto text-emerald-500 mb-1" />
-                  <p className="font-semibold text-slate-700 dark:text-slate-200">All tasks scheduled!</p>
+                  <p className="font-semibold text-[#18183A] dark:text-slate-200">All tasks scheduled!</p>
                   <p className="text-[11px]">Every task for today has an assigned time block.</p>
                 </div>
               ) : (
@@ -470,11 +466,11 @@ export const TimeBlockingPlanner: React.FC<TimeBlockingPlannerProps> = ({
                   return (
                     <div
                       key={task.id}
-                      className="p-3 rounded-xl bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 hover:border-slate-300 transition-all space-y-2"
+                      className="p-3 rounded-2xl bg-[#FAF9FE] dark:bg-slate-800/60 border border-[#ECE8F6] dark:border-slate-700 hover:border-[#6D4AFF]/40 transition-all space-y-2"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                          <p className="text-xs font-semibold text-[#18183A] dark:text-white truncate">
                             {task.title}
                           </p>
                           {cat && (
@@ -489,15 +485,15 @@ export const TimeBlockingPlanner: React.FC<TimeBlockingPlannerProps> = ({
                       </div>
 
                       {/* Quick Slot Buttons */}
-                      <div className="pt-2 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between gap-1">
-                        <span className="text-[10px] text-slate-400 font-medium">Slot to:</span>
+                      <div className="pt-2 border-t border-[#F0ECF9] dark:border-slate-700/60 flex items-center justify-between gap-1">
+                        <span className="text-[10px] text-[#8E92A8] font-medium">Slot to:</span>
                         <div className="flex items-center gap-1">
                           {[9, 11, 14, 16, 19].map((slotHour) => (
                             <button
                               key={slotHour}
                               type="button"
                               onClick={() => handleAssignTaskToHour(task, slotHour)}
-                              className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-[#3D75DE] hover:text-white transition-colors"
+                              className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-white dark:bg-slate-700 border border-[#ECE8F6] dark:border-slate-600 text-[#18183A] dark:text-slate-200 hover:bg-[#6D4AFF] hover:text-white transition-colors cursor-pointer"
                               title={`Schedule at ${formatHourLabel(slotHour)}`}
                             >
                               {slotHour > 12 ? `${slotHour - 12}p` : `${slotHour}a`}
@@ -506,7 +502,7 @@ export const TimeBlockingPlanner: React.FC<TimeBlockingPlannerProps> = ({
                           <button
                             type="button"
                             onClick={() => onEditTask(task)}
-                            className="px-1.5 py-0.5 text-[10px] font-semibold text-[#3D75DE] hover:underline"
+                            className="px-1.5 py-0.5 text-[10px] font-semibold text-[#6D4AFF] hover:underline cursor-pointer"
                           >
                             Custom
                           </button>
@@ -520,12 +516,12 @@ export const TimeBlockingPlanner: React.FC<TimeBlockingPlannerProps> = ({
           </div>
 
           {/* Productivity Tip Box */}
-          <div className="p-4 rounded-2xl bg-gradient-to-br from-indigo-50 to-blue-50 dark:from-slate-800/70 dark:to-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 text-xs space-y-1.5">
-            <div className="flex items-center gap-1.5 font-bold text-indigo-900 dark:text-indigo-300">
+          <div className="p-4 rounded-3xl bg-[#EFEAFF]/70 dark:bg-[#6D4AFF]/15 border border-[#E0D7FF] dark:border-[#6D4AFF]/30 text-xs space-y-1.5">
+            <div className="flex items-center gap-1.5 font-bold text-[#6D4AFF] dark:text-[#A592FF]">
               <Zap className="w-4 h-4 text-amber-500" />
               <span>Time-Blocking Rule</span>
             </div>
-            <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p className="text-[11px] text-[#6E7187] dark:text-slate-300 leading-relaxed">
               Schedule your most intellectually demanding task in your morning 9:00 AM – 11:00 AM block when cognitive willpower is highest.
             </p>
           </div>

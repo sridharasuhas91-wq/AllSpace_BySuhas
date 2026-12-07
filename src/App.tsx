@@ -172,7 +172,6 @@ export default function App() {
   const [taskModalOpen, setTaskModalOpen] = useState(false);
   const [taskToEdit, setTaskToEdit] = useState<Task | null>(null);
   const [draftTask, setDraftTask] = useState<Partial<Task> | null>(null);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // In-app alert banners & tracking
   const [activeAlerts, setActiveAlerts] = useState<ActiveAlert[]>([]);
@@ -212,7 +211,6 @@ export default function App() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setTaskModalOpen(false);
-        setMobileMenuOpen(false);
       }
     };
 
@@ -246,13 +244,6 @@ export default function App() {
     handleUpdateCurrentProfile({
       ...currentProfile,
       soundEnabled: !currentProfile.soundEnabled,
-    });
-  };
-
-  const handleChangeTimeZone = (tz: string) => {
-    handleUpdateCurrentProfile({
-      ...currentProfile,
-      timeZone: tz,
     });
   };
 
@@ -530,9 +521,9 @@ export default function App() {
   // Loading splash while checking auth state
   if (authLoading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-white dark:bg-[#191C22] text-slate-900 dark:text-white">
-        <Loader2 className="w-8 h-8 text-[#3D75DE] animate-spin mb-3" />
-        <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#F7F5FC] dark:bg-[#13141F] text-[#18183A] dark:text-white">
+        <Loader2 className="w-8 h-8 text-[#6D4AFF] animate-spin mb-3" />
+        <p className="text-xs font-semibold text-[#6E7187] dark:text-slate-400">
           Connecting to AllSpace Cloud...
         </p>
       </div>
@@ -552,7 +543,23 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAFBFA] dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors pb-24 overflow-x-hidden w-full max-w-full">
+    <div className="relative min-h-screen flex flex-col bg-[#F7F5FC] dark:bg-[#13141F] text-[#18183A] dark:text-slate-100 transition-colors pb-24 overflow-x-hidden w-full max-w-full">
+      {/* Subtle Ambient Lavender Wave Backdrop */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
+        <div className="absolute -top-36 right-[-8%] w-[26rem] h-[26rem] rounded-full bg-[#E8E1FF]/55 dark:bg-[#6D4AFF]/10 blur-3xl" />
+        <div className="absolute bottom-0 left-[-6%] w-[24rem] h-[24rem] rounded-full bg-[#EDE7FF]/60 dark:bg-[#6D4AFF]/8 blur-3xl" />
+        <svg
+          className="absolute bottom-0 left-0 right-0 w-full h-40 text-[#EAE3FF]/60 dark:text-[#6D4AFF]/5"
+          viewBox="0 0 1440 320"
+          preserveAspectRatio="none"
+        >
+          <path
+            fill="currentColor"
+            d="M0,224L80,208C160,192,320,160,480,170.7C640,181,800,235,960,240C1120,245,1280,203,1360,181.3L1440,160L1440,320L0,320Z"
+          />
+        </svg>
+      </div>
+
       {/* 1. Sleek Minimalist Header */}
       <Header
         currentProfile={currentProfile}
@@ -566,13 +573,11 @@ export default function App() {
         notesCount={notes.length}
         onToggleTheme={handleToggleTheme}
         onToggleSound={handleToggleSound}
-        onChangeTimeZone={handleChangeTimeZone}
         onOpenQuickAdd={() => {
           setTaskToEdit(null);
           setDraftTask(null);
           setTaskModalOpen(true);
         }}
-        onOpenMobileMenu={() => setMobileMenuOpen(true)}
         onNavigateToDashboard={() => setActiveView('dashboard')}
         onNavigateToProfile={() => setActiveView('profile')}
         onOpenAuthModal={() => setAuthModalOpen(true)}
@@ -585,23 +590,23 @@ export default function App() {
           {activeAlerts.map((alert) => (
             <div
               key={alert.id}
-              className="p-3.5 rounded-2xl bg-white dark:bg-[#232730] border-2 border-emerald-500 shadow-2xl flex items-center justify-between gap-3 animate-in slide-in-from-bottom-4"
+              className="p-3.5 rounded-2xl bg-white dark:bg-[#1B1D2C] border-2 border-emerald-500 shadow-2xl flex items-center justify-between gap-3 animate-in slide-in-from-bottom-4"
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <button
                   type="button"
                   onClick={() => soundFx.playTaskReminderAlarm(true)}
                   title="Replay reminder alarm sound"
-                  className="w-8 h-8 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shrink-0 shadow-sm transition-transform active:scale-90"
+                  className="w-8 h-8 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shrink-0 shadow-sm transition-transform active:scale-90 cursor-pointer"
                 >
                   <Bell className="w-4 h-4 animate-bounce" />
                 </button>
                 <div className="truncate">
-                  <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                  <p className="text-xs font-bold text-[#18183A] dark:text-white truncate">
                     {alert.taskTitle}
                   </p>
-                  <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold">
-                    ⏰ Time Alert: {alert.timeStr}
+                  <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold tabular-nums">
+                    Time Alert: {alert.timeStr}
                   </p>
                 </div>
               </div>
@@ -612,7 +617,7 @@ export default function App() {
                     if (task) handleToggleTaskComplete(task);
                     setActiveAlerts((prev) => prev.filter((a) => a.id !== alert.id));
                   }}
-                  className="px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-bold text-[10px] hover:bg-emerald-100"
+                  className="px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-bold text-[10px] hover:bg-emerald-100 cursor-pointer"
                 >
                   Done
                 </button>
@@ -620,7 +625,7 @@ export default function App() {
                   onClick={() =>
                     setActiveAlerts((prev) => prev.filter((a) => a.id !== alert.id))
                   }
-                  className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
                   title="Dismiss alert"
                 >
                   <X className="w-4 h-4" />
@@ -632,7 +637,7 @@ export default function App() {
       )}
 
       {/* 2. Main Content Area */}
-      <div className="flex-1 flex max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 gap-6 lg:gap-8">
+      <div className="relative z-10 flex-1 flex max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 gap-6 lg:gap-8">
         {/* Navigation Sidebar (Collapsible & Mobile Drawer) */}
         <Sidebar
           activeView={activeView}
@@ -655,8 +660,6 @@ export default function App() {
             setDraftTask(null);
             setTaskModalOpen(true);
           }}
-          isOpenMobile={mobileMenuOpen}
-          onCloseMobile={() => setMobileMenuOpen(false)}
           onLogout={handleLogout}
         />
 
@@ -683,6 +686,11 @@ export default function App() {
               onDuplicateTask={handleDuplicateTask}
               onToggleSubtask={handleToggleSubtask}
               onAddTask={(newTask) => handleSaveTask(newTask)}
+              onOpenTaskModal={() => {
+                setTaskToEdit(null);
+                setDraftTask(null);
+                setTaskModalOpen(true);
+              }}
               onOpenVoiceTaskModal={() => setVoiceTaskModalOpen(true)}
               onOpenQuickVoiceNote={() => setVoiceNoteModalOpen(true)}
               userId={currentProfile.id}
@@ -797,26 +805,40 @@ export default function App() {
             />
           )}
 
-          {/* Unified Account Hub (Profile & Settings) */}
+          {/* Unified Account & More Hub (Profile & Settings) */}
           {(activeView === 'account' || activeView === 'profile' || activeView === 'settings') && (
             <AccountView
               currentProfile={currentProfile}
               currentUser={currentUser}
+              tasks={tasks}
+              notes={notes}
+              categories={categories}
               onUpdateCurrentProfile={handleUpdateCurrentProfile}
               onToggleTheme={handleToggleTheme}
               onToggleSound={handleToggleSound}
               onReloadAllData={handleReloadAll}
               onOpenAuthModal={() => setAuthModalOpen(true)}
+              onSelectView={(v) => {
+                setActiveView(v);
+                setFilterOptions((prev) => ({ ...prev, status: 'all', categoryId: 'all' }));
+              }}
               onLogout={handleLogout}
               onNavigateToVault={() => setActiveView('vault')}
-              initialTab={activeView === 'settings' ? 'settings' : 'profile'}
+              onNavigateToCategories={() => setActiveView('categories')}
+              onNavigateToPlanner={() => setActiveView('calendar')}
+              initialTab={activeView === 'profile' ? 'profile' : 'settings'}
             />
           )}
         </main>
       </div>
 
-      {/* 3. Floating Bottom Action Dock (Voice Note + New Task) */}
+      {/* 3. Responsive Action Dock / Mobile Bottom Tab Bar */}
       <BottomDock
+        activeView={activeView}
+        onSelectView={(v) => {
+          setActiveView(v);
+          setFilterOptions((prev) => ({ ...prev, status: 'all', categoryId: 'all' }));
+        }}
         onOpenQuickAdd={() => {
           setTaskToEdit(null);
           setDraftTask(null);
@@ -838,6 +860,10 @@ export default function App() {
         categories={categories}
         userId={currentProfile.id}
         onSaveTask={handleSaveTask}
+        onOpenVoiceInput={() => {
+          setTaskModalOpen(false);
+          setVoiceTaskModalOpen(true);
+        }}
       />
 
       {/* 5. Voice AI Task Modal */}

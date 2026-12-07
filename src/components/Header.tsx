@@ -1,25 +1,14 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  Bell,
   Volume2,
   VolumeX,
   Sun,
   Moon,
-  AlertCircle,
-  Menu,
-  Clock,
-  Flame,
-  StickyNote,
-  Calendar,
-  ChevronDown,
   User as UserIcon,
   Settings,
   LogOut,
-  FolderOpen,
-  CheckCircle2,
 } from 'lucide-react';
 import { ActiveView, UserProfile } from '../types';
-import { NotificationService } from '../utils/notifications';
 import { LiveClock } from './LiveClock';
 import { User } from 'firebase/auth';
 
@@ -32,9 +21,7 @@ interface HeaderProps {
   notesCount?: number;
   onToggleTheme: () => void;
   onToggleSound: () => void;
-  onChangeTimeZone?: (tz: string) => void;
   onOpenQuickAdd: () => void;
-  onOpenMobileMenu?: () => void;
   onNavigateToDashboard?: () => void;
   onNavigateToProfile: () => void;
   onOpenAuthModal: () => void;
@@ -43,38 +30,18 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({
   currentProfile,
-  currentUser,
-  activeView,
   onSelectView,
-  pendingTasksCount = 0,
-  notesCount = 0,
   onToggleTheme,
   onToggleSound,
-  onChangeTimeZone,
-  onOpenQuickAdd,
-  onOpenMobileMenu,
   onNavigateToDashboard,
   onNavigateToProfile,
-  onOpenAuthModal,
   onLogout,
 }) => {
-  const [notifPermission, setNotifPermission] = useState<NotificationPermission>(
-    NotificationService.getPermissionStatus()
-  );
-  const [navDropdownOpen, setNavDropdownOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
-
-  const navDropdownRef = useRef<HTMLDivElement>(null);
   const profileDropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (
-        navDropdownRef.current &&
-        !navDropdownRef.current.contains(event.target as Node)
-      ) {
-        setNavDropdownOpen(false);
-      }
       if (
         profileDropdownRef.current &&
         !profileDropdownRef.current.contains(event.target as Node)
@@ -86,19 +53,8 @@ export const Header: React.FC<HeaderProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const handleRequestNotif = async () => {
-    const perm = await NotificationService.requestPermission();
-    setNotifPermission(perm);
-    if (perm === 'granted') {
-      NotificationService.sendNotification('Notifications Activated', {
-        body: 'AllSpace will alert you when tasks are scheduled!',
-      });
-    }
-  };
-
   const isDark = currentProfile.theme === 'dark';
 
-  // Calculate initials (e.g. Suhas Sridhara -> SS)
   const initials =
     currentProfile.name
       .split(' ')
@@ -108,59 +64,43 @@ export const Header: React.FC<HeaderProps> = ({
       .toUpperCase() || 'SS';
 
   return (
-    <header className="sticky top-0 z-30 w-full border-b transition-colors bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-slate-200/80 dark:border-slate-800">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
-        {/* Left side: Brand Title Link & Mobile Drawer Icon */}
-        <div className="flex items-center gap-2 shrink-0">
-          {onOpenMobileMenu && (
-            <button
-              id="btn-mobile-menu"
-              onClick={onOpenMobileMenu}
-              className="md:hidden p-1.5 -ml-1 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-              aria-label="Open Navigation Menu"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
-          )}
-
-          {/* Hyperlinked AllSpace pointing to Dashboard */}
+    <header className="sticky top-0 z-30 w-full max-w-full border-b transition-colors bg-white/85 dark:bg-[#1B1D2C]/85 backdrop-blur-xl border-[#ECE8F6] dark:border-slate-800/80">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 h-15 sm:h-16 flex items-center justify-between gap-2 min-w-0">
+        {/* Left side: Stacked Brand Logo + App Name Below */}
+        <div className="flex items-center shrink-0">
           <button
             id="brand-allspace-link"
             type="button"
             onClick={onNavigateToDashboard || onNavigateToProfile}
-            className="flex items-center gap-2.5 select-none group text-left cursor-pointer transition-transform active:scale-95"
+            className="flex flex-col items-center justify-center gap-0.5 select-none group cursor-pointer transition-transform active:scale-95 py-1"
             title="Go to Dashboard"
           >
             <img
               src="/logo.svg"
               alt="AllSpace Logo"
-              className="w-7 h-7 rounded-lg object-contain shadow-2xs group-hover:scale-105 transition-transform"
+              className="w-6 h-6 sm:w-7 sm:h-7 rounded-xl object-contain shadow-2xs group-hover:scale-105 transition-transform"
             />
-            <span className="font-bold text-slate-900 dark:text-white tracking-tight text-base sm:text-lg group-hover:text-[#007AFF] dark:group-hover:text-[#0A84FF] transition-colors">
+            <span className="font-extrabold text-[#18183A] dark:text-white tracking-tight text-[10px] sm:text-[11px] leading-none group-hover:text-[#6D4AFF] dark:group-hover:text-[#A995FF] transition-colors">
               AllSpace
             </span>
           </button>
         </div>
 
-        {/* Center: Live Digital Clock & Timezone Selector */}
-        <div className="flex items-center gap-1.5 sm:gap-3">
-          <LiveClock
-            userTimeZone={currentProfile.timeZone}
-            onChangeTimeZone={onChangeTimeZone}
-          />
+        {/* Center: Live Digital Clock (device timezone, no seconds) */}
+        <div className="flex items-center justify-center min-w-0">
+          <LiveClock timeFormat={currentProfile.timeFormat || '12h'} />
         </div>
 
-        {/* Right side controls */}
+        {/* Right side controls (bounded neatly within viewport) */}
         <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-          {/* Audio Sound Toggle */}
           <button
             id="btn-toggle-sound"
             type="button"
             onClick={onToggleSound}
-            className={`p-1.5 rounded-xl transition-all cursor-pointer ${
+            className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center transition-all cursor-pointer shrink-0 ${
               currentProfile.soundEnabled
-                ? 'text-[#007AFF] bg-blue-50 dark:bg-blue-950/60 dark:text-[#0A84FF]'
-                : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                ? 'text-[#6D4AFF] bg-[#EFEAFF] dark:bg-[#6D4AFF]/20 dark:text-[#A995FF]'
+                : 'text-[#8D90A6] hover:text-[#18183A] dark:hover:text-slate-300 hover:bg-[#F7F5FC] dark:hover:bg-slate-800'
             }`}
             title={
               currentProfile.soundEnabled
@@ -169,33 +109,32 @@ export const Header: React.FC<HeaderProps> = ({
             }
           >
             {currentProfile.soundEnabled ? (
-              <Volume2 className="w-4 h-4 text-[#007AFF] dark:text-[#0A84FF]" />
+              <Volume2 className="w-4 h-4" />
             ) : (
               <VolumeX className="w-4 h-4" />
             )}
           </button>
 
-          {/* Light / Dark Mode Toggle */}
           <button
             id="btn-toggle-theme"
             type="button"
             onClick={onToggleTheme}
-            className="p-1.5 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center text-[#6E7187] dark:text-slate-400 hover:bg-[#EFEAFF]/70 dark:hover:bg-slate-800 transition-all cursor-pointer shrink-0"
             title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
           >
             {isDark ? (
               <Sun className="w-4 h-4 text-amber-400" />
             ) : (
-              <Moon className="w-4 h-4 text-slate-600" />
+              <Moon className="w-4 h-4 text-[#18183A]" />
             )}
           </button>
 
-          {/* User Account Avatar with Dropdown for Profile & Settings */}
-          <div className="relative ml-1" ref={profileDropdownRef}>
+          {/* User Account Avatar with Dropdown */}
+          <div className="relative shrink-0" ref={profileDropdownRef}>
             <button
               id="btn-profile-header"
               onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-              className="w-7 h-7 sm:w-8 sm:h-8 rounded-full overflow-hidden border border-slate-300 dark:border-slate-700 hover:border-[#3D75DE] dark:hover:border-blue-400 flex items-center justify-center font-bold text-[10px] sm:text-xs text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 transition-all shrink-0 cursor-pointer shadow-2xs"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-2xl overflow-hidden border border-[#E5E2F3] dark:border-slate-700 hover:border-[#6D4AFF] dark:hover:border-[#A995FF] flex items-center justify-center font-bold text-xs text-[#6D4AFF] dark:text-[#A995FF] bg-[#EFEAFF] dark:bg-slate-800 transition-all shrink-0 cursor-pointer shadow-2xs"
               title={`${currentProfile.name} · Account`}
             >
               {currentProfile.avatarUrl ? (
@@ -210,27 +149,27 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
 
             {profileDropdownOpen && (
-              <div className="absolute right-0 mt-2 w-48 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl py-1.5 z-50 animate-in fade-in zoom-in-95">
-                <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800">
-                  <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
+              <div className="absolute right-0 mt-2 w-52 rounded-2xl bg-white dark:bg-[#1B1D2C] border border-[#ECE8F6] dark:border-slate-800 shadow-xl py-1.5 z-50 animate-in fade-in zoom-in-95">
+                <div className="px-3.5 py-2.5 border-b border-[#F1EEF9] dark:border-slate-800">
+                  <p className="text-xs font-bold text-[#18183A] dark:text-white truncate">
                     {currentProfile.name}
                   </p>
-                  <p className="text-[10px] text-slate-400 truncate">
+                  <p className="text-[11px] text-[#6E7187] dark:text-slate-400 truncate mt-0.5">
                     {currentProfile.email || 'Personal Account'}
                   </p>
                 </div>
 
-                <div className="py-1">
+                <div className="py-1 px-1">
                   <button
                     type="button"
                     onClick={() => {
                       onSelectView('profile');
                       setProfileDropdownOpen(false);
                     }}
-                    className="w-full px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2 transition-colors cursor-pointer"
+                    className="w-full px-2.5 py-2 rounded-xl text-xs font-semibold text-[#18183A] dark:text-slate-300 hover:bg-[#EFEAFF]/70 dark:hover:bg-slate-800 flex items-center gap-2.5 transition-colors cursor-pointer"
                   >
-                    <UserIcon className="w-3.5 h-3.5 text-[#3D75DE]" />
-                    <span>Profile</span>
+                    <UserIcon className="w-3.5 h-3.5 text-[#6D4AFF]" />
+                    <span>Profile &amp; Account</span>
                   </button>
 
                   <button
@@ -239,22 +178,22 @@ export const Header: React.FC<HeaderProps> = ({
                       onSelectView('settings');
                       setProfileDropdownOpen(false);
                     }}
-                    className="w-full px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2 transition-colors cursor-pointer"
+                    className="w-full px-2.5 py-2 rounded-xl text-xs font-semibold text-[#18183A] dark:text-slate-300 hover:bg-[#EFEAFF]/70 dark:hover:bg-slate-800 flex items-center gap-2.5 transition-colors cursor-pointer"
                   >
-                    <Settings className="w-3.5 h-3.5 text-slate-500" />
-                    <span>Settings</span>
+                    <Settings className="w-3.5 h-3.5 text-[#6E7187]" />
+                    <span>More &amp; Settings</span>
                   </button>
                 </div>
 
                 {onLogout && (
-                  <div className="border-t border-slate-100 dark:border-slate-800 pt-1">
+                  <div className="border-t border-[#F1EEF9] dark:border-slate-800 pt-1 px-1">
                     <button
                       type="button"
                       onClick={() => {
                         setProfileDropdownOpen(false);
                         onLogout();
                       }}
-                      className="w-full px-3 py-1.5 text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 flex items-center gap-2 transition-colors cursor-pointer"
+                      className="w-full px-2.5 py-2 rounded-xl text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 flex items-center gap-2.5 transition-colors cursor-pointer"
                     >
                       <LogOut className="w-3.5 h-3.5" />
                       <span>Log Out</span>

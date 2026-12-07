@@ -59,7 +59,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
 
     tasks.forEach((task) => {
       const isDone = task.status === 'completed';
-      md += `- [${isDone ? 'x' : ' '}] **${task.title}**${task.dueTime ? ` (@ ${task.dueTime})` : ''}${task.priority === 'urgent' ? ' [URGENT]' : ''}\n`;
+      md += `- [${isDone ? 'x' : ' '}] **${task.title}**${task.dueTime ? ` (@ ${task.dueTime})` : ''}${task.priority === 'high' ? ' [HIGH]' : ''}\n`;
       if (task.description) {
         md += `  > ${task.description}\n`;
       }
@@ -93,19 +93,19 @@ export const ShareModal: React.FC<ShareModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="w-full max-w-xl bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150">
+      <div className="w-full max-w-xl bg-white dark:bg-[#1B1D2C] rounded-3xl border border-[#ECE8F6] dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[#F0ECF9] dark:border-slate-800 bg-[#FAF9FE] dark:bg-[#1B1D2C]">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#3D75DE]/10 text-[#3D75DE] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#EFEAFF] text-[#6D4AFF] dark:bg-[#6D4AFF]/20 dark:text-[#A592FF] flex items-center justify-center">
               <Share2 className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+              <h3 className="text-sm font-bold text-[#18183A] dark:text-white">
                 Share & Export
               </h3>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-[#8E92A8]">
                 {title}
               </p>
             </div>
@@ -120,14 +120,14 @@ export const ShareModal: React.FC<ShareModalProps> = ({
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex border-b border-slate-100 dark:border-slate-800 px-5 pt-2 gap-2 bg-slate-50/30 dark:bg-slate-900/30">
+        <div className="flex border-b border-[#F0ECF9] dark:border-slate-800 px-5 pt-2 gap-2 bg-[#FAF9FE]/60 dark:bg-[#1B1D2C]">
           <button
             type="button"
             onClick={() => setActiveTab('link')}
-            className={`pb-2.5 px-3 text-xs font-bold border-b-2 flex items-center gap-1.5 transition-all ${
+            className={`pb-2.5 px-3 text-xs font-bold border-b-2 flex items-center gap-1.5 transition-all cursor-pointer ${
               activeTab === 'link'
-                ? 'border-[#3D75DE] text-[#3D75DE]'
-                : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+                ? 'border-[#6D4AFF] text-[#6D4AFF]'
+                : 'border-transparent text-[#6E7187] hover:text-[#18183A] dark:hover:text-slate-300'
             }`}
           >
             <Globe className="w-3.5 h-3.5" />
@@ -136,10 +136,10 @@ export const ShareModal: React.FC<ShareModalProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('print')}
-            className={`pb-2.5 px-3 text-xs font-bold border-b-2 flex items-center gap-1.5 transition-all ${
+            className={`pb-2.5 px-3 text-xs font-bold border-b-2 flex items-center gap-1.5 transition-all cursor-pointer ${
               activeTab === 'print'
-                ? 'border-[#3D75DE] text-[#3D75DE]'
-                : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+                ? 'border-[#6D4AFF] text-[#6D4AFF]'
+                : 'border-transparent text-[#6E7187] hover:text-[#18183A] dark:hover:text-slate-300'
             }`}
           >
             <Printer className="w-3.5 h-3.5" />
@@ -148,10 +148,10 @@ export const ShareModal: React.FC<ShareModalProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('markdown')}
-            className={`pb-2.5 px-3 text-xs font-bold border-b-2 flex items-center gap-1.5 transition-all ${
+            className={`pb-2.5 px-3 text-xs font-bold border-b-2 flex items-center gap-1.5 transition-all cursor-pointer ${
               activeTab === 'markdown'
-                ? 'border-[#3D75DE] text-[#3D75DE]'
-                : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+                ? 'border-[#6D4AFF] text-[#6D4AFF]'
+                : 'border-transparent text-[#6E7187] hover:text-[#18183A] dark:hover:text-slate-300'
             }`}
           >
             <FileText className="w-3.5 h-3.5" />
@@ -164,12 +164,12 @@ export const ShareModal: React.FC<ShareModalProps> = ({
           {/* TAB 1: PUBLIC SHARE LINK */}
           {activeTab === 'link' && (
             <div className="space-y-4">
-              <div className="p-4 rounded-xl bg-blue-50/50 dark:bg-blue-950/20 border border-blue-100 dark:border-blue-900/40 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-blue-900 dark:text-blue-200">
-                  <Globe className="w-4 h-4 text-[#3D75DE]" />
+              <div className="p-4 rounded-2xl bg-[#EFEAFF]/70 dark:bg-[#6D4AFF]/15 border border-[#E0D7FF] dark:border-[#6D4AFF]/30 space-y-2">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#6D4AFF] dark:text-[#A592FF]">
+                  <Globe className="w-4 h-4" />
                   <span>Read-Only Public Link</span>
                 </div>
-                <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                <p className="text-[11px] text-[#6E7187] dark:text-slate-300 leading-relaxed">
                   Anyone with this link can view this {note ? 'note' : 'task list'} in a clean, distraction-free reader mode.
                 </p>
                 <div className="flex items-center gap-2 pt-1">
@@ -177,12 +177,12 @@ export const ShareModal: React.FC<ShareModalProps> = ({
                     type="text"
                     readOnly
                     value={shareUrl}
-                    className="flex-1 px-3 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 select-all"
+                    className="flex-1 px-3 py-1.5 text-xs bg-white dark:bg-slate-800 border border-[#ECE8F6] dark:border-slate-700 rounded-xl text-[#18183A] dark:text-slate-200 select-all"
                   />
                   <button
                     type="button"
                     onClick={handleCopyLink}
-                    className="px-3.5 py-1.5 rounded-lg bg-[#3D75DE] hover:bg-[#3264c2] text-white text-xs font-semibold flex items-center gap-1.5 transition-all shadow-2xs"
+                    className="px-3.5 py-1.5 rounded-xl bg-[#6D4AFF] hover:bg-[#5B3CE8] text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer"
                   >
                     {copiedLink ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copiedLink ? 'Copied' : 'Copy'}</span>
@@ -251,7 +251,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
                 <button
                   type="button"
                   onClick={handlePrint}
-                  className="px-4 py-2 rounded-xl bg-[#3D75DE] hover:bg-[#3264c2] text-white text-xs font-semibold flex items-center gap-1.5 shadow-2xs"
+                  className="px-4 py-2 rounded-2xl bg-[#6D4AFF] hover:bg-[#5B3CE8] text-white text-xs font-bold flex items-center gap-1.5 shadow-2xs cursor-pointer"
                 >
                   <Printer className="w-4 h-4" />
                   <span>Print / PDF</span>
@@ -259,13 +259,13 @@ export const ShareModal: React.FC<ShareModalProps> = ({
               </div>
 
               {/* Print Preview Canvas */}
-              <div className="p-6 rounded-xl border border-slate-300 dark:border-slate-700 bg-white text-slate-900 font-sans space-y-4 shadow-xs">
+              <div className="p-6 rounded-2xl border border-[#ECE8F6] dark:border-slate-700 bg-white text-slate-900 font-sans space-y-4 shadow-xs">
                 <div className="flex items-center justify-between pb-3 border-b-2 border-slate-900">
                   <div>
                     <h2 className="text-base font-black tracking-tight">{title}</h2>
                     {dateStr && <p className="text-xs text-slate-500 mt-0.5">Date: {dateStr}</p>}
                   </div>
-                  <span className="text-xs font-bold uppercase tracking-widest text-slate-400">PLANORA</span>
+                  <span className="text-xs font-bold uppercase tracking-widest text-slate-400">ALLSPACE</span>
                 </div>
 
                 {note ? (
